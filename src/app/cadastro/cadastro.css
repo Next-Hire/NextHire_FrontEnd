@@ -21,9 +21,9 @@
 }
 
 .tituloBemVindo {
-    @apply text-blue-950 text-6xl font-bold font-(family-name:--font-instrument-sans) leading-20 h-70 w-70 text-shadow-lg text-shadow-white;
+    @apply text-blue-950 text-6xl font-bold font-(family-name:--font-instrument-sans) h-70 w-70;
 }
 
 .subtituloBemVindo {
-    @apply text-blue-950 text-xl font-semibold font-(family-name:--font-instrument-sans) w-100 text-shadow-lg text-shadow-white;
+    @apply text-blue-950 text-xl font-semibold font-(family-name:--font-instrument-sans) w-100;
 }

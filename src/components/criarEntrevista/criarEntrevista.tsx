@@ -38,15 +38,23 @@ export default function CriarEntrevista() {
                 Agendar nova entrevista
             </button>
 
-            {aberto && (
+            <div
+                className={`sobreposicaoCriarEntrevista ${
+                    aberto
+                        ? 'opacity-100 visible pointer-events-auto'
+                        : 'opacity-0 invisible pointer-events-none'
+                }`}
+                onClick={() => setAberto(false)}
+                aria-hidden={!aberto}
+            >
                 <div
-                    className='sobreposicaoCriarEntrevista'
-                    onClick={() => setAberto(false)}
+                    className={`card h-160 w-170 p-8 flex flex-col gap-6 justify-center transition-all duration-300 ease-out ${
+                        aberto
+                            ? 'opacity-100 scale-100 translate-y-0'
+                            : 'opacity-0 scale-95 translate-y-4'
+                    }`}
+                    onClick={(e) => e.stopPropagation()}
                 >
-                    <div
-                        className='card h-160 w-170 p-8 flex flex-col gap-6 justify-center'
-                        onClick={(e) => e.stopPropagation()}
-                    >
                         {/* Cabeçalho do Modal */}
                         <div className='flex items-center justify-between pb-4'>
                             <h3 className='tituloCriarEntrevista'>
@@ -195,17 +203,16 @@ export default function CriarEntrevista() {
                             >
                                 Cancelar
                             </button>
-                            <button
-                                type='button'
-                                onClick={() => setAberto(false)}
-                                className='botaoEscuro flex items-center justify-center'
-                            >
-                                Salvar entrevista
-                            </button>
-                        </div>
+                        <button
+                            type='button'
+                            onClick={() => setAberto(false)}
+                            className='botaoEscuro flex items-center justify-center'
+                        >
+                            Salvar entrevista
+                        </button>
                     </div>
                 </div>
-            )}
+            </div>
         </div>
     );
 }

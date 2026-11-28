@@ -6,38 +6,39 @@ import './login.css';
 export default function LoginPage() {
   return (
     <main className='loginPage'>
-      <div className='fixed inset-0 -z-10 opacity-85'>
+      <div className='fixed inset-0 -z-10'>
         <GhostFibers
-          glowColor="#66a5ecff"
+          glowColor="#c4d0e7"
           layers={3}
-          twist={1.55}
-          threads={40}
+          twist={0.85}
+          threads={160}
           fiberStyle="dots"
           depthOfField={0.75}
           hoverEffect="focus"
           intro={true}
           mouseInteraction={true}
-          lineColor="#4c72daff"
-          secondaryColor="#069fd4"
-          gradient="across"
-          waves={0.4}
-          volume={0.65}
-          spread={1.15}
+          lineColor="#0952d5"
+          secondaryColor="#c4d0e7"
+          waves={0}
+          volume={1.5}
+          spread={1.3}
           scale={0.85}
-          perspective={0.59}
-          thickness={0.9}
+          rotation={19}
+          perspective={0.67}
+          density={1.65}
+          thickness={1.1}
           foldGlow={3}
           speed={0}
-          flow={-0.3}
-          rollSpeed={0.14}
-          focusDepth={0.2}
-          particles={0.55}
-          sparkle={0.55}
+          flow={-0.15}
+          rollSpeed={-0.61}
+          focusDepth={-0.15}
+          particles={0.2}
+          sparkle={0.8}
           glow={0.75}
-          brightness={1.55}
+          brightness={0.95}
           vignette={0}
           grain={0}
-          mouseStrength={1.55}
+          mouseStrength={2}
           lightMode
         />
       </div>
@@ -62,9 +63,11 @@ export default function LoginPage() {
         </form>
       </section>
 
-      <aside className='asideLogin'>
-        <h1 className='bemvindoLogin'>Seja bem vindo ao NextHire</h1>
-        <h2 className='subtituloBemvindo'>Seu sistema para criação de vagas e avaliação de candidatos</h2>
+      <aside className='flex flex-col justify-center items-center text-center'>
+        <div className='flex flex-col justify-center items-center w-100 h-120 backdropblur-sm backdrop-blur-lg rounded-lg border-1 border-gray/50'>
+          <h1 className='tituloBemVindo'>Seja bem vindo ao NextHire</h1>
+          <h2 className='subtituloBemVindo'>Seu sistema para criação de vagas e avaliação de candidatos</h2>
+        </div>
       </aside>
     </main>
   );

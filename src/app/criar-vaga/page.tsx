@@ -200,7 +200,7 @@ export default function CriarVagaPage() {
                         </div>
 
                         <div className='flex flex-col'>
-                            <label className='labelarVaga'>Local</label>
+                            <label className='label'>Local</label>
                             <SelectRoot defaultValue=''>
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione o local...' />

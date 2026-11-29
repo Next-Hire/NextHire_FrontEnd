@@ -7,7 +7,7 @@ import Header from '@/components/header/header';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { type DateRange } from 'react-day-picker';
-import { CalendarIcon } from 'lucide-react';
+import { CalendarIcon, Search } from 'lucide-react';
 
 // --- Componentes do calendário e popover do projeto ---
 import { Calendar } from '@/components/calendario/calendar';
@@ -33,12 +33,19 @@ import './filtro.module.css';
 export default function FiltroVagas() {
     return (
         <main className='mainFiltroVaga'>
-            <div className='flex content-center self-center justify-between w-[94%]'>
+            <div className='flex items-center content-center self-center justify-between w-[94%]'>
                 <h1 className='tituloFiltroVaga'>Vagas em andamento</h1>
-                <button className='btnAdicionarVaga' onClick={() => window.location.href = '/criar-vaga'}>+ Abrir nova vaga</button>
+                <button className='botaoEscuro' onClick={() => window.location.href = '/criar-vaga'}>+ Abrir nova vaga</button>
             </div>
             <div className='flex content-center self-center justify-between w-[94%]'>
-                <input type="text" placeholder='Pesquisar por vaga, candidato...' className='inputFiltroVaga' />
+               <div className='relative'>
+                                    <Search className='absolute inset-y-0 left-3 my-auto h-4 w-4' />
+                                    <input
+                                        type="text"
+                                        placeholder='Pesquisar por vaga, candidato...'
+                                        className='inputFiltro pl-[32px]!'
+                                    />
+                                </div>
                 <div className='flex flex-col'>
                     <SelectRoot defaultValue=''>
                         <SelectTrigger>
@@ -65,18 +72,17 @@ export default function FiltroVagas() {
                         <SelectPortal>
                             <SelectPositioner>
                                 <SelectPopup>
-                                    <SelectItem value='Governança'>Baixa</SelectItem>
-                                    <SelectItem value='TI'>Média</SelectItem>
-                                    <SelectItem value='RH'>Alta</SelectItem>
+                                    <SelectItem value='Baixa'>Baixa</SelectItem>
+                                    <SelectItem value='Média'>Média</SelectItem>
+                                    <SelectItem value='Alta'>Alta</SelectItem>
                                 </SelectPopup>
                             </SelectPositioner>
                         </SelectPortal>
                     </SelectRoot>
                 </div>
             </div>
-            <div className='flex content-center self-center justify-between w-[94%]'>
+            <div className='flex pl-10 self-start justify-between w-[50%]'>
                 <p className='txtFiltroVaga'>00 Candidatos totais</p>
-                <p className='txtFiltroVaga'>00 Questionários enviados</p>
                 <p className='txtFiltroVaga'>00 Vagas</p>
             </div>
         </main>

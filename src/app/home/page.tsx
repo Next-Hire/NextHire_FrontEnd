@@ -80,7 +80,7 @@ export default function Home() {
 			<main className='containerMain'>
 				<div className='layoutGuide'>
 
-					<div className='saudacao card'>
+					<section className='saudacao card'>
 						<div className='flex items-end gap-[1%]'>
 							<h1>Olá!</h1>
 							<p>Aqui está sua visão operacional completa para hoje.</p>
@@ -103,7 +103,7 @@ export default function Home() {
 								</SelectPortal>
 							</SelectRoot>
 						</div>
-					</div>
+					</section>
 
 					{/* Seção 1 - Gráfico candidatos e agenda entrevistas*/}
 					<section className='graficoCandidatosAgenda '>

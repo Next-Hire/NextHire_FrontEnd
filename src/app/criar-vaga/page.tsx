@@ -4,9 +4,6 @@ import { useState } from 'react';
 import Header from '@/components/header/header';
 import './criarVaga.css';
 
-// --- hook da entidade vagas ---
-import { useVagas } from '@/hooks/useVagas';
-
 // --- Bibliotecas de calendário e data ---
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -31,111 +28,53 @@ import {
     SelectPopup,
     SelectItem,
 } from '@/components/select/select';
-import { VagaCadastrada } from '@/@types/vaga';
 
 export default function CriarVagaPage() {
-    //? states referentes a vaga adicionada / futuramente atualizada
-    const [vagaCadastrada, setVagaCadastrada] = useState<VagaCadastrada | null>(null)
-
-    const [tituloVaga, setTitutloVaga] = useState("");
-    const [analistaRh, setAnalistaRh] = useState<number>(0);
-    const [setorOcupacaoId, setSetorOcupacaoId] = useState<number>(0);
-    const [dataFechamento, setDataFechamento] = useState<Date>(new Date());
-    const [descricao, setDescricao] = useState("");
-    const [empresaId, setEmpresaId] = useState<number>(0);
-    const [idiomasDesejados, setIdiomasDesejados] = useState<string[] | null>([]);
-    const [remuneracao, setRemuneracao] = useState<number>(0);
-    const [tipoVaga, setTipoVaga] = useState("");
-    const [nivelPrioridade, setNivelPrioridade] = useState("");
-    const [tempoExperienciaDesejado, setTempoExp] = useState<number>(0)
-    const [escala, setEscala] = useState("");
-
-
     // --- Estado do período da vaga para o calendário ---
     const [periodo, setPeriodo] = useState<DateRange | undefined>({
         from: undefined,
         to: undefined,
     });
 
-    const {
-        carregando,
-        erro,
-
-        filtrarVagas,
-        cadastrarVagas,
-    } = useVagas();
-
     return (
         <main className='mainCriarVaga'>
             <Header />
             <section className='sectionCriarVaga'>
-                <h1 className='tituloCriarVaga'>Adicionar nova vaga</h1>
+                <div className='w-full pl-38 pb-8'>
+                    <h1 className='titulo'>Adicionar nova vaga</h1>
+                </div>
                 <div className='secaoFormVaga'>
 
-                    <form className='flex flex-col justify-between h-full gap-8'
-                        onSubmit={(e) => {
-                            e.preventDefault();
-                            if (vagaCadastrada == null)
-                                return;
-
-                            cadastrarVagas(vagaCadastrada);
-                        }}>
+                    <form className='flex flex-col justify-between h-full gap-8'>
 
                         <div className='flex flex-col'>
-                            <label className='labelCriarVaga'>Título da vaga</label>
+                            <label className='label'>Título da vaga</label>
                             <input
                                 type='text'
                                 placeholder='Digite aqui o título da vaga...'
-                                className='inputCriarVaga'
-                                value={tituloVaga}
-                                onChange={(e) => setTitutloVaga(e.target.value)}
+                                className='input'
                             />
                         </div>
 
-                        {/*//? aqui, a empresa vai vir de froma automatica por meio do analista que esta logado! */}
-                        {/*//? por conta disso este campo nao é necessário... */}
-                        {/* <div className='flex flex-col'>
-                            <label className='labelCriarVaga'>Empresa</label>
+                        <div className='flex flex-col'>
+                            <label className='label'>Salário</label>
                             <input
                                 type='text'
-                                placeholder='Digite aqui o nome da empresa...'
-                                className='inputCriarVaga'
-                                value={empresaId}
-                                // onBlur={(e) => }
-                            />
-                        </div> */}
-
-                        {/*//? Aqui temos que transformar este campo em dropdown e não input...  */}
-                        <div className='flex flex-col'>
-                            <label className='labelCriarVaga'>Responsável do setor</label>
-                            <input
-                                type='text'
-                                placeholder='Digite aqui o nome do responsável...'
-                                className='inputCriarVaga'
-                            />
-                        </div>
-                        <div className='flex flex-col'>
-                            <label className='labelCriarVaga'>Salário</label>
-                            <input
-                                type='number'
                                 placeholder='Digite aqui o salário...'
-                                className='inputCriarVaga'
-                                value={remuneracao}
-                                onChange={(e) => setRemuneracao(Number.parseInt(e.target.value))}
+                                className='input'
                             />
                         </div>
 
                         <div className='flex flex-col'>
-                            <label className='labelCriarVaga'>Cargo</label>
+                            <label className='label'>Cargo</label>
                             <input
                                 type='text'
                                 placeholder='Digite aqui o cargo...'
-                                className='inputCriarVaga'
-                                value={}
+                                className='input'
                             />
                         </div>
                         <div className='flex flex-col'>
-                            <label className='labelCriarVaga'>Descrição da vaga</label>
+                            <label className='label'>Descrição da vaga</label>
                             <textarea
                                 placeholder='Digite aqui a descrição da vaga...'
                                 className='textareaCriarVaga'
@@ -147,7 +86,7 @@ export default function CriarVagaPage() {
                     <div className='grid grid-cols-1 md:grid-cols-3 gap-8'>
                         {/* Seletor de data do calendário */}
                         <div className='flex flex-col'>
-                            <label className='labelCriarVaga'>Período da vaga</label>
+                            <label className='label'>Período da vaga</label>
                             <Popover>
                                 <PopoverTrigger className='btnSeletorData'>
                                     <span className={periodo?.from ? 'text-blue-950 font-medium' : 'text-blue-950/50'}>
@@ -182,7 +121,7 @@ export default function CriarVagaPage() {
 
                         {/* Campo: Setor usando Select customizado do Base UI */}
                         <div className='flex flex-col'>
-                            <label className='labelCriarVaga'>Idioma</label>
+                            <label className='label'>Idioma</label>
                             <SelectRoot defaultValue=''>
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Idioma...' />
@@ -203,7 +142,7 @@ export default function CriarVagaPage() {
                         </div>
 
                         <div className='flex flex-col'>
-                            <label className='labelCriarVaga'>Experiência</label>
+                            <label className='label'>Experiência</label>
                             <SelectRoot defaultValue=''>
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione o nível de experiência...' />
@@ -224,7 +163,7 @@ export default function CriarVagaPage() {
                             </SelectRoot>
                         </div>
                         <div className='flex flex-col'>
-                            <label className='labelCriarVaga'>Modelo de trabalho</label>
+                            <label className='label'>Modelo de trabalho</label>
                             <SelectRoot defaultValue=''>
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione o modelo de trabalho...' />
@@ -242,7 +181,7 @@ export default function CriarVagaPage() {
                             </SelectRoot>
                         </div>
                         <div className='flex flex-col'>
-                            <label className='labelCriarVaga'>Prioridade</label>
+                            <label className='label'>Prioridade</label>
                             <SelectRoot defaultValue=''>
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione a prioridade...' />
@@ -261,7 +200,7 @@ export default function CriarVagaPage() {
                         </div>
 
                         <div className='flex flex-col'>
-                            <label className='labelCriarVaga'>Local</label>
+                            <label className='label'>Local</label>
                             <SelectRoot defaultValue=''>
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione o local...' />
@@ -280,7 +219,7 @@ export default function CriarVagaPage() {
                         </div>
 
                         <div className='flex flex-col'>
-                            <label className='labelCriarVaga'>Escala de trabalho</label>
+                            <label className='label'>Escala de trabalho</label>
                             <SelectRoot defaultValue=''>
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione a escala de trabalho...' />
@@ -298,7 +237,7 @@ export default function CriarVagaPage() {
                             </SelectRoot>
                         </div>
                         <div className='flex flex-col'>
-                            <label className='labelCriarVaga'>Tipo da vaga</label>
+                            <label className='label'>Tipo da vaga</label>
                             <SelectRoot defaultValue=''>
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione o tipo de vaga...' />
@@ -316,7 +255,7 @@ export default function CriarVagaPage() {
                             </SelectRoot>
                         </div>
                         <div className='flex flex-col'>
-                            <label className='labelCriarVaga'>Setor</label>
+                            <label className='label'>Setor</label>
                             <SelectRoot defaultValue=''>
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione o setor...' />
@@ -334,25 +273,25 @@ export default function CriarVagaPage() {
                             </SelectRoot>
                         </div>
                         <div className='flex flex-col'>
-                            <label className='labelCriarVaga'>Empresa</label>
+                            <label className='label'>Responsável por setor</label>
                             <SelectRoot defaultValue=''>
                                 <SelectTrigger className='h-10 w-full'>
-                                    <SelectValue placeholder='Selecione a empresa...' />
+                                    <SelectValue placeholder='Selecione o responsável setor...' />
                                 </SelectTrigger>
 
                                 <SelectPortal>
                                     <SelectPositioner>
                                         <SelectPopup>
-                                            <SelectItem value='Vortex'>Vortex</SelectItem>
-                                            <SelectItem value='Rappi'>Rappi</SelectItem>
-                                            <SelectItem value='L4'>L4</SelectItem>
+                                            <SelectItem value='Gomes'>Gomes</SelectItem>
+                                            <SelectItem value='Ricardo'>Ricardo</SelectItem>
+                                            <SelectItem value='Aline'>Aline</SelectItem>
                                         </SelectPopup>
                                     </SelectPositioner>
                                 </SelectPortal>
                             </SelectRoot>
                         </div>
                         <div className='flex flex-col'>
-                            <label className='labelCriarVaga'>Regime contratual</label>
+                            <label className='label'>Regime contratual</label>
                             <SelectRoot defaultValue=''>
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione o regime contratual...' />
@@ -382,7 +321,7 @@ export default function CriarVagaPage() {
                             <input
                                 type='text'
                                 placeholder='Digite o nome da competência...'
-                                className='inputCriarVaga'
+                                className='input'
                             />
                             <SelectRoot defaultValue=''>
                                 <SelectTrigger className='h-10 w-full'>
@@ -401,7 +340,7 @@ export default function CriarVagaPage() {
                                     </SelectPositioner>
                                 </SelectPortal>
                             </SelectRoot>
-                            <button type='button' className='btnSalvar'>
+                            <button type='button' className='botaoEscuro'>
                                 Adicionar competência
                             </button>
                         </div>
@@ -478,15 +417,16 @@ export default function CriarVagaPage() {
                             </span>
                         </div>
                     </div>
-                    <div className='flex justify-end mt-8'>
-                        <button className='btnRascunho'>Salvar rascunho <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="lucide lucide-save-pen preview-icon"><path d="M13.33 13H8a1 1 0 00-1 1v7" /><path d="M14.363 17.634a2 2 0 00-.506.854l-.837 2.87a.5.5 0 00.62.62l2.87-.837a2 2 0 00.854-.506l4.013-4.009a1 1 0 10-3.004-3.004z" /><path d="M7 3v4a1 1 0 001 1h7" /><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h10.2a2 2 0 011.4.6l3.8 3.8a2 2 0 01.6 1.4v.3" /></svg></button>
 
-                        <button type='button' className='btnSalvar'>
-                            Salvar vaga
-                        </button>
-                    </div>
                 </div>
             </section>
+            <div className='flex justify-end my-6 mb-15 mr-38'>
+                <button className='botaoClaro mx-8'>Salvar rascunho <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="lucide lucide-save-pen preview-icon"><path d="M13.33 13H8a1 1 0 00-1 1v7" /><path d="M14.363 17.634a2 2 0 00-.506.854l-.837 2.87a.5.5 0 00.62.62l2.87-.837a2 2 0 00.854-.506l4.013-4.009a1 1 0 10-3.004-3.004z" /><path d="M7 3v4a1 1 0 001 1h7" /><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h10.2a2 2 0 011.4.6l3.8 3.8a2 2 0 01.6 1.4v.3" /></svg></button>
+
+                <button type='button' className='botaoEscuro'>
+                    Salvar vaga
+                </button>
+            </div>
         </main>
     );
 }

@@ -15,15 +15,15 @@ interface CardVagaProps {
 const PRIORIDADE_STYLES: Record<PrioridadeVaga, { texto: string; cor: string }> = {
     baixa: {
         texto: 'Prioridade baixa',
-        cor: 'bg-green-100 text-green-900',
+        cor: 'bg-green-200 text-green-900',
     },
     media: {
         texto: 'Prioridade média',
-        cor: 'bg-yellow-100 text-yellow-900',
+        cor: 'bg-yellow-200 text-yellow-900',
     },
     alta: {
         texto: 'Prioridade alta',
-        cor: 'bg-red-100 text-red-900',
+        cor: 'bg-red-200 text-red-900',
     },
 };
 
@@ -57,8 +57,8 @@ vaga: CardVagaProps) {
                         </p>
                     </div>
                     <div className='flex flex-row justify-between'>
-                        <a href="/detalheVaga" className='linkCardVagaAberto'>Ver detalhes da vaga <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-arrow-right-to-line preview-icon w-5 "><path d="M17 12H3" /><path d="m11 18 6-6-6-6" /><path d="M21 5v14" /></svg></a>
-                        <button className='btnCardVagaAberto'>Baixar informações da vaga</button>
+                        <a href="/detalhe-vaga" className='linkCardVagaAberto'>Ver detalhes da vaga <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-arrow-right-to-line preview-icon w-5 "><path d="M17 12H3" /><path d="m11 18 6-6-6-6" /><path d="M21 5v14" /></svg></a>
+                        <button className='botaoEscuro'>Baixar informações da vaga</button>
                     </div>
                 </div>
             )}

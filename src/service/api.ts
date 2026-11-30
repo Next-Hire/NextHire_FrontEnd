@@ -8,10 +8,12 @@ export const api = axios.create({
     timeout: 1000
 })
 
+console.log(apiLocal)
+
 api.interceptors.request.use(async (config) => {
     const token = secureLocalStorage.getItem("Token")
     if(token)
-        config.headers.Authorization = "Bearer " + token
+        config.headers.Authorization = `Bearer ${token}`
     return config
 })
 

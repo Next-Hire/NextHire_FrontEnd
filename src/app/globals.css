@@ -133,7 +133,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring/50 scrollbar-thin scrollbar-thumb-blue-950 scrollbar-track-blue-100;
   }
 
   body {
@@ -146,6 +146,33 @@
 }
 
 .card {
-  @apply border border-1 border-blue-950 w-[100%] rounded-xl bg-white py-4;
-  box-shadow: 12px 12px 20px rgba(4, 31, 105, 0.125), 6px 6px 10px rgba(4, 31, 105, 0.25);
+  @apply bg-white rounded-lg py-4 my-1 shadow-md p-8;
+}
+
+.titulo {
+  @apply text-4xl font-bold text-blue-950 font-(family-name:--font-instrument-sans) text-shadow-sm place-self-start;
+}
+
+.inputFiltro {
+  @apply border-2 border-blue-950 rounded-md h-8 w-75 bg-white shadow-md font-(family-name:--font-jost);
+}
+
+.input {
+  @apply border-2 border-blue-950 rounded-md h-10 w-full bg-white px-4 text-blue-950 font-(family-name:--font-jost) outline-none;
+}
+
+.input::placeholder {
+  @apply text-blue-950/50 font-(family-name:--font-jost);
+}
+
+.botaoEscuro {
+  @apply flex flex-row justify-center items-center bg-blue-950 rounded-md text-white px-6 py-1 w-auto gap-2 h-10 font-(family-name:--font-instrument-sans) font-semibold shadow-md cursor-pointer hover:animate-pulse;
+}
+
+.botaoClaro {
+  @apply flex flex-row justify-center items-center w-auto h-10 gap-2 font-(family-name:--font-instrument-sans) text-blue-950 font-semibold border-2 rounded-lg px-6 py-1 border-blue-950 text-shadow-sm hover:animate-pulse;
+}
+
+.label {
+  @apply font-(family-name:--font-instrument-sans) text-base font-semibold text-blue-950 mb-1;
 }

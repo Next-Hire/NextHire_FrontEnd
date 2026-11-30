@@ -7,7 +7,7 @@ import Header from '@/components/header/header';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { type DateRange } from 'react-day-picker';
-import { CalendarIcon } from 'lucide-react';
+import { CalendarIcon, Search } from 'lucide-react';
 
 // --- Componentes do calendário e popover do projeto ---
 import { Calendar } from '@/components/calendario/calendar';
@@ -55,9 +55,9 @@ export default function FiltroVagas(props: filtroVagasProps) {
 
     return (
         <main className='mainFiltroVaga'>
-            <div className='flex content-center self-center justify-between w-[94%]'>
+            <div className='flex items-center content-center self-center justify-between w-[94%]'>
                 <h1 className='tituloFiltroVaga'>Vagas em andamento</h1>
-                <button className='btnAdicionarVaga' onClick={() => window.location.href = '/criar-vaga'}>+ Abrir nova vaga</button>
+                <button className='botaoEscuro' onClick={() => window.location.href = '/criar-vaga'}>+ Abrir nova vaga</button>
             </div>
             <div className='flex content-center self-center justify-between w-[94%]'>
                 <input

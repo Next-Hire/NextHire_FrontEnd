@@ -29,6 +29,8 @@ import {
 } from '@/components/select/select';
 import './filtro.module.css';
 import { nivelPrioridadeEnum } from '@/@types/nivelPrioridadeEnum';
+import { useArea } from '@/hooks/useArea';
+import { AreaRecebida } from '@/@types/areaOcupacao';
 
 interface filtroVagasProps {
     numeroVagas: number,
@@ -36,13 +38,21 @@ interface filtroVagasProps {
     totalVagas: number,
     termo: string,
     aoDigitar: (novoTermo: string) => void,
-    setor: string,
-    aoMudarSetor: (novoSetor: string) => void,
+    areaId: number,
+    aoMudarArea: (novoSetor: string) => void,
     prioridade: string,
     aoMudarPrioridade: (novaPrioridade: string) => void
 };
 
-export default function FiltroVagas(props: filtroVagasProps) {
+export default function FiltroVagas(props: filtroVagasProps) {    
+    const {
+        areas
+    } = useArea();
+    
+    const areaSelecionada = areas.find(
+        (area) => area.areaOcupacaoId.toString() === props.areaId?.toString()
+    );
+
     return (
         <main className='mainFiltroVaga'>
             <div className='flex content-center self-center justify-between w-[94%]'>
@@ -57,17 +67,20 @@ export default function FiltroVagas(props: filtroVagasProps) {
                     value={props.termo}
                     onChange={(e) => props.aoDigitar(e.target.value)} />
                 <div className='flex flex-col'>
-                    <SelectRoot defaultValue='' value={props.setor} onValueChange={props.aoMudarSetor} >
+                    <SelectRoot value={props.areaId ? String(props.areaId) : null} onValueChange={props.aoMudarArea} >
                         <SelectTrigger>
-                            <SelectValue placeholder='Setor...' />
+                            <SelectValue placeholder='Area de ocupacao'>
+                                {/* Exibe o nome da área se encontrada, senão cai no placeholder */}
+                                {areaSelecionada ? `areaSelecionada.nome - ${areaSelecionada.vagasPorArea}` : undefined}
+                            </SelectValue>
                         </SelectTrigger>
 
                         <SelectPortal>
                             <SelectPositioner>
                                 <SelectPopup>
-                                    <SelectItem value='Governança'>Governança</SelectItem>
-                                    <SelectItem value='TI'>Tecnologia</SelectItem>
-                                    <SelectItem value='RH'>Recursos Humanos</SelectItem>
+                                    {areas.filter((area) => area.vagasPorArea > 0).map((area) => (
+                                        <SelectItem key={area.areaOcupacaoId} value={area.areaOcupacaoId}>{area.nome} - {area.vagasPorArea}</SelectItem>
+                                    ))}
                                 </SelectPopup>
                             </SelectPositioner>
                         </SelectPortal>
@@ -76,13 +89,13 @@ export default function FiltroVagas(props: filtroVagasProps) {
                 <div className='flex flex-col'>
                     <SelectRoot defaultValue='' value={props.prioridade} onValueChange={props.aoMudarPrioridade}>
                         <SelectTrigger>
-                            <SelectValue placeholder='Prioridade...' />
+                            <SelectValue placeholder='Nivel de prioridade' />
                         </SelectTrigger>
 
                         <SelectPortal>
                             <SelectPositioner>
                                 <SelectPopup>
-                                    { nivelPrioridadeEnum.map((prioridade) => (
+                                    {nivelPrioridadeEnum.map((prioridade) => (
                                         <SelectItem key={prioridade[2]} value={prioridade[0]}>{prioridade[1]}</SelectItem>
                                     ))}
                                 </SelectPopup>

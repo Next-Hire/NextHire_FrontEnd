@@ -74,11 +74,11 @@ export default function CriarEntrevista() {
                         <div className='flex flex-col gap-5'>
                             <div className='flex flex-col'>
                                 <label className='label'>
-                                    Vaga
+                                    Processo Seletivo
                                 </label>
                                 <input
                                     type='text'
-                                    placeholder='Pesquise a vaga...'
+                                    placeholder='Pesquise o processo seletivo...'
                                     className='input'
                                 />
                             </div>

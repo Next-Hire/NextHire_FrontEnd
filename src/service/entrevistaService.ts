@@ -67,6 +67,20 @@ export interface EntrevistaEvento {
     comentarios: ComentarioApiDTO[];
 }
 
+
+export type etapaEntrevista = "Triagem RH" | "Entrevista com Gestor"
+
+
+export interface criarEntrevista {
+    nomeEntrevistador: string,
+    nomeCandidato: string,
+    etapaEntrevista: etapaEntrevista,
+    data: Date,
+    horarioInicio: Date,
+    horarioTermino: Date
+    
+}
+
 function classificarTipoVisual(nomeTipo: string): TipoEntrevistaVisual {
     const normalizado = nomeTipo.toLowerCase();
     if (normalizado.includes("triagem") || normalizado.includes("rh")) {
@@ -128,4 +142,37 @@ export async function listarEntrevistas(): Promise<EntrevistaEvento[]> {
     return data
         .filter((item) => item.statusEntrevista)
         .map(mapearEntrevistaParaEvento);
+}
+
+
+export const entrevistaService ={
+    async listarEntrevistas():Promise<EntrevistaEvento[]> {
+
+        const{ data } = await api.get<EntrevistaApiDTO[]>("entrevista");
+        return data
+        .filter((item) => item.statusEntrevista)
+        .map(mapearEntrevistaParaEvento)
+        
+    },
+
+    async buscarEntrevistaPorId(entrevistaId: number) : Promise<EntrevistaApiDTO> {
+            const {data } = await api.get<EntrevistaApiDTO>(`entrevista/${entrevistaId}`)
+            return data
+    },
+
+    async cadastrarEntrevista(dados: criarEntrevista): Promise<criarEntrevista> {
+        try 
+        {
+            const {data} = await api.post<criarEntrevista>("Entrevista/")
+            return data
+        } catch (error: any) {
+            const message = 
+                error.response?.data?.message ||
+                error.response?.data?.mensagem ||
+                `Não foi possível cadastrar a entrevista ${dados.nomeEntrevistador}`
+            
+                throw new Error(message)
+        }
+        
+    }
 }

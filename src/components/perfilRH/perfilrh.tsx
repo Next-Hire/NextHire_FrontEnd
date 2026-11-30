@@ -1,12 +1,15 @@
 'use client';
 
-import { ArrowRight, CircleX, Link } from "lucide-react";
+import { ArrowRight, CircleX, //Link 
+
+} from "lucide-react";
 import "./perfilrh.css";
 import { useState } from 'react';
-
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 export default function PerfilRh() {
     const [aberto, setAberto] = useState(false);
-
+    var router = useRouter()
     return (
 
 
@@ -56,7 +59,8 @@ export default function PerfilRh() {
                             <p className="font-(family-name:--font-jost) text-xl font-medium">(00) 000000-0000</p>
                         </div>
                     </div>
-                    <a className="text-blue-950 font-bold font-(family-name:--font-jost) flex flex-row gap-4 underline text-xl" href="">Alterar senha <ArrowRight /></a>
+                    
+                    <Link className="text-blue-950 font-bold font-(family-name:--font-jost) flex flex-row gap-4 underline text-xl" href="/alterar-senha">Alterar senha<ArrowRight /></Link>
                 </aside>
             </div>
         </div>

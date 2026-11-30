@@ -32,12 +32,12 @@ import './filtro.module.css';
 
 export default function FiltroVagas() {
     return (
-        <main className='mainFiltroVaga'>
+        <main className='mainFiltroVaga flex gap-6'>
             <div className='flex items-center content-center self-center justify-between w-[94%]'>
                 <h1 className='tituloFiltroVaga'>Vagas em andamento</h1>
                 <button className='botaoEscuro' onClick={() => window.location.href = '/criar-vaga'}>+ Abrir nova vaga</button>
             </div>
-            <div className='flex content-center self-center justify-between w-[94%]'>
+            <div className='flex self-center gap-10 w-[94%]'>
                <div className='relative'>
                                     <Search className='absolute inset-y-0 left-3 my-auto h-4 w-4' />
                                     <input
@@ -81,7 +81,7 @@ export default function FiltroVagas() {
                     </SelectRoot>
                 </div>
             </div>
-            <div className='flex pl-10 self-start justify-between w-[50%]'>
+            <div className='flex pl-10 self-start gap-20'>
                 <p className='txtFiltroVaga'>00 Candidatos totais</p>
                 <p className='txtFiltroVaga'>00 Vagas</p>
             </div>

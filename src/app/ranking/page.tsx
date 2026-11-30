@@ -225,7 +225,7 @@ export default function RankingPage() {
                 <div className="flex flex-col w-4/5 gap-6">
 
                     {/* Seção inicial */}
-                    <section className="card flex flex-col gap-4">
+                    <section className="flex flex-col gap-4">
                         <h1 className="titulo">
                             Ranking de candidatos: <span>Desenvolvedor Full-Stack</span>
                         </h1>

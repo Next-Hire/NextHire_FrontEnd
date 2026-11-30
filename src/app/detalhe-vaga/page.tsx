@@ -4,11 +4,11 @@ import InformacoesVaga from '@/components/detalhesVaga/informacoesVaga';
 
 export default function DetalheVagaPage() {
     return (
-        <main className='flex flex-col justify-center'>
+        <main className='flex flex-col justify-center gap-6'>
             <Header />
-            <section className='flex flex-col w-[80%] pl-38 py-5'>
+            <section className='flex flex-col w-[80%] pl-38 py-5 gap-5'>
                 <h1 className='titulo'>Desenvolvedor Pleno - Back-end(Python/Django)</h1>
-                <div className='flex justify-between w-210'>
+                <div className='flex justify-between w-210 items-center'>
                     <div className='flex'>
                         <p className='font-(family-name:--font-jost) text-base font-semibold pr-2'>Publicação: </p>
                         <p className='font-(family-name:--font-jost) font-bold text-blue-950'>11/11/2026</p>
@@ -21,7 +21,7 @@ export default function DetalheVagaPage() {
                         <p className='font-(family-name:--font-jost) text-base font-semibold pr-2'>Incritos: </p>
                         <p className='font-(family-name:--font-jost) font-bold text-blue-950'>000</p>
                     </div>
-                    <p className={`w-40 text-center text-sm font-semibold font-(family-name:--font-jost)  rounded-md px-5 py-1 shadow-sm bg-green-100 text-green-900`}>
+                    <p className={`rounded-lg flex items-center justify-center text-md font-semibold px-4 py-1 text-center whitespace-nowrap font-(family-name:--font-jost) text-green-900 bg-green-200`}>
                         Prioridade Baixa
                     </p>
                 </div>

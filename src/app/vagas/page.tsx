@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react';
 
 export default function VagasPage() {
   const [termoBuscado, setTermoBuscado] = useState("");
-  const [setorSelecionado, setSetorSelecionado] = useState("");
+  const [areaId, setAreaIdSelecionado] = useState<number>(0);
   const [prioridadeSelecionada, setPrioridadeSelcionada] = useState("");
 
   const {
@@ -23,7 +23,7 @@ export default function VagasPage() {
 
   const vagasFiltradas = filtrarVagas(
     termoBuscado,
-    setorSelecionado,
+    areaId,
     prioridadeSelecionada
   );
 
@@ -49,8 +49,8 @@ export default function VagasPage() {
           numeroVagas={numeroVagas}
           termo={termoBuscado}
           aoDigitar={setTermoBuscado}
-          setor={setorSelecionado}
-          aoMudarSetor={setSetorSelecionado}
+          areaId={areaId}
+          aoMudarArea={setAreaIdSelecionado}
           prioridade={prioridadeSelecionada}
           aoMudarPrioridade={setPrioridadeSelcionada}
         />

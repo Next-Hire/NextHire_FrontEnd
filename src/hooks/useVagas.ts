@@ -3,7 +3,7 @@ import { vagaService } from "@/service/vagaService";
 import { useEffect, useState } from "react";
 
 export function useVagas() {
-    const [vagas, setVagas] = useState<VagaRecebida[]>([])
+    const [vagas, setVagas] = useState<VagaRecebida[]>([]);
     const [carregando, setCarregando] = useState(false);
     const [erro, setErro] = useState<string | null>("");
     const [numeroVagas, setNumeroVagas] = useState<number>(0);
@@ -28,10 +28,10 @@ export function useVagas() {
         }
     };
 
-    function filtrarVagas(termo?: string, setor?: string, prioridade?: string) {
+    function filtrarVagas(termo?: string, areaId?: number, prioridade?: string) {
         return vagas.filter((vaga) => {
             const bateTermo = !termo || vaga.titulo.toLocaleLowerCase().includes(termo.toLocaleLowerCase());
-            const bateSetor = !setor || vaga.nomeSetor.toLowerCase().includes(setor.toLowerCase());
+            const bateSetor = !areaId || vaga.areaId == areaId;
             const batePrioridade = !prioridade || vaga.nivelPrioridade.toLowerCase().includes(prioridade.toLowerCase());
 
             return bateTermo && bateSetor && batePrioridade;

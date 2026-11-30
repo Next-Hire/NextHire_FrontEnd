@@ -64,7 +64,7 @@ export default function LoginPage() {
 
       <section className='containerForm '>
         <h1 className='tituloLogin'>Login</h1>
-        <form className='formularioLogin' onSubmit={handleLogin}>
+        <form className='formularioLogin' onSubmit={realizarLogin}>
           <div className='flex flex-col justify-between h-18'>
             <label className='labelLogin' htmlFor='email'>Email:</label>
             <input className='input' type='email' id='email' name='email' placeholder='emailfuncionario@vortex.com' onChange={(e) => setEmail(e.target.value)} value={email}/>

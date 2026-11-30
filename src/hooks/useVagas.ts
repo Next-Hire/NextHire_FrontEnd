@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 export function useVagas() {
     const [vagas, setVagas] = useState<VagaRecebida[]>([]);
+    const [vagaBuscada, setVagaBuscada] = useState<VagaRecebida | null>(null);
     const [carregando, setCarregando] = useState(false);
     const [erro, setErro] = useState<string | null>("");
     const [numeroVagas, setNumeroVagas] = useState<number>(0);
@@ -20,6 +21,22 @@ export function useVagas() {
 
             setNumeroVagas(data.length);
             setVagas(data);
+        } catch (error: any) {
+            setErro(error.response?.data);
+            console.error("Erro ao carregar vagas", error);
+        } finally {
+            setCarregando(false);
+        }
+    };
+    
+    async function obterVagaPorId(vagaId: number) {
+        try {
+            setCarregando(true);
+            setErro(null);
+
+            const data = await vagaService.buscarPorId(vagaId);
+
+            setVagaBuscada(data);
         } catch (error: any) {
             setErro(error.response?.data);
             console.error("Erro ao carregar vagas", error);
@@ -57,11 +74,13 @@ export function useVagas() {
     return {
         //? Variaveis
         numeroVagas,
+        vagaBuscada,
         vagas,
         carregando,
         erro,
 
         //? Funcoes
+        obterVagaPorId,
         filtrarVagas,
         cadastrarVagas,
     };

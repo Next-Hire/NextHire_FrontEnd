@@ -33,8 +33,8 @@ export const vagaService = {
         return response.data;
     },
 
-    async buscarPorId(vagaId: number): Promise<VagaRecebida[]> {
-        const response = await api.get<VagaRecebida[]>(`Vaga/setor/${vagaId}`);
+    async buscarPorId(vagaId: number): Promise<VagaRecebida> {
+        const response = await api.get<VagaRecebida>(`Vaga/${vagaId}`);
         return response.data;
     },
 

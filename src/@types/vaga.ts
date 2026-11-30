@@ -24,6 +24,11 @@ export interface VagaRecebida {
     tempoExperienciaDesejado: number,
     titulo: string,
     escala: string,
+    cargo: string,
+    modeloTrabalho: string,
+    escalaTrabalho: string,
+    habilidades: string[],
+    codHabilidade: string[]
 }
 
 export interface VagaCadastrada {

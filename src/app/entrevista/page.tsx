@@ -223,7 +223,9 @@ export default function EntrevistaPage() {
                                     <div className='flex items-center gap-2'>
                                         <Briefcase className='w-4 h-4 text-blue-950' />
                                         <span className='font-medium line-clamp-1'>
-                                            {entrevistaAtiva.processoSeletivoId}
+                                            {entrevistaAtiva.titulo} 
+                                            
+                                            {/* TODO */}
                                         </span>
                                     </div>
                                     <div className='flex items-center gap-2'>

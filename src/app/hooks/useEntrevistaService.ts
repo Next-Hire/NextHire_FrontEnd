@@ -68,7 +68,7 @@ export function useEntrevistas() {
         if (filtroTipoId === "todas" || !filtroTipoId) return entrevistas;
         return entrevistas.filter((ev) => String(ev.tipoId) === filtroTipoId);
     }, [entrevistas, filtroTipoId]);
-
+    console.log(`eh teste: ${entrevistasFiltradas}`)
     const irParaHoje = () => setDataBase(new Date());
     const semanaAnterior = () => setDataBase((prev) => subWeeks(prev, 1));
     const proximaSemana = () => setDataBase((prev) => addWeeks(prev, 1));

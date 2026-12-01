@@ -149,6 +149,7 @@ export interface EntrevistaApiDTO_Resumida {
     dataInicio: string;
     dataEncerra: string;
     processoSeletivoId: number;
+    nomeProcesso: string //!
     listaCandidatos: CandidatoResumoApiDTO[];
     tipoEntrevistaId: number;
     nomeTipoEntrevista: TipoEntrevista;
@@ -185,6 +186,7 @@ export interface EntrevistaApiDTO_Completa {
 export interface EntrevistaEvento {
     id: number;
     processoSeletivoId: number;
+    nomeProcesso: string //!
     titulo: string;
     candidatoPrincipal: string;
     candidatos: CandidatoResumoApiDTO[];

@@ -11,7 +11,7 @@ import {
     SelectPopup,
     SelectItem,
 } from '@/components/select/select';
-import CardProcessoSeletivo from "@/components/cardProcessoSeletivo/cardProcessoSeletivo";
+import CardProcessoSeletivo, { CardProcessoSeletivo2 } from "@/components/cardProcessoSeletivo/cardProcessoSeletivo";
 import { useEffect, useState } from "react";
 import { lerProcessoSeletivoDTO } from "@/@types/processoTypes";
 import { useProcessoSeletivo } from "@/hooks/useProcessoSeletivoService";
@@ -202,14 +202,32 @@ export default function ProcessoSeletivoPage() {
                     </section>
 
                     <section className='grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-6 justify-between gap-8'>
-                        <CardProcessoSeletivo prioridade_vaga_enum="alto" />
+                        {/* <CardProcessoSeletivo prioridade_vaga_enum="alto" />
                         <CardProcessoSeletivo prioridade_vaga_enum="medio" />
                         <CardProcessoSeletivo prioridade_vaga_enum="baixo" />
                         <CardProcessoSeletivo prioridade_vaga_enum="baixo" />
                         <CardProcessoSeletivo prioridade_vaga_enum="medio" />
                         <CardProcessoSeletivo prioridade_vaga_enum="alto" />
                         <CardProcessoSeletivo prioridade_vaga_enum="baixo" />
-                        <CardProcessoSeletivo prioridade_vaga_enum="alto" />
+                        <CardProcessoSeletivo prioridade_vaga_enum="alto" /> */}
+                        {/* {processoSeletivoGET.map((item) => {
+                            <CardProcessoSeletivo2
+                            key={item.processoSeletivoId}
+                            {...(item || {})}
+                            />
+                            
+                        })} */}
+
+                        {processoSeletivoGET.map((item) => (
+                            <CardProcessoSeletivo2
+                            key={item.processoSeletivoId}
+                            {...item}
+                            />
+                        )) : (
+                            <CardProcessoSeletivo prioridade_vaga_enum="alto" /> */
+                        )}
+
+                        {/* TODO */}
                     </section>
                 </div>
             </main>

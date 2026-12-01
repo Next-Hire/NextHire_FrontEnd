@@ -1,10 +1,17 @@
 import Link from "next/link";
 import { MoveRight } from "lucide-react";
+import { tipoPrioridade } from "@/@types/processoTypes";
+import { useEffect } from "react";
+import { useProcessoSeletivo } from "@/hooks/useProcessoSeletivoService";
 
 type PrioridadeTipo = "baixo" | "medio" | "alto";
 
 interface CardProps {
   prioridade_vaga_enum: PrioridadeTipo;
+}
+
+interface cardPropsConsumo {
+  prioridade_vaga_enum: tipoPrioridade
 }
 
 const configuracaoPrioridade: Record<
@@ -35,6 +42,36 @@ const configuracaoPrioridade: Record<
     fundo: "bg-red-200",
   },
 };
+
+const configuracaoPrioridadeConsumo : 
+Record<tipoPrioridade, {
+      texto: string;
+    corTexto: string;
+    borda: string;
+    fundo: string;
+}> = 
+{
+  "Prioridade Baixa" : {
+    texto: "Prioridade Baixa",
+    corTexto: "text-green-900",
+    borda: "border-green-200",
+    fundo: "bg-green-200",
+  },
+  "Prioridade Média": {
+    texto: "Prioridade Média",
+    corTexto: "text-yellow-900",
+    borda: "border-yellow-200",
+    fundo: "bg-yellow-200",
+  },
+  "Prioridade Alta": {
+    texto: "Prioridade Alta",
+    corTexto: "text-red-900",
+    borda: "border-red-200",
+    fundo: "bg-red-200",
+  },
+}
+ 
+
 
 export default function CardProcessoSeletivo({ prioridade_vaga_enum }: CardProps) {
   const estiloAtual =

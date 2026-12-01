@@ -12,7 +12,9 @@ import {
     SelectItem,
 } from '@/components/select/select';
 import CardProcessoSeletivo from "@/components/cardProcessoSeletivo/cardProcessoSeletivo";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { lerProcessoSeletivoDTO } from "@/@types/processoTypes";
+import { useProcessoSeletivo } from "@/hooks/useProcessoSeletivoService";
 
 export interface Setor {
     setor: string;
@@ -34,7 +36,20 @@ const prioridades: Prioridade[] = [
     { prioridade: "Prioridade Baixa" },
 ];
 
+
+
+
 export default function ProcessoSeletivoPage() {
+    // const[lerProcesso, setLerProcesso] = useState<lerProcessoSeletivoDTO[]>([])
+
+    const {listagemProcesso, processoSeletivoGET} = useProcessoSeletivo()
+    
+    
+    
+    useEffect(() => {
+        listagemProcesso
+            }, [])
+
     const [setoresSelecionados, setSetoresSelecionados] = useState<string[]>(['Todos os setores']);
     const [selectSetoresAberto, setSelectSetoresAberto] = useState(false);
 

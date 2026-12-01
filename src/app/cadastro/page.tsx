@@ -1,5 +1,5 @@
 'use client';
-import GhostFibers from '@/components/GhostFibers';
+import GhostFibers from '@/components/reactbits/GhostFibers';
 import './cadastro.css';
 import Image from 'next/image';
 

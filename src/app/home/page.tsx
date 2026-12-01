@@ -186,21 +186,23 @@ export default function Home() {
 
 										<SelectPortal>
 											<SelectPositioner>
-												{loading ? (
-													<SelectItem value="carregando" disabled>
-														Carregando setores...
-													</SelectItem>
-												) : setor.length === 0 ? (
-													<SelectItem value="vazio" disabled>
-														Nenhum setor encontrado
-													</SelectItem>
-												) : (
-													opcoesSetores.map((item) => (
-														<SelectItem key={item.value} value={item.value}>
-															{item.label}
+												<SelectPopup>
+													{loading ? (
+														<SelectItem value="carregando" disabled>
+															Carregando setores...
 														</SelectItem>
-													))
-												)}
+													) : setor.length === 0 ? (
+														<SelectItem value="vazio" disabled>
+															Nenhum setor encontrado
+														</SelectItem>
+													) : (
+														opcoesSetores.map((item) => (
+															<SelectItem key={item.value} value={item.value}>
+																{item.label}
+															</SelectItem>
+														))
+													)}
+												</SelectPopup>
 											</SelectPositioner>
 										</SelectPortal>
 									</SelectRoot>

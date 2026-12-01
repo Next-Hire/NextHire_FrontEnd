@@ -31,5 +31,11 @@ export const homeService = {
     async listarSetor(): Promise<Setor_Ocupacao[]> {
         const response = await api.get<Setor_Ocupacao[]>(`Setor_Ocupacao`)
         return response.data;
-    }
+    },
+
+    async listarTodasVagas(): Promise<VagaRecebida[]> {
+        const response = await api.get<VagaRecebida[]>(`Vaga/vagas`);
+        return response.data;
+    },
+
 };

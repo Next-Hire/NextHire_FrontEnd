@@ -17,7 +17,7 @@ export default function Header() {
                     <Link href="/processo-seletivo">Processos Seletivos</Link>
                     <Link href="/entrevista">Entrevistas</Link>
                 </nav>
-                <PerfilRh />
+                <PerfilRh  />
             </div>
         </header>
     );

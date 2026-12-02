@@ -11,9 +11,21 @@ export const api = axios.create({
 console.log(apiLocal)
 
 api.interceptors.request.use(async (config) => {
+
+    //duas opcoes.
+    //segurança mas nao segura token apos refresh
     const token = secureLocalStorage.getItem("Token")
     if(token)
         config.headers.Authorization = `Bearer ${token}`
+
+    //zero segurança mas segura token pos refresh
+    if(typeof window !== "undefined")
+        {
+            const teste = window.localStorage.getItem("Token")
+                if(teste)
+                    config.headers.Authorization = `Bearer ${token}`
+                
+        }
     return config
 })
 

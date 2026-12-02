@@ -11,18 +11,27 @@ import { useAuth } from "@/context/AuthContext";
 export default function PerfilRh() {
     const [aberto, setAberto] = useState(false);
     var router = useRouter()
+    type tipoUsuario = "rh" | "gr"
 
-    const {
-        usuario
-    } = useAuth();
+    const {usuario, logout} = useAuth()
     
-    return (
+    let tipoUsuarioReturn
+    if(usuario?.tipoUsuario === 'gestor')
+        tipoUsuarioReturn = "gr"
+    else 
+        tipoUsuarioReturn = "rh"
+    
+          
+
+        return (
+
+
         <div>
 
             <button className='circleUser cursor-pointer'
                 onClick={() => setAberto(true)}
             >
-                <p>rh</p>
+                <p>{tipoUsuarioReturn}</p>
             </button>
 
             <div
@@ -43,7 +52,7 @@ export default function PerfilRh() {
                     <div className="flex flex-row">
 
                         <h1 className="titulo">
-                            {usuario?.nome}
+                            {usuario?.nome ?? "Kaue"}
                         </h1>
                         <CircleX className="w-15 h-15 cursor-pointer text-blue-950" onClick={() => setAberto(false)} />
                     </div>
@@ -55,7 +64,9 @@ export default function PerfilRh() {
 
                         <div>
                             <h2 className="font-(family-name:--font-instrument-sans) text-2xl font-bold text-blue-950">Email:</h2>
-                            <p className="font-(family-name:--font-jost) text-xl font-medium">{usuario?.email}</p>
+                            <p className="font-(family-name:--font-jost) text-xl font-medium">
+                                {usuario?.email ?? "kaue@gmail.com"}
+                            </p>
                         </div>
 {/* 
                         <div>
@@ -63,8 +74,15 @@ export default function PerfilRh() {
                             <p className="font-(family-name:--font-jost) text-xl font-medium">{usuario?.telefone || "(00) 00000-0000"}</p>
                         </div> */}
                     </div>
-                    <a className="text-blue-950 font-bold font-(family-name:--font-jost) flex items-center gap-2 underline text-xl" href="">Alterar senha <ArrowRight className="w-5 h-5 shrink-0" /></a>
+                    <Link className="text-blue-950 font-bold font-(family-name:--font-jost) flex flex-row items-center gap-4 underline text-xl cursor-pointer transition-colors duration-200 hover:text-blue-700" href="/alterar-senha">Alterar senha<ArrowRight /></Link>
+                    <button className="text-blue-950 font-bold font-(family-name:--font-jost) flex flex-row items-center gap-4 underline text-xl cursor-pointer transition-colors duration-200 hover:text-blue-700"  onClick={logout}>Sair<ArrowRight /></button>
                 </aside>
+
+
+                {/* css antigo:
+                 <Link className="text-blue-950 font-bold font-(family-name:--font-jost) flex flex-row gap-4 underline text-xl" href="/alterar-senha">Alterar senha<ArrowRight /></Link>
+                 Link
+                */}
             </div>
         </div>
     );

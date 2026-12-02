@@ -22,6 +22,8 @@ interface FiltroEntrevistaProps {
     setFiltroTipo?: (tipo: string) => void;
 }
 
+
+type filtroTipoEntrevista = "Técnica" | `Comportamental / RH` | 'Final com Gestor'
 export default function FiltroEntrevista({
     dataBase: dataBaseProp,
     setDataBase: setDataBaseProp,

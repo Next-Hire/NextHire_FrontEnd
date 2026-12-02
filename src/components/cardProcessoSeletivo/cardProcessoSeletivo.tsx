@@ -80,7 +80,7 @@ export default function CardProcessoSeletivo({ prioridade_vaga_enum }: CardProps
         </div>
 
         <div className="flex gap-1 items-center underline">
-          <Link href="/ranking" className="text-base font-medium font-(family-name:--font-jost) text-[#7D8EC4]">
+          <Link href="/detalhe-vaga" className="text-base font-medium font-(family-name:--font-jost) text-[#7D8EC4]">
             Ver detalhes da vaga
           </Link>
           <MoveRight strokeWidth={1.6} color="#7D8EC4" className="w-4 h-4 shrink-0" />

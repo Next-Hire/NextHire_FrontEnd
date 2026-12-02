@@ -26,16 +26,16 @@ export default function DetalheVagaPage() {
                 </div>
                 <div className='flex justify-between w-210 items-center'>
                     <div className='flex'>
-                        <p className='font-(family-name:--font-jost) text-base font-semibold pr-2'>Publicação: </p>
-                        <p className='font-(family-name:--font-jost) font-bold text-blue-950'>11/11/2026</p>
+                        <p className='font-(family-name:--font-instrument-sans) font-medium text-base pr-2'>Publicação: </p>
+                        <p className='font-(family-name:--font-instrument-sans) font-medium text-base text-blue-950'>11/11/2026</p>
                     </div>
                     <div className='flex'>
-                        <p className='font-(family-name:--font-jost) text-base font-semibold pr-2'>Encerramento: </p>
-                        <p className='font-(family-name:--font-jost) font-bold text-blue-950'>11/12/2026</p>
+                        <p className='font-(family-name:--font-instrument-sans) font-medium text-base pr-2'>Encerramento: </p>
+                        <p className='font-(family-name:--font-instrument-sans) font-medium text-base text-blue-950'>11/12/2026</p>
                     </div>
                     <div className='flex'>
-                        <p className='font-(family-name:--font-jost) text-base font-semibold pr-2'>Incritos: </p>
-                        <p className='font-(family-name:--font-jost) font-bold text-blue-950'>000</p>
+                        <p className='font-(family-name:--font-instrument-sans) font-medium text-base pr-2'>Incritos: </p>
+                        <p className='font-(family-name:--font-instrument-sans) font-medium text-base text-blue-950'>000</p>
                     </div>
                     <p className={`rounded-lg flex items-center justify-center text-md font-semibold px-4 py-1 text-center whitespace-nowrap font-(family-name:--font-jost) text-green-900 bg-green-200`}>
                         Prioridade Baixa

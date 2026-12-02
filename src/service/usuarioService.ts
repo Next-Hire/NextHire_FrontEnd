@@ -17,14 +17,17 @@ export interface FuncionarioPOST {
 export interface LoginResponse{
     token: string
 }
+export type TipoUsuario = "candidato" | "gestor" | "analista_rh" | "adm"
 
 export interface UsuarioGET {
-    usuarioId: number,
-    nome: string,
-    email: string,
-    primeiroAcesso: boolean,
-    statusUsuario: boolean,
-    tipoUsuario: number
+    usuarioId: number
+    nome: string
+    email: string
+    primeiroAcesso: boolean
+    statusUsuario: boolean
+    isOAuth?: boolean
+    tipoUsuario: TipoUsuario | string // O JSON retorna "gestor" (string)
+    empresaId?: number | null    // Preenchido via JWT no AuthContext
 }
 
 

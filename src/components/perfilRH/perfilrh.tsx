@@ -6,23 +6,33 @@ import { ArrowRight, CircleX, //Link
 import "./perfilrh.css";
 import { useState } from 'react';
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext"
 import Link from "next/link";
-import { useAuth } from "@/context/AuthContext";
+
 export default function PerfilRh() {
     const [aberto, setAberto] = useState(false);
     var router = useRouter()
+    type tipoUsuario = "rh" | "gr"
 
-    const {
-        usuario
-    } = useAuth();
+    const {usuario, logout} = useAuth()
     
-    return (
+    let tipoUsuarioReturn
+    if(usuario?.tipoUsuario === 'gestor')
+        tipoUsuarioReturn = "gr"
+    else 
+        tipoUsuarioReturn = "rh"
+    
+          
+
+        return (
+
+
         <div>
 
             <button className='circleUser cursor-pointer'
                 onClick={() => setAberto(true)}
             >
-                <p>rh</p>
+                <p>{tipoUsuarioReturn}</p>
             </button>
 
             <div
@@ -43,7 +53,7 @@ export default function PerfilRh() {
                     <div className="flex flex-row">
 
                         <h1 className="titulo">
-                            {usuario?.nome}
+                            {usuario?.nome ?? "Kaue"}
                         </h1>
                         <CircleX className="w-15 h-15 cursor-pointer text-blue-950" onClick={() => setAberto(false)} />
                     </div>

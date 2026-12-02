@@ -1,4 +1,5 @@
 import { StringToBoolean } from "class-variance-authority/types"
+import { HabilidadeRecebidaBanco } from "./habilidade";
 
 export type PrioridadeVaga = 'baixa' | 'media' | 'alta';
 
@@ -16,7 +17,7 @@ export interface VagaRecebida {
     totalVagas: number,
     nomeSetor: string,
     setorId: number,
-    IdiomasDesejados: string[],
+    idiomasDesejados: string[],
     StatusVaga: boolean,
     nivelPrioridade: PrioridadeVaga,
     remuneracao: number,
@@ -27,8 +28,11 @@ export interface VagaRecebida {
     cargo: string,
     modeloTrabalho: string,
     escalaTrabalho: string,
-    habilidades: string[],
-    codHabilidade: string[]
+    habilidades: HabilidadeRecebidaBanco[],
+    codHabilidade: string[],
+    totalIncritos: number,
+    localEndereco: string,
+    regimeContratual: string
 }
 
 export interface VagaCadastrada {
@@ -43,7 +47,7 @@ export interface VagaCadastrada {
     tipoVaga: string,
     nivelPrioridade: string,
     tempoExperienciaDesejado: number,
-    escala: string,
+    escalaTrabalho: string,
 }
 
 export interface VagaAtualizada {

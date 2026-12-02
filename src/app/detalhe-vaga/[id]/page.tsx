@@ -1,13 +1,32 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, SquarePen } from 'lucide-react';
 import Header from '@/components/header/header';
 import './detalheVaga.css';
 import InformacoesVaga from '@/components/detalhesVaga/informacoesVaga';
+import { useEffect } from 'react';
+import { useVagas } from '@/hooks/useVagas';
+import { useParams, useRouter } from 'next/navigation';
 
 export default function DetalheVagaPage() {
     const router = useRouter();
+    const params = useParams<{ id: string }>();
+    const vagaId = params.id;
+
+    const {
+        vagaBuscada,
+        obterVagaPorId
+    } = useVagas();
+
+    useEffect(() => {
+        if (vagaId)
+            obterVagaPorId(Number(vagaId));
+    }, []);
+
+    const formatarData = (data?: Date | string | null) => {
+        if (!data) return "";
+        return new Date(data).toLocaleDateString("pt-BR");
+    };
 
     return (
         <main className='flex flex-col justify-center gap-6'>
@@ -22,34 +41,44 @@ export default function DetalheVagaPage() {
                     >
                         <ArrowLeft className='w-7 h-7' />
                     </button>
-                    <h1 className='titulo'>Desenvolvedor Pleno - Back-end(Python/Django)</h1>
+                    <h1 className='titulo'>{vagaBuscada?.titulo}</h1>
                 </div>
                 <div className='flex justify-between w-210 items-center'>
                     <div className='flex'>
                         <p className='font-(family-name:--font-jost) text-base font-semibold pr-2'>Publicação: </p>
-                        <p className='font-(family-name:--font-jost) font-bold text-blue-950'>11/11/2026</p>
+                        <p className='font-(family-name:--font-jost) font-bold text-blue-950'>{formatarData(vagaBuscada?.dataAbertura)}</p>
                     </div>
                     <div className='flex'>
                         <p className='font-(family-name:--font-jost) text-base font-semibold pr-2'>Encerramento: </p>
-                        <p className='font-(family-name:--font-jost) font-bold text-blue-950'>11/12/2026</p>
+                        <p className='font-(family-name:--font-jost) font-bold text-blue-950'>{formatarData(vagaBuscada?.dataFechamento)}</p>
                     </div>
                     <div className='flex'>
-                        <p className='font-(family-name:--font-jost) text-base font-semibold pr-2'>Incritos: </p>
-                        <p className='font-(family-name:--font-jost) font-bold text-blue-950'>000</p>
+                        <p className='font-(family-name:--font-jost) text-base font-semibold pr-2'>Inscritos: </p>
+                        <p className='font-(family-name:--font-jost) font-bold text-blue-950'>{vagaBuscada?.totalIncritos}</p>
                     </div>
                     <p className={`rounded-lg flex items-center justify-center text-md font-semibold px-4 py-1 text-center whitespace-nowrap font-(family-name:--font-jost) text-green-900 bg-green-200`}>
-                        Prioridade Baixa
+                        Prioridade {vagaBuscada?.nivelPrioridade ?? '-'}
                     </p>
                 </div>
             </section>
             <section className='flex flex-col justify-center items-center'>
-                <InformacoesVaga />
+                {vagaBuscada === null ? (<p>Vaga não encontrada</p>) :
+                    (
+                        <InformacoesVaga vaga={vagaBuscada} />
+                    )}
             </section>
             <div className='flex justify-end my-6 mb-15 mr-38'>
-                <button className='botaoClaro mx-8'>Editar vaga <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="lucide lucide-square-pen preview-icon"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" /></svg></button>
+                <button className="botaoClaro">
+                    Editar vaga
+                    <SquarePen size={24} />
+                </button>
+
+                <button type='button' className='botaoEscuro mx-8 flex items-center gap-2'>
+                    Baixar vaga
+                </button>
 
                 <button type='button' className='botaoEscuro'>
-                    Baixar vaga
+                    Enviar vaga
                 </button>
             </div>
         </main>

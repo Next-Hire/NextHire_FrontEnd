@@ -8,7 +8,7 @@ import { CardProcessoSeletivo2 } from "../cardProcessoSeletivo/cardProcessoSelet
 import FiltroProcessoSeletivo from "../filtroProcessoSeletivo/filtroProcessoSeletivov";
 
 export default function ListaProcesso() {
-  const { usuario } = useAuth();
+  const { usuario, loading } = useAuth();
   const { listagemProcesso, processoSeletivoGET } = useProcessoSeletivo();
   const { setores, carregarSetores } = useSetorOcupacao();
 
@@ -21,7 +21,9 @@ export default function ListaProcesso() {
   ]);
 
   useEffect(() => {
-    listagemProcesso();
+    if(!loading && usuario)
+      listagemProcesso();
+    
   }, []);
   
   let empresaIdDoUsuario

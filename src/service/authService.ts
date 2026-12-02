@@ -5,7 +5,7 @@ import { candidatoPOST, FuncionarioPOST, LoginRequest, LoginResponse, UsuarioGET
 export const authService = {
 
     async login(dados: LoginRequest) : Promise<LoginResponse>{
-        const { data } = await api.post<LoginResponse>("Autenticacao", dados)
+        const { data } = await api.post<LoginResponse>("Autenticacao" , dados)
         console.log("oi")
         if(data.token)
             await secureLocalStorage.setItem(token_key, data.token)

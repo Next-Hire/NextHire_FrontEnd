@@ -15,8 +15,9 @@ import {
     Briefcase,
 } from 'lucide-react';
 import { Calendar, CalendarDayButton } from '@/components/calendario/calendar';
-import { useEntrevistas } from '../hooks/useEntrevistaService';
+
 import type { EntrevistaEvento, TipoEntrevista } from '@/@types/entrevistaTypes';
+import { useEntrevistas } from '@/hooks/useEntrevistaService';
 
 const HORARIOS_GRADE = [
     '08:00',
@@ -91,7 +92,9 @@ export default function EntrevistaPage() {
     const diasSemana = Array.from({ length: 5 }, (_, index) =>
         addDays(inicioSemana, index)
     );
-
+    let teste = entrevistas.map((e) => (
+        console.log(`Teste de nomes: \n ${e.nomeProcesso} \n ${e.titulo} \n ${e.tipo} faz o l`)
+    ))
     // Datas com entrevistas marcadas para destacar no mini calendário
     const datasComEntrevista = entrevistas.map((ev) => ev.dataInicio);
 
@@ -404,7 +407,8 @@ export default function EntrevistaPage() {
                                                             }
                                                         </p>
                                                         <p className='text-sm opacity-85 truncate'>
-                                                            {evento.processoSeletivoId}
+                                                            {evento.titulo}
+                                                            
                                                         </p>
                                                     </button>
                                                 ))}

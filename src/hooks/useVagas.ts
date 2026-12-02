@@ -49,7 +49,7 @@ export function useVagas() {
         return vagas.filter((vaga) => {
             const bateTermo = !termo || vaga.titulo.toLocaleLowerCase().includes(termo.toLocaleLowerCase());
             const bateSetor = !areaId || vaga.areaId == areaId;
-            const batePrioridade = !prioridade || vaga.nivelPrioridade.toLowerCase().includes(prioridade.toLowerCase());
+            const batePrioridade = !prioridade || prioridade === "Todos" || vaga.nivelPrioridade.toLowerCase().includes(prioridade.toLowerCase());
 
             return bateTermo && bateSetor && batePrioridade;
         })

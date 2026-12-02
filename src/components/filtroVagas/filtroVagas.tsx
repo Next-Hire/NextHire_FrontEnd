@@ -104,6 +104,7 @@ export default function FiltroVagas(props: filtroVagasProps) {
                         <SelectPortal>
                             <SelectPositioner>
                                 <SelectPopup>
+                                    <SelectItem value="Todos">Todos</SelectItem>
                                     {nivelPrioridadeEnum.map((prioridade) => (
                                         <SelectItem key={prioridade[2]} value={prioridade[0]}>{prioridade[1]}</SelectItem>
                                     ))}

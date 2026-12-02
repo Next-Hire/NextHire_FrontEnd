@@ -2,6 +2,37 @@ import { VagaCadastrada, VagaRecebida } from "@/@types/vaga";
 import { vagaService } from "@/service/vagaService";
 import { useEffect, useState } from "react";
 
+/**
+ * Extrai uma mensagem legível de um erro do axios. Quando a requisição usa
+ * responseType "blob", o corpo do erro também vem como Blob — e não pode ser
+ * renderizado diretamente como texto no React.
+ */
+async function extrairMensagemErro(error: any, padrao: string): Promise<string> {
+    const data = error?.response?.data;
+
+    if (typeof data === "string" && data.trim())
+        return data;
+
+    if (data instanceof Blob) {
+        try {
+            const texto = await data.text();
+
+            if (texto) {
+                try {
+                    const json = JSON.parse(texto);
+                    return json?.mensagem ?? json?.message ?? json?.title ?? texto;
+                } catch {
+                    return texto;
+                }
+            }
+        } catch {
+            // Ignora falha ao ler o conteúdo do Blob.
+        }
+    }
+
+    return padrao;
+}
+
 export function useVagas() {
     const [vagas, setVagas] = useState<VagaRecebida[]>([]);
     const [vagaBuscada, setVagaBuscada] = useState<VagaRecebida | null>(null);
@@ -79,7 +110,7 @@ export function useVagas() {
             setMensagemEnvio(data.mensagem);
             return data;
         } catch (error: any) {
-            setErro(error.response?.data ?? "Erro ao enviar a vaga para os gestores.");
+            setErro(await extrairMensagemErro(error, "Erro ao enviar a vaga para os gestores."));
         } finally {
             setEnviandoVaga(false);
         }
@@ -101,7 +132,7 @@ export function useVagas() {
             link.remove();
             window.URL.revokeObjectURL(url);
         } catch (error: any) {
-            setErro(error.response?.data ?? "Erro ao baixar o PDF da vaga.");
+            setErro(await extrairMensagemErro(error, "Erro ao baixar o PDF da vaga."));
         } finally {
             setBaixandoVaga(false);
         }

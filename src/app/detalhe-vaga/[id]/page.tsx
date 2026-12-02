@@ -99,8 +99,12 @@ export default function DetalheVagaPage() {
             </div>
             {(mensagemEnvio || erro) && (
                 <div className='flex justify-end mr-38'>
-                    {mensagemEnvio && <p className='text-green-700 font-semibold'>{mensagemEnvio}</p>}
-                    {erro && <p className='text-red-700 font-semibold'>{erro}</p>}
+                    {typeof mensagemEnvio === "string" && mensagemEnvio && (
+                        <p className='text-green-700 font-semibold'>{mensagemEnvio}</p>
+                    )}
+                    {typeof erro === "string" && erro && (
+                        <p className='text-red-700 font-semibold'>{erro}</p>
+                    )}
                 </div>
             )}
         </main>

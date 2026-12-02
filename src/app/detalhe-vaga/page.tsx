@@ -1,13 +1,29 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { ArrowLeft } from 'lucide-react';
 import Header from '@/components/header/header';
 import './detalheVaga.css';
 import InformacoesVaga from '@/components/detalhesVaga/informacoesVaga';
 
 export default function DetalheVagaPage() {
+    const router = useRouter();
+
     return (
         <main className='flex flex-col justify-center gap-6'>
             <Header />
             <section className='flex flex-col w-[80%] pl-38 py-5 gap-5'>
-                <h1 className='titulo'>Desenvolvedor Pleno - Back-end(Python/Django)</h1>
+                <div className='flex items-center gap-4'>
+                    <button
+                        type='button'
+                        onClick={() => router.back()}
+                        aria-label='Voltar'
+                        className='text-blue-950 hover:opacity-75 transition-opacity cursor-pointer'
+                    >
+                        <ArrowLeft className='w-7 h-7' />
+                    </button>
+                    <h1 className='titulo'>Desenvolvedor Pleno - Back-end(Python/Django)</h1>
+                </div>
                 <div className='flex justify-between w-210 items-center'>
                     <div className='flex'>
                         <p className='font-(family-name:--font-jost) text-base font-semibold pr-2'>Publicação: </p>

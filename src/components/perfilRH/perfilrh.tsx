@@ -74,9 +74,15 @@ export default function PerfilRh() {
                             <p className="font-(family-name:--font-jost) text-xl font-medium">(00) 000000-0000</p>
                         </div>
                     </div>
-                    
-                    <Link className="text-blue-950 font-bold font-(family-name:--font-jost) flex flex-row gap-4 underline text-xl" href="/alterar-senha">Alterar senha<ArrowRight /></Link>
+                    <Link className="text-blue-950 font-bold font-(family-name:--font-jost) flex flex-row items-center gap-4 underline text-xl cursor-pointer transition-colors duration-200 hover:text-blue-700" href="/alterar-senha">Alterar senha<ArrowRight /></Link>
+                    <button className="text-blue-950 font-bold font-(family-name:--font-jost) flex flex-row items-center gap-4 underline text-xl cursor-pointer transition-colors duration-200 hover:text-blue-700"  onClick={logout}>Sair<ArrowRight /></button>
                 </aside>
+
+
+                {/* css antigo:
+                 <Link className="text-blue-950 font-bold font-(family-name:--font-jost) flex flex-row gap-4 underline text-xl" href="/alterar-senha">Alterar senha<ArrowRight /></Link>
+                 Link
+                */}
             </div>
         </div>
     );

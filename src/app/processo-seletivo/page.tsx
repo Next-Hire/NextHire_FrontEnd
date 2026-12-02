@@ -10,7 +10,7 @@ import {
   SelectPopup,
   SelectItem,
 } from "@/components/select/select";
-import CardProcessoSeletivo, {
+import {
   CardProcessoSeletivo2,
 } from "@/components/cardProcessoSeletivo/cardProcessoSeletivo";
 import { useEffect, useState } from "react";

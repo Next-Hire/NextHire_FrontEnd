@@ -13,18 +13,18 @@ export function useProcessoSeletivo() {
         try {
             const dados = await processoSeletivoService.listagemPadrao()
             setProcessoSeletivoGET(dados)
-        } catch (error: any) {
-             const mensagemErro =
-        error?.response?.data?.mensagem ||
-        error?.response?.data?.message || //ele tenta duas vezes???
-        (typeof error?.response?.data === "string"
-          ? error.response.data
-          : null) ||
-        error?.message ||
-        "Não foi possível encontrar os processos seletivos";
-        setErro(mensagemErro)
-      toast.error(mensagemErro)
-      return false;
+            } 
+        catch (error: any) 
+        {
+            const mensagemErro =
+                error?.response?.data?.mensagem ||
+                error?.response?.data?.message || //testando tudo que é possivel
+                error?.message ||
+                "Não foi possível encontrar os processos seletivos";
+            
+                setErro(mensagemErro)
+            toast.error(mensagemErro)
+            return false;
         }
     }
 

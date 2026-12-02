@@ -13,6 +13,8 @@ import { jwtDecode } from "jwt-decode"
 import { useRouter } from "next/navigation" // !next/router
 import { UsuarioGET } from "@/service/usuarioService"
 import { authService } from "@/service/authService"
+import { token_key } from "@/service/api"
+import secureLocalStorage from "react-secure-storage"
 import { toast } from "sonner"
 
 export interface UsuarioPayload {
@@ -51,7 +53,7 @@ export interface AuthContextData {
 const AuthContext = createContext<AuthContextData>({} as AuthContextData)
 
 export function decodificarToken(token: string) {
-  
+
   try {
     const decoded = jwtDecode<UsuarioPayload>(token)
 
@@ -81,7 +83,7 @@ export function decodificarToken(token: string) {
       usuarioId: Number(rawId) || 0,
       nome,
       email,
-      tipoUsuario: Number(role) || 0,
+      tipoUsuario: String(role) || "0",
       exp: decoded.exp,
     }
   } catch (error) {
@@ -133,6 +135,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             tipoUsuario: dadosUsuario?.tipoUsuario ?? usuarioDecodificado.tipoUsuario,
           }
 
+          console.log(usuarioFinal)
+
           setUsuario(usuarioFinal)
           authService.salvarUsuario(usuarioFinal)
         }
@@ -173,16 +177,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const usuarioDecodificado = decodificarToken(tokenRecebido)
       const dadosUsuarioAPI = await authService.getUsuario(emailFormatado)
 
-      const usuarioEncontrado: UsuarioGET = 
-        {
-          usuarioId: dadosUsuarioAPI?.usuarioId ?? usuarioDecodificado?.usuarioId ?? 0,
-          nome: dadosUsuarioAPI?.nome ?? usuarioDecodificado?.nome ?? "Usuário",
-          email: dadosUsuarioAPI?.email ?? usuarioDecodificado?.email ?? emailFormatado,
-          primeiroAcesso: dadosUsuarioAPI?.primeiroAcesso ?? false,
-          statusUsuario: dadosUsuarioAPI?.statusUsuario ?? true,
-          tipoUsuario: dadosUsuarioAPI?.tipoUsuario ?? usuarioDecodificado?.tipoUsuario ?? 0, 
-          //<p> nao sei como mas funcionou</p>
-        }
+      const usuarioEncontrado: UsuarioGET =
+      {
+        usuarioId: dadosUsuarioAPI?.usuarioId ?? usuarioDecodificado?.usuarioId ?? 0,
+        nome: dadosUsuarioAPI?.nome ?? usuarioDecodificado?.nome ?? "Usuário",
+        email: dadosUsuarioAPI?.email ?? usuarioDecodificado?.email ?? emailFormatado,
+        primeiroAcesso: dadosUsuarioAPI?.primeiroAcesso ?? false,
+        statusUsuario: dadosUsuarioAPI?.statusUsuario ?? true,
+        tipoUsuario: dadosUsuarioAPI?.tipoUsuario ?? usuarioDecodificado?.tipoUsuario ?? "",
+        //<p> nao sei como mas funcionou</p>
+      }
 
       setUsuario(usuarioEncontrado)
       authService.salvarUsuario(usuarioEncontrado)
@@ -190,37 +194,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setEmail("")
       setSenha("")
 
-      toast.success("Bem vindo ao sistema "+ usuarioEncontrado.nome)
+      toast.success("Bem vindo ao sistema " + usuarioEncontrado.nome)
       console.log("sucesso")
       setTimeout(() => {
         router.replace("/home")
       }, 3000)
-    } 
-      catch (error: any) 
-        {
-          console.log("chegouErro")
+    }
+    catch (error: any) {
+      console.log("chegouErro")
 
-          const status = error?.response?.status
-          if (status === 400 || status === 401 || status === 404) {
-            const data = error.response.data
-            console.log("erro1")
-            const mensagem = typeof data === "string" ? data : data?.message
-            setErro(mensagem || "E-mail ou senha inválidos.")
-            toast.error(mensagem || "E-mail ou senha incorretos")
-            console.log("erro2")
-          } else {
-            console.log('erro catch')
-            setErro("Não foi possível conectar ao servidor.")
-          }
-          } 
-            finally {
-              setLoading(false)
-            }
+      const status = error?.response?.status
+      if (status === 400 || status === 401 || status === 404) {
+        const data = error.response.data
+        console.log("erro1")
+        const mensagem = typeof data === "string" ? data : data?.message
+        setErro(mensagem || "E-mail ou senha inválidos.")
+        toast.error(mensagem || "E-mail ou senha incorretos")
+        console.log("erro2")
+      } else {
+        console.log('erro catch')
+        setErro("Não foi possível conectar ao servidor.")
+      }
+    }
+    finally {
+      setLoading(false)
+    }
   }
 
-  async function loginComToken(tokenRecode: string){
+  async function loginComToken(tokenRecode: string) {
 
-try {
+    try {
       setLoading(true)
       const usuarioDecodificado = decodificarToken(tokenRecode)
 
@@ -228,9 +231,8 @@ try {
         throw new Error("Token inválido")
       }
 
-      // Salva o token usando o mesmo padrão do seu authService
-      // (Se o seu authService tiver um método salvarToken, use-o aqui; caso contrário, mantenha o localStorage)
-      localStorage.setItem("token", tokenRecode)
+      // Salva o token na mesma chave usada pelo interceptor do axios.
+      await secureLocalStorage.setItem(token_key, tokenRecode)
       setToken(tokenRecode)
 
       const dadosUsuarioAPI = await authService.getUsuario(usuarioDecodificado.email)

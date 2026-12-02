@@ -7,12 +7,16 @@ import "./perfilrh.css";
 import { useState } from 'react';
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useAuth } from "@/context/AuthContext";
 export default function PerfilRh() {
     const [aberto, setAberto] = useState(false);
     var router = useRouter()
+
+    const {
+        usuario
+    } = useAuth();
+    
     return (
-
-
         <div>
 
             <button className='circleUser cursor-pointer'
@@ -39,25 +43,25 @@ export default function PerfilRh() {
                     <div className="flex flex-row">
 
                         <h1 className="titulo">
-                            Kauê Sérgio da Conceição Silva Campos
+                            {usuario?.nome}
                         </h1>
                         <CircleX className="w-15 h-15 cursor-pointer text-blue-950" onClick={() => setAberto(false)} />
                     </div>
                     <div className="flex flex-col justify-around h-70">
                         <div>
                             <h2 className="font-(family-name:--font-instrument-sans) text-2xl font-bold text-blue-950">Setor:</h2>
-                            <p className="font-(family-name:--font-jost) text-xl font-medium">Recursos humanos</p>
+                            <p className="font-(family-name:--font-jost) text-xl font-medium">{usuario?.tipoUsuario === "analista_rh" ? "Recursos Humanos" : "Gestor"}</p>
                         </div>
 
                         <div>
                             <h2 className="font-(family-name:--font-instrument-sans) text-2xl font-bold text-blue-950">Email:</h2>
-                            <p className="font-(family-name:--font-jost) text-xl font-medium">kaue.s.campos@vortex.com</p>
+                            <p className="font-(family-name:--font-jost) text-xl font-medium">{usuario?.email}</p>
                         </div>
-
+{/* 
                         <div>
                             <h2 className="font-(family-name:--font-instrument-sans) text-2xl font-bold text-blue-950">Telefone:</h2>
-                            <p className="font-(family-name:--font-jost) text-xl font-medium">(00) 000000-0000</p>
-                        </div>
+                            <p className="font-(family-name:--font-jost) text-xl font-medium">{usuario?.telefone || "(00) 00000-0000"}</p>
+                        </div> */}
                     </div>
                     <a className="text-blue-950 font-bold font-(family-name:--font-jost) flex items-center gap-2 underline text-xl" href="">Alterar senha <ArrowRight className="w-5 h-5 shrink-0" /></a>
                 </aside>

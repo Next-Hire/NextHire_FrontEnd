@@ -23,13 +23,14 @@ export default function ListaProcesso() {
   useEffect(() => {
     listagemProcesso();
   }, []);
+  
+  let empresaIdDoUsuario
 
   useEffect(() => {
-    if (usuario) {
-      const empresaIdDoUsuario = Number(usuario?.tipoUsuario)
-      carregarSetores(empresaIdDoUsuario);
+    if (usuario?.empresaId) {
+      carregarSetores(usuario.empresaId);
     }
-  }, [usuario, carregarSetores]);
+  }, [usuario?.empresaId, carregarSetores]);
 
   const handleMudarSetores = (novosValores: string[]) => {
     if (novosValores.length === 0) {

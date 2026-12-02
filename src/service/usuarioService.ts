@@ -24,7 +24,7 @@ export interface UsuarioGET {
     email: string,
     primeiroAcesso: boolean,
     statusUsuario: boolean,
-    tipoUsuario: number
+    tipoUsuario: string
 }
 
 

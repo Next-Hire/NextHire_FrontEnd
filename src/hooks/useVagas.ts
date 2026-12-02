@@ -8,6 +8,8 @@ export function useVagas() {
     const [carregando, setCarregando] = useState(false);
     const [erro, setErro] = useState<string | null>("");
     const [numeroVagas, setNumeroVagas] = useState<number>(0);
+    const [enviandoVaga, setEnviandoVaga] = useState(false);
+    const [mensagemEnvio, setMensagemEnvio] = useState<string | null>(null);
 
     async function carregarVagas() {
         try {
@@ -66,6 +68,22 @@ export function useVagas() {
         }
     };
 
+    async function enviarVagaParaGestores(vagaId: number) {
+        try {
+            setEnviandoVaga(true);
+            setErro(null);
+            setMensagemEnvio(null);
+
+            const data = await vagaService.enviarVagaParaGestores(vagaId);
+            setMensagemEnvio(data.mensagem);
+            return data;
+        } catch (error: any) {
+            setErro(error.response?.data ?? "Erro ao enviar a vaga para os gestores.");
+        } finally {
+            setEnviandoVaga(false);
+        }
+    };
+
     useEffect(() => {
         carregarVagas();
         filtrarVagas();
@@ -78,10 +96,13 @@ export function useVagas() {
         vagas,
         carregando,
         erro,
+        enviandoVaga,
+        mensagemEnvio,
 
         //? Funcoes
         obterVagaPorId,
         filtrarVagas,
         cadastrarVagas,
+        enviarVagaParaGestores,
     };
 }

@@ -15,7 +15,11 @@ export default function DetalheVagaPage() {
 
     const {
         vagaBuscada,
-        obterVagaPorId
+        obterVagaPorId,
+        enviarVagaParaGestores,
+        enviandoVaga,
+        mensagemEnvio,
+        erro
     } = useVagas();
 
     useEffect(() => {
@@ -77,10 +81,21 @@ export default function DetalheVagaPage() {
                     Baixar vaga
                 </button>
 
-                <button type='button' className='botaoEscuro'>
-                    Enviar vaga
+                <button
+                    type='button'
+                    className='botaoEscuro'
+                    onClick={() => enviarVagaParaGestores(Number(vagaId))}
+                    disabled={enviandoVaga}
+                >
+                    {enviandoVaga ? 'Enviando...' : 'Enviar vaga'}
                 </button>
             </div>
+            {(mensagemEnvio || erro) && (
+                <div className='flex justify-end mr-38'>
+                    {mensagemEnvio && <p className='text-green-700 font-semibold'>{mensagemEnvio}</p>}
+                    {erro && <p className='text-red-700 font-semibold'>{erro}</p>}
+                </div>
+            )}
         </main>
     );
 }

@@ -51,5 +51,10 @@ export const vagaService = {
     async removerVaga(vagaId: number): Promise<string>{
         const response = await api.delete(`Vaga/${vagaId}`);
         return response.data.message;
+    },
+
+    async enviarVagaParaGestores(vagaId: number): Promise<{ mensagem: string; enviados: number }> {
+        const response = await api.post(`Vaga/${vagaId}/enviar-gestores`, null, { timeout: 60000 });
+        return response.data;
     }
 }

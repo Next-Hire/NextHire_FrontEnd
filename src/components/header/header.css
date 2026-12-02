@@ -1,7 +1,7 @@
 @reference "../../app/globals.css";
 
 .headerContainer {
-    @apply flex justify-center bg-blue-950 h-18;
+    @apply flex justify-center bg-blue-950 h-[10vh];
 }
 
 .rowHeader {

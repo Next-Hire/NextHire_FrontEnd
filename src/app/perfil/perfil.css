@@ -1,0 +1,13 @@
+@reference "../globals.css";
+
+.containerPerfilMain{
+    @apply flex py-8 justify-center min-h-[88vh];
+}
+
+.layoutGuide{
+    @apply flex flex-col w-4/5 gap-[5%] font-(family-name:--font-instrument-sans);
+}
+
+.info{
+    @apply text-lg font-semibold;
+}

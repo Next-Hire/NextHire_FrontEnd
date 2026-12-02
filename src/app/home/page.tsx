@@ -1,14 +1,14 @@
 'use client';
 
-import {useEffect, useState} from "react";
+import { useState } from "react";
 import Header from "@/components/header/header";
 import { ArrowUp, CalendarCheck2, CalendarDays } from 'lucide-react';
 import './home.css';
 import CardAgendaHome from "@/components/cardAgendaHome/cardAgendaHome";
 import MiniCalendarioHome from "@/components/calendario/miniCalendarioHome";
 import GraficoCandidatos from "@/components/graficos/graficoCandidatos";
-import GraficoVagas, { type SetorVagasData } from "@/components/graficos/graficoVagas";
-import { useHome } from "@/hooks/useHome";
+import GraficoVagas from "@/components/graficos/graficoVagas";
+import { useHome, ID_GERAL, OPCOES_PERIODO } from "@/hooks/useHome";
 
 import {
 	SelectRoot,
@@ -20,128 +20,65 @@ import {
 	SelectItem,
 } from '@/components/select/select';
 
-const dadosVagasPorSetor: SetorVagasData[] = [
-	{
-		setor: "TI",
-		vagasAbertas: 14,
-		processoAndamento: 9,
-		entrevistas: 6,
-	},
-	{
-		setor: "RH",
-		vagasAbertas: 8,
-		processoAndamento: 5,
-		entrevistas: 4,
-	},
-	{
-		setor: "Administração",
-		vagasAbertas: 11,
-		processoAndamento: 7,
-		entrevistas: 3,
-	},
-];
-
 export default function Home() {
 	const {
-		entrevistas,
 		entrevistasHoje,
-		vagas,
-		todasVagas,
-		processosSeletivos,
+		entrevistasCalendario,
+		dadosGraficoCandidatos,
+		erroCandidatos,
+		setor,
+		dadosGraficoVagas,
+		periodo,
+		setPeriodo,
 		totalVagas,
 		totalProcessos,
 		totalEntrevistas,
 		totalEntrevistasHoje,
-		setor,
 		loading,
 	} = useHome();
 
-
-	const vagasParaRelacionamento = todasVagas.length > 0
-		? todasVagas
-		: vagas;
-
-	const vagasPorId = new Map(
-		vagasParaRelacionamento.map((vaga) => [
-			vaga.vagaId,
-			vaga
-		])
-	);
-
-	const dadosVagasPorSetor: SetorVagasData[] = setor.map((setorItem) => {
-
-		const idSetor = setorItem.setor_OcupacaoId;
-
-		const vagasAbertasSetor = vagas.filter(
-			(vaga) => vaga.setorId === idSetor
-		);
-
-		const processosDoSetor = processosSeletivos.filter((processo) => {
-			const vaga = vagasPorId.get(processo.vagaId);
-			return vaga?.setorId === idSetor;
-		});
-
-		const idsProcessos = new Set(
-			processosDoSetor.map(
-				(processo) => processo.processoSeletivoId
-			)
-		);
-
-		const entrevistasDoSetor = entrevistas.filter(
-			(entrevista) => idsProcessos.has(entrevista.processoSeletivoId)
-		);
-
-		return {
-			setor: setorItem.nomeSetor,
-			vagasAbertas: vagasAbertasSetor.length,
-			processoAndamento: processosDoSetor.length,
-			entrevistas: entrevistasDoSetor.length,
-		};
-	});
-
-// Dados gerais, sem necessidade de selecionar um setor.
-	const dadoGeral: SetorVagasData = {
-		setor: "Geral",
-		vagasAbertas: totalVagas,
-		processoAndamento: totalProcessos,
-		entrevistas: totalEntrevistas,
-	};
-
-	const todasAsOpcoes: SetorVagasData[] = [
-		dadoGeral,
-		...dadosVagasPorSetor
-	];
-
+	// --- Filtro de setores (multi-seleção). Os valores são ids: "geral" ou o setorOcupacaoId. ---
+	const [setoresSelecionados, setSetoresSelecionados] = useState<string[]>([ID_GERAL]);
 
 	const opcoesSetores = [
-		{ value: "Geral", label: "Geral" },
+		{ value: ID_GERAL, label: 'Geral' },
 		...setor.map((item) => ({
-			value: item.nomeSetor,
+			value: String(item.setorOcupacaoId),
 			label: item.nomeSetor,
 		})),
 	];
 
-	const [setoresSelecionados, setSetoresSelecionados] = useState<string[]>(['Geral']);
-
-
 	const handleMudarSetores = (novosValores: string[]) => {
+		// Nada marcado volta para "Geral"
 		if (novosValores.length === 0) {
-			setSetoresSelecionados(['Geral']);
+			setSetoresSelecionados([ID_GERAL]);
 			return;
 		}
 
-		const clicouEmGeral = !setoresSelecionados.includes('Geral') && novosValores.includes('Geral');
+		// Clicar em "Geral" limpa os setores; clicar em um setor tira o "Geral"
+		const clicouEmGeral = !setoresSelecionados.includes(ID_GERAL) && novosValores.includes(ID_GERAL);
 
-		if (clicouEmGeral) {
-			setSetoresSelecionados(['Geral']);
-		} else {
-			setSetoresSelecionados(novosValores.filter((v) => v !== 'Geral'));
-		}
+		setSetoresSelecionados(
+			clicouEmGeral ? [ID_GERAL] : novosValores.filter((v) => v !== ID_GERAL)
+		);
 	};
 
-	const dadosFiltrados = todasAsOpcoes.filter((item) =>
-		setoresSelecionados.includes(item.setor)
+	const dadosFiltrados = dadosGraficoVagas.filter((linha) =>
+		setoresSelecionados.includes(linha.id)
 	);
+
+	const rotuloSetores = (valores: string[]) => {
+		if (!valores || valores.length === 0 || valores.includes(ID_GERAL)) {
+			return 'Geral';
+		}
+		if (valores.length === setor.length) {
+			return 'Todos os setores';
+		}
+		return valores
+			.map((id) => opcoesSetores.find((opcao) => opcao.value === id)?.label)
+			.filter(Boolean)
+			.join(', ');
+	};
 
 	return (
 		<>
@@ -155,18 +92,29 @@ export default function Home() {
 							<p>Aqui está sua visão operacional completa para hoje.</p>
 						</div>
 						<div className='flex flex-col'>
-							<SelectRoot defaultValue='Último mês'>
+							{/* Filtro de período: afeta KPIs e gráfico de vagas */}
+							<SelectRoot
+								value={periodo}
+								onValueChange={(valor) => {
+									if (valor) setPeriodo(valor);
+								}}
+							>
 								<SelectTrigger>
-									<SelectValue placeholder='Data' />
+									<SelectValue placeholder='Data'>
+										{(valor: string | null) =>
+											OPCOES_PERIODO.find((opcao) => opcao.value === valor)?.label ?? 'Data'
+										}
+									</SelectValue>
 								</SelectTrigger>
 
 								<SelectPortal>
 									<SelectPositioner>
 										<SelectPopup>
-											<SelectItem value='Último mês'>Último mês</SelectItem>
-											<SelectItem value='Últimos 3 meses'>Últimos 3 meses</SelectItem>
-											<SelectItem value='Últimos 6 meses'>Últimos 6 meses</SelectItem>
-											<SelectItem value='Último ano'>Último ano</SelectItem>
+											{OPCOES_PERIODO.map((opcao) => (
+												<SelectItem key={opcao.value} value={opcao.value}>
+													{opcao.label}
+												</SelectItem>
+											))}
 										</SelectPopup>
 									</SelectPositioner>
 								</SelectPortal>
@@ -177,11 +125,11 @@ export default function Home() {
 					{/* Seção 1 - Gráfico candidatos e agenda entrevistas */}
 					<section className='graficoCandidatosAgenda'>
 						<article className='card'>
-							<h3>Visão geral de candidatos</h3>
+							<h3>Visão geral de candidaturas</h3>
 							<GraficoCandidatos
-								emAnalise={105}
-								entrevistaMarcada={55}
-								dispensados={30}
+								dados={dadosGraficoCandidatos}
+								loading={loading}
+								erro={erroCandidatos}
 							/>
 						</article>
 
@@ -225,21 +173,13 @@ export default function Home() {
 									>
 										<SelectTrigger>
 											<SelectValue placeholder='Setores'>
-												{(valores: string[]) => {
-													if (!valores || valores.length === 0 || valores.includes('Geral')) {
-														return 'Geral';
-													}
-													if (valores.length === setor.length) {
-														return 'Todos os setores';
-													}
-													return valores.join(', ');
-												}}
+												{rotuloSetores}
 											</SelectValue>
 										</SelectTrigger>
 
 										<SelectPortal>
 											<SelectPositioner>
-												<SelectPopup>
+												<SelectPopup className='max-h-72 overflow-y-auto'>
 													{loading ? (
 														<SelectItem value="carregando" disabled>
 															Carregando setores...
@@ -321,7 +261,7 @@ export default function Home() {
 					<section className='calendario'>
 						<article className='card flex flex-col'>
 							<h3>Calendário de entrevistas</h3>
-							<MiniCalendarioHome />
+							<MiniCalendarioHome entrevistas={entrevistasCalendario} loading={loading} />
 						</article>
 					</section>
 

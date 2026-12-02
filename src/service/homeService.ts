@@ -1,41 +1,46 @@
+import axios from "axios";
 import { api } from "./api";
-import {Entrevista, Setor_Ocupacao} from "../@types/Home";
+import { CandidatoProcessoSeletivo, Entrevista, Setor_Ocupacao } from "../@types/Home";
 import { VagaRecebida } from "@/@types/vaga";
 import { ProcessoSeletivo } from "@/@types/processoSeletivo";
 
+// A API responde 404 quando não há registros. Para a home isso significa apenas "lista vazia".
+async function listarOuVazio<T>(url: string, params?: Record<string, unknown>): Promise<T[]> {
+    try {
+        const response = await api.get<T[]>(url, { params });
+        return response.data;
+    } catch (erro) {
+        if (axios.isAxiosError(erro) && erro.response?.status === 404) return [];
+        throw erro;
+    }
+}
+
 export const homeService = {
-    async listarEntrevistaPorStatus(status: boolean): Promise<Entrevista[]> {
-        const response = await api.get<Entrevista[]>(`Entrevista/status`, {
-            params: { status },
-        });
-        return response.data;
+    listarEntrevistaPorStatus(status: boolean): Promise<Entrevista[]> {
+        return listarOuVazio<Entrevista>(`Entrevista/status`, { status });
     },
 
-    async listarEntrevistasHoje(): Promise<Entrevista[]> {
-        const response = await api.get<Entrevista[]>(`Entrevista/hoje`);
-        return response.data;
+    listarEntrevistasHoje(): Promise<Entrevista[]> {
+        return listarOuVazio<Entrevista>(`Entrevista/hoje`);
     },
 
-    async listarVagasPorStatus(status: boolean): Promise<VagaRecebida[]> {
-        const response = await api.get<VagaRecebida[]>(`Vaga/status`, {
-            params: { status },
-        });
-        return response.data;
+    listarVagasPorStatus(status: boolean): Promise<VagaRecebida[]> {
+        return listarOuVazio<VagaRecebida>(`Vaga/status`, { status });
     },
 
-    async listarProcessoPorStatus(status: boolean): Promise<ProcessoSeletivo[]> {
-        const response = await api.get<ProcessoSeletivo[]>(`ProcessoSeletivo/ProcessoSeletivo/status/${status}`);
-        return response.data;
+    listarProcessoPorStatus(status: boolean): Promise<ProcessoSeletivo[]> {
+        return listarOuVazio<ProcessoSeletivo>(`ProcessoSeletivo/ProcessoSeletivo/status/${status}`);
     },
 
-    async listarSetor(): Promise<Setor_Ocupacao[]> {
-        const response = await api.get<Setor_Ocupacao[]>(`SetorOcupacao`);
-        return response.data;
+    listarCandidatosPorProcesso(): Promise<CandidatoProcessoSeletivo[]> {
+        return listarOuVazio<CandidatoProcessoSeletivo>(`CandidatoProcessoSeletivo`);
     },
 
-    async listarTodasVagas(): Promise<VagaRecebida[]> {
-        const response = await api.get<VagaRecebida[]>(`Vaga/vagas`);
-        return response.data;
+    listarSetor(): Promise<Setor_Ocupacao[]> {
+        return listarOuVazio<Setor_Ocupacao>(`SetorOcupacao`);
     },
 
+    listarTodasVagas(): Promise<VagaRecebida[]> {
+        return listarOuVazio<VagaRecebida>(`Vaga/vagas`);
+    },
 };

@@ -17,8 +17,9 @@ export interface VagaRecebida {
     remuneracao: number
     tipoVaga: string,
     tempoExperienciaDesejado: number,
-    titulo: string
-    escala: string
+    titulo: string,
+    escala: string,
+    setorId: number
 }
 
 export interface VagaCadastrada {

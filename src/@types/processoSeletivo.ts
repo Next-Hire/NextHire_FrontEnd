@@ -3,7 +3,7 @@ export interface ProcessoSeletivo {
     tituloProcesso: string,
     dataAbertura: string,
     dataFechamento: string,
-    statusProcessoSeletivo: boolean,
+    statusProcessoSeletivo: "Ativo" | "Inativo",
     vagaId: number,
     nomeVaga: string,
     empresaId: number,

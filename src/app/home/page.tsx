@@ -43,7 +43,11 @@ const dadosVagasPorSetor: SetorVagasData[] = [
 
 export default function Home() {
 	const {
+		entrevistas,
 		entrevistasHoje,
+		vagas,
+		todasVagas,
+		processosSeletivos,
 		totalVagas,
 		totalProcessos,
 		totalEntrevistas,
@@ -51,6 +55,63 @@ export default function Home() {
 		setor,
 		loading,
 	} = useHome();
+
+
+	const vagasParaRelacionamento = todasVagas.length > 0
+		? todasVagas
+		: vagas;
+
+	const vagasPorId = new Map(
+		vagasParaRelacionamento.map((vaga) => [
+			vaga.vagaId,
+			vaga
+		])
+	);
+
+	const dadosVagasPorSetor: SetorVagasData[] = setor.map((setorItem) => {
+
+		const idSetor = setorItem.setor_OcupacaoId;
+
+		const vagasAbertasSetor = vagas.filter(
+			(vaga) => vaga.setorId === idSetor
+		);
+
+		const processosDoSetor = processosSeletivos.filter((processo) => {
+			const vaga = vagasPorId.get(processo.vagaId);
+			return vaga?.setorId === idSetor;
+		});
+
+		const idsProcessos = new Set(
+			processosDoSetor.map(
+				(processo) => processo.processoSeletivoId
+			)
+		);
+
+		const entrevistasDoSetor = entrevistas.filter(
+			(entrevista) => idsProcessos.has(entrevista.processoSeletivoId)
+		);
+
+		return {
+			setor: setorItem.nomeSetor,
+			vagasAbertas: vagasAbertasSetor.length,
+			processoAndamento: processosDoSetor.length,
+			entrevistas: entrevistasDoSetor.length,
+		};
+	});
+
+// Dados gerais, sem necessidade de selecionar um setor.
+	const dadoGeral: SetorVagasData = {
+		setor: "Geral",
+		vagasAbertas: totalVagas,
+		processoAndamento: totalProcessos,
+		entrevistas: totalEntrevistas,
+	};
+
+	const todasAsOpcoes: SetorVagasData[] = [
+		dadoGeral,
+		...dadosVagasPorSetor
+	];
+
 
 	const opcoesSetores = [
 		{ value: "Geral", label: "Geral" },
@@ -62,14 +123,6 @@ export default function Home() {
 
 	const [setoresSelecionados, setSetoresSelecionados] = useState<string[]>(['Geral']);
 
-	const dadoGeral: SetorVagasData = {
-		setor: 'Geral',
-		vagasAbertas: dadosVagasPorSetor.reduce((acc, item) => acc + item.vagasAbertas, 0),
-		processoAndamento: dadosVagasPorSetor.reduce((acc, item) => acc + item.processoAndamento, 0),
-		entrevistas: dadosVagasPorSetor.reduce((acc, item) => acc + item.entrevistas, 0),
-	};
-
-	const todasAsOpcoes: SetorVagasData[] = [dadoGeral, ...dadosVagasPorSetor];
 
 	const handleMudarSetores = (novosValores: string[]) => {
 		if (novosValores.length === 0) {

@@ -29,7 +29,7 @@ export const homeService = {
     },
 
     async listarSetor(): Promise<Setor_Ocupacao[]> {
-        const response = await api.get<Setor_Ocupacao[]>(`Setor_Ocupacao`)
+        const response = await api.get<Setor_Ocupacao[]>(`SetorOcupacao`);
         return response.data;
     },
 

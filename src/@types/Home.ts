@@ -20,6 +20,6 @@ export interface Entrevista {
 }
 
 export interface Setor_Ocupacao{
-    setor_OcupacaoId: number;
+    setorOcupacaoId: number;
     nomeSetor: string;
 }

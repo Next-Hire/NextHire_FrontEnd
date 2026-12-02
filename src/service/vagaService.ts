@@ -56,5 +56,13 @@ export const vagaService = {
     async enviarVagaParaGestores(vagaId: number): Promise<{ mensagem: string; enviados: number }> {
         const response = await api.post(`Vaga/${vagaId}/enviar-gestores`, null, { timeout: 60000 });
         return response.data;
+    },
+
+    async baixarVagaPdf(vagaId: number): Promise<Blob> {
+        const response = await api.get(`Vaga/${vagaId}/pdf`, {
+            responseType: "blob",
+            timeout: 60000
+        });
+        return response.data;
     }
 }

@@ -19,6 +19,8 @@ export default function DetalheVagaPage() {
         enviarVagaParaGestores,
         enviandoVaga,
         mensagemEnvio,
+        baixarVagaPdf,
+        baixandoVaga,
         erro
     } = useVagas();
 
@@ -77,8 +79,13 @@ export default function DetalheVagaPage() {
                     <SquarePen size={24} />
                 </button>
 
-                <button type='button' className='botaoEscuro mx-8 flex items-center gap-2'>
-                    Baixar vaga
+                <button
+                    type='button'
+                    className='botaoEscuro mx-8 flex items-center gap-2'
+                    onClick={() => baixarVagaPdf(Number(vagaId))}
+                    disabled={baixandoVaga}
+                >
+                    {baixandoVaga ? 'Baixando...' : 'Baixar vaga'}
                 </button>
 
                 <button

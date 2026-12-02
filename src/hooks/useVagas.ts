@@ -10,6 +10,7 @@ export function useVagas() {
     const [numeroVagas, setNumeroVagas] = useState<number>(0);
     const [enviandoVaga, setEnviandoVaga] = useState(false);
     const [mensagemEnvio, setMensagemEnvio] = useState<string | null>(null);
+    const [baixandoVaga, setBaixandoVaga] = useState(false);
 
     async function carregarVagas() {
         try {
@@ -84,6 +85,28 @@ export function useVagas() {
         }
     };
 
+    async function baixarVagaPdf(vagaId: number) {
+        try {
+            setBaixandoVaga(true);
+            setErro(null);
+
+            const pdf = await vagaService.baixarVagaPdf(vagaId);
+            const url = window.URL.createObjectURL(pdf);
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download = `vaga-${vagaId}.pdf`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (error: any) {
+            setErro(error.response?.data ?? "Erro ao baixar o PDF da vaga.");
+        } finally {
+            setBaixandoVaga(false);
+        }
+    };
+
     useEffect(() => {
         carregarVagas();
         filtrarVagas();
@@ -98,11 +121,13 @@ export function useVagas() {
         erro,
         enviandoVaga,
         mensagemEnvio,
+        baixandoVaga,
 
         //? Funcoes
         obterVagaPorId,
         filtrarVagas,
         cadastrarVagas,
         enviarVagaParaGestores,
+        baixarVagaPdf,
     };
 }

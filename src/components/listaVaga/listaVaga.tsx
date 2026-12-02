@@ -6,18 +6,18 @@ import { PrioridadeVaga, VagaRecebida } from '@/@types/vaga';
 import CardVaga from '../cardVaga/cardVaga';
 import { vagaService } from '@/service/vagaService';
 
-interface ListaVagaProps{
+interface ListaVagaProps {
     vagas: VagaRecebida[];
 }
 
-export default function ListaVaga({vagas}: ListaVagaProps) {
+export default function ListaVaga({ vagas }: ListaVagaProps) {
     const formatarData = (data?: Date | string | null) => {
         if (!data) return ""; // ou "A definir"
         return new Date(data).toLocaleDateString("pt-BR");
     };
 
     return (
-        <main className='flex flex-col items-center justify-around min-h-130 gap-4 py-4 w-[100%]'>
+        <main className='flex flex-col items-center min-h-130 gap-4 py-4 w-[100%] '>
             {vagas.map((vaga) => (
                 <CardVaga
                     key={vaga.vagaId}

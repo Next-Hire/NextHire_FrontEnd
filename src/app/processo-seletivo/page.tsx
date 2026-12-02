@@ -85,12 +85,12 @@ export default function ProcessoSeletivoPage() {
         <>
             <Header />
             <main className='containerMainProcessoSeletivo flex justify-center min-h-[88vh] py-8'>
-                <div className='layoutGuide flex flex-col w-4/5 gap-[3vw]'>
+                <div className='layoutGuide flex flex-col w-4/5 gap-6'>
                     <section className='topoFiltros'>
                         <article className='card flex flex-col gap-6'>
                             <h1 className='titulo'>Processos Seletivos em Andamento</h1>
 
-                            <div className='filtros flex flex-wrap items-center gap-8'>
+                            <div className='filtros flex flex-wrap items-center gap-10'>
                                 <div className='relative'>
                                     <Search className='absolute inset-y-0 left-3 my-auto h-4 w-4' />
                                     <input
@@ -175,7 +175,7 @@ export default function ProcessoSeletivoPage() {
                                 </div>
                             </div>
 
-                            <div className='flex gap-10 font-medium text-base text-blue-950 font-(family-name:--font-instrument-sans)'>
+                            <div className='flex gap-20 font-medium text-base text-blue-950 font-(family-name:--font-instrument-sans)'>
                                 <div>
                                     <p><span>32</span> Candidatos totais</p>
                                 </div>

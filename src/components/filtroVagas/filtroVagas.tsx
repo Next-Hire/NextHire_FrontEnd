@@ -30,7 +30,6 @@ import {
 import './filtro.module.css';
 import { nivelPrioridadeEnum } from '@/@types/nivelPrioridadeEnum';
 import { useArea } from '@/hooks/useArea';
-import { AreaRecebida } from '@/@types/areaOcupacao';
 
 interface filtroVagasProps {
     numeroVagas: number,
@@ -39,45 +38,52 @@ interface filtroVagasProps {
     termo: string,
     aoDigitar: (novoTermo: string) => void,
     areaId: number,
-    aoMudarArea: (novoSetor: string) => void,
+    aoMudarArea: (novoSetor: number) => void,
     prioridade: string,
     aoMudarPrioridade: (novaPrioridade: string) => void
 };
 
-export default function FiltroVagas(props: filtroVagasProps) {    
+export default function FiltroVagas(props: filtroVagasProps) {
     const {
         areas
     } = useArea();
-    
+
     const areaSelecionada = areas.find(
         (area) => area.areaOcupacaoId.toString() === props.areaId?.toString()
     );
 
     return (
-        <main className='mainFiltroVaga'>
+        <main className='mainFiltroVaga flex gap-6'>
             <div className='flex items-center content-center self-center justify-between w-[94%]'>
                 <h1 className='tituloFiltroVaga'>Vagas em andamento</h1>
                 <button className='botaoEscuro' onClick={() => window.location.href = '/criar-vaga'}>+ Abrir nova vaga</button>
             </div>
-            <div className='flex content-center self-center justify-between w-[94%]'>
-                <input
-                    type="text"
-                    placeholder='Pesquisar por vaga, candidato...'
-                    className='inputFiltroVaga'
-                    value={props.termo}
-                    onChange={(e) => props.aoDigitar(e.target.value)} />
+            <div className='flex self-center gap-10 w-[94%]'>
+                <div className='relative'>
+                    <Search className='absolute inset-y-0 left-3 my-auto h-4 w-4' />
+                    <input
+                        type="text"
+                        placeholder='Pesquisar por vaga, candidato...'
+                        className='inputFiltroVaga'
+                        value={props.termo}
+                        onChange={(e) => props.aoDigitar(e.target.value)} />
+                </div>
                 <div className='flex flex-col'>
-                    <SelectRoot value={props.areaId ? String(props.areaId) : null} onValueChange={props.aoMudarArea} >
+                    <SelectRoot
+                        value={props.areaId ? String(props.areaId) : null}
+                        onValueChange={(valor) => props.aoMudarArea(valor ? Number(valor) : 0)}
+                    >
                         <SelectTrigger>
                             <SelectValue placeholder='Area de ocupacao'>
                                 {/* Exibe o nome da área se encontrada, senão cai no placeholder */}
-                                {areaSelecionada ? `areaSelecionada.nome - ${areaSelecionada.vagasPorArea}` : undefined}
+                                {areaSelecionada ? `${areaSelecionada.nome} - ${areaSelecionada.vagasPorArea}` : undefined}
                             </SelectValue>
                         </SelectTrigger>
 
                         <SelectPortal>
                             <SelectPositioner>
                                 <SelectPopup>
+                                    <SelectItem value="Todas">Todas</SelectItem>
                                     {areas.filter((area) => area.vagasPorArea > 0).map((area) => (
                                         <SelectItem key={area.areaOcupacaoId} value={area.areaOcupacaoId}>{area.nome} - {area.vagasPorArea}</SelectItem>
                                     ))}
@@ -87,7 +93,10 @@ export default function FiltroVagas(props: filtroVagasProps) {
                     </SelectRoot>
                 </div>
                 <div className='flex flex-col'>
-                    <SelectRoot defaultValue='' value={props.prioridade} onValueChange={props.aoMudarPrioridade}>
+                    <SelectRoot
+                        value={props.prioridade}
+                        onValueChange={(valor) => props.aoMudarPrioridade(valor ?? "")}
+                    >
                         <SelectTrigger>
                             <SelectValue placeholder='Nivel de prioridade' />
                         </SelectTrigger>
@@ -104,7 +113,7 @@ export default function FiltroVagas(props: filtroVagasProps) {
                     </SelectRoot>
                 </div>
             </div>
-            <div className='flex content-center self-center justify-between w-[94%]'>
+            <div className='flex pl-10 self-start gap-20'>
                 <p className='txtFiltroVaga'>Candidatos: {props.totalCandidatos} </p>
                 <p className='txtFiltroVaga'>Questionários enviados: {props.totalCandidatos}</p>
                 <p className='txtFiltroVaga'>Vagas: {props.numeroVagas}</p>

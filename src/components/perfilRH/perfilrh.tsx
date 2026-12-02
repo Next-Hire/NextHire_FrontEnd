@@ -6,11 +6,24 @@ import { ArrowRight, CircleX, //Link
 import "./perfilrh.css";
 import { useState } from 'react';
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext"
 import Link from "next/link";
 export default function PerfilRh() {
     const [aberto, setAberto] = useState(false);
     var router = useRouter()
-    return (
+    type tipoUsuario = "rh" | "gr"
+
+    const {usuario, logout} = useAuth()
+    
+    let tipoUsuarioReturn
+    if(usuario?.tipoUsuario === 'gestor')
+        tipoUsuarioReturn = "gr"
+    else 
+        tipoUsuarioReturn = "rh"
+    
+          
+
+        return (
 
 
         <div>
@@ -18,7 +31,7 @@ export default function PerfilRh() {
             <button className='circleUser'
                 onClick={() => setAberto(true)}
             >
-                <p>rh</p>
+                <p>{tipoUsuarioReturn}</p>
             </button>
 
             <div
@@ -39,7 +52,7 @@ export default function PerfilRh() {
                     <div className="flex flex-row">
 
                         <h1 className="titulo">
-                            Kauê Sérgio da Conceição Silva Campos
+                            {usuario?.nome ?? "Kaue"}
                         </h1>
                         <CircleX className="w-15 h-15 cursor-pointer text-blue-950" onClick={() => setAberto(false)} />
                     </div>
@@ -51,7 +64,9 @@ export default function PerfilRh() {
 
                         <div>
                             <h2 className="font-(family-name:--font-instrument-sans) text-2xl font-bold text-blue-950">Email:</h2>
-                            <p className="font-(family-name:--font-jost) text-xl font-medium">kaue.s.campos@vortex.com</p>
+                            <p className="font-(family-name:--font-jost) text-xl font-medium">
+                                {usuario?.email ?? "kaue@gmail.com"}
+                            </p>
                         </div>
 
                         <div>

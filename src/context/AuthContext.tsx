@@ -19,7 +19,8 @@ export interface UsuarioPayload {
   "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"?: string
   "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"?: string
   "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress"?: string
-  "http://schemas.microsoft.com/ws/2008/06/identity/claims/role"?: string
+  "http://schemas.microsoft.com/ws/2008/06/identity/claims/role"?: string | "candidato"
+  empresaId?: number // => para realizar navegacao
   nameidentifier?: string
   usuarioID?: string
   usuarioId?: string
@@ -75,13 +76,14 @@ export function decodificarToken(token: string) {
       ""
 
     const role =
-      decoded["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] || "0"
-
+      decoded["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] || ""
+    const empresaId = decoded.empresaId ? Number(decoded.empresaId) : null
     return {
       usuarioId: Number(rawId) || 0,
       nome,
       email,
-      tipoUsuario: Number(role) || 0,
+      tipoUsuario: role.toLowerCase(),
+      empresaId,
       exp: decoded.exp,
     }
   } catch (error) {
@@ -131,6 +133,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             primeiroAcesso: dadosUsuario?.primeiroAcesso ?? false,
             statusUsuario: dadosUsuario?.statusUsuario ?? true,
             tipoUsuario: dadosUsuario?.tipoUsuario ?? usuarioDecodificado.tipoUsuario,
+            empresaId: usuarioDecodificado?.empresaId ?? null
           }
 
           setUsuario(usuarioFinal)
@@ -180,7 +183,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           email: dadosUsuarioAPI?.email ?? usuarioDecodificado?.email ?? emailFormatado,
           primeiroAcesso: dadosUsuarioAPI?.primeiroAcesso ?? false,
           statusUsuario: dadosUsuarioAPI?.statusUsuario ?? true,
-          tipoUsuario: dadosUsuarioAPI?.tipoUsuario ?? usuarioDecodificado?.tipoUsuario ?? 0, 
+          tipoUsuario: dadosUsuarioAPI?.tipoUsuario ?? usuarioDecodificado?.tipoUsuario ?? "",
+          empresaId: usuarioDecodificado?.empresaId ?? null
           //<p> nao sei como mas funcionou</p>
         }
 
@@ -241,7 +245,8 @@ try {
         email: dadosUsuarioAPI?.email ?? usuarioDecodificado.email,
         primeiroAcesso: dadosUsuarioAPI?.primeiroAcesso ?? false,
         statusUsuario: dadosUsuarioAPI?.statusUsuario ?? true,
-        tipoUsuario: dadosUsuarioAPI?.tipoUsuario ?? usuarioDecodificado.tipoUsuario ?? 0,
+        tipoUsuario: dadosUsuarioAPI?.tipoUsuario ?? usuarioDecodificado.tipoUsuario ?? "",
+            empresaId: usuarioDecodificado?.empresaId ?? null
       }
 
       setUsuario(usuarioEncontrado)

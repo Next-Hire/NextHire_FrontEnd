@@ -202,7 +202,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setEmail("")
       setSenha("")
-
+      console.log(`èh?: ${usuarioEncontrado.empresaId}`)
       toast.success("Bem vindo ao sistema " + usuarioEncontrado.nome)
       setTimeout(() => {
         router.replace("/home")
@@ -240,6 +240,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setUsuario(usuarioEncontrado)
       authService.salvarUsuario(usuarioEncontrado)
+
+      console.log(usuarioEncontrado.empresaId)
 
       toast.success("Bem vindo ao sistema " + usuarioEncontrado.nome)
       router.replace("/home")

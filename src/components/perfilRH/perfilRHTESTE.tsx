@@ -10,7 +10,7 @@ type propsPerfil = {
   isCandidato?: boolean;
 };
 
-export default function PerfilRh({ isCandidato }: propsPerfil) {
+export default function PerfilRhTeste({ isCandidato }: propsPerfil) {
   const [aberto, setAberto] = useState(false);
   const { usuario, logout } = useAuth();
 

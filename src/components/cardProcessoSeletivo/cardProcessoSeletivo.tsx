@@ -89,7 +89,7 @@ export function CardProcessoSeletivo2({ prioridade_vaga_enum, dados   }: cardPro
         </div>
 
         <div className="flex gap-1 items-center underline">
-          <Link href="/ranking" className="text-base font-medium font-(family-name:--font-jost) text-blue-950">
+          <Link href={`/ranking/${dados.processoSeletivoId}`} className="text-base font-medium font-(family-name:--font-jost) text-blue-950">
             Ver detalhes do processo
           </Link>
           <MoveRight strokeWidth={1.6} color="#162456" className="w-4 h-4 shrink-0" /> 

@@ -57,6 +57,7 @@ export function mapearEntrevistaResumida(
         tipo: dto.nomeTipoEntrevista,
         dataInicio,
         dataEncerra,
+        nomeProcesso: dto.nomeProcesso,
         horarioInicio: format(dataInicio, "HH:mm"),
         horarioFim: format(dataEncerra, "HH:mm"),
         linkMeet: normalizarUrl(dto.linkEntrevista),

@@ -23,6 +23,7 @@ export function useProcessoSeletivo() {
                 "Não foi possível encontrar os processos seletivos";
             
                 setErro(mensagemErro)
+                console.log(`xi  : ${mensagemErro}`)
             toast.error(mensagemErro)
             return false;
         }

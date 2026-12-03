@@ -1,11 +1,11 @@
 @reference "../../app/globals.css";
 
 .headerContainer {
-    @apply flex justify-center bg-blue-950 h-[10vh];
+    @apply flex justify-center bg-blue-950 min-h-16 h-[10vh];
 }
 
 .rowHeader {
-    @apply flex w-4/5 items-center justify-between font-(family-name:--font-instrument-sans);
+    @apply flex w-[90%] lg:w-4/5 items-center justify-between font-(family-name:--font-instrument-sans);
 }
 
 .nav {

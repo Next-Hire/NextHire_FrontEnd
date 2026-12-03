@@ -28,7 +28,7 @@ export default function Header() {
                     aria-hidden={!aberto}
                 >
                     <aside
-                        className={`flex flex-col justify-between bg-white rounded-s-3xl w-60 h-182 p-8 pb-40 transition-transform duration-300 ease-out ${aberto ? 'translate-x-0' : 'translate-x-full'
+                        className={`flex flex-col justify-between bg-white rounded-s-3xl w-[75vw] max-w-64 h-dvh p-6 sm:p-8 transition-transform duration-300 ease-out ${aberto ? 'translate-x-0' : 'translate-x-full'
                             }`}
                         onClick={(e) => e.stopPropagation()}
                     >

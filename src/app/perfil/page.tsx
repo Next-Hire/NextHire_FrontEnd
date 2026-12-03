@@ -1,30 +1,38 @@
+"use client";
+
 import Header from "@/components/header/header";
 import './perfil.css';
 import { ArrowDownToLine, FileText, UserRound } from 'lucide-react';
+import { useRouter } from "next/navigation";
 
 export default function PerfilPage() {
+
+    const router = useRouter();
+
     return (
         <>
             <Header />
             <main className="containerPerfilMain">
                 <div className="layoutGuide">
-                    <section className="card w-full flex items-center gap-4">
-                        <div className="flex items-center justify-center w-20 h-20 bg-blue-50 rounded-full text-xl text-white font-semibold border-2 border-[#D5E3F5]">
+                    {/* Seção de usuario */}
+                    <section className="card secaoUsuario">
+                        <div className="userCircle">
                             <UserRound size={40} color="#162456" />
                         </div>
                         <div className="flex flex-col">
-                            <h4 className="text-2xl font-bold text-blue-950">Fulano</h4>
-                            <p className="text-lg font-(family-name:--font-jost)">Fulano@gmail.com</p>
+                            <h4 className="nomeUsuario">Fulano</h4>
+                            <p className="emailUsuario">Fulano@gmail.com</p>
                         </div>
                     </section>
 
-                    <section className="card flex flex-col gap-4">
+                    <section className="card flex flex-col gap-5">
                         <div className="flex flex-col gap-2">
-                            <h1 className="text-2xl font-semibold text-blue-950">Dados Pessoais</h1>
+                            <h1 className="subtituloDados">Dados Pessoais</h1>
                             <hr />
                         </div>
 
-                        <div className="grid grid-cols-2 gap-4">
+                        {/* Seção de informações */}
+                        <div className="grid grid-cols-2 gap-5">
                             <div className="flex flex-col">
                                 <p className="info">Nome</p>
                                 <p className="font-(family-name:--font-jost)">Fulano da Silva</p>
@@ -52,19 +60,47 @@ export default function PerfilPage() {
                                 microserviços. Liderei a refatoração de uma API crítica, o que reduziu o tempo de resposta do servidor em 30%.
                                 Objetivo contribuir com código limpo e soluções escaláveis.</p>
                         </div>
-                        <div className="flex flex-col gap-1 ">
-                            <div>
-                                <p className="info">Curriculo</p>
-                                <div className="bg-blue-50 rounded-lg h-15 w-[40%] border-2 border-[#D5E3F5] flex items-center  p-4 gap-3">
-                                    <div className="bg-blue-950 w-fit flex p-2 rounded-lg">
+                        <div className="flex flex-col gap-2">
+                            <p className="info">Habilidades</p>
+                            <div className="flex gap-2">
+                                <span className="bg-blue-950 text-white px-3 rounded-md font-(family-name:--font-jost) text-sm flex flex-row items-center gap-2 py-1 w-fit">
+                                    Trabalho em equipe
+                                </span>
+                                <span className="bg-blue-950 text-white px-3 rounded-md font-(family-name:--font-jost) text-sm flex flex-row items-center gap-2 py-1 w-fit">
+                                    C#
+                                </span>
+                                <span className="bg-blue-950 text-white px-3 rounded-md font-(family-name:--font-jost) text-sm flex flex-row items-center gap-2 py-1 w-fit">
+                                    Sql Server
+                                </span>
+                                <span className="bg-blue-950 text-white px-3 rounded-md font-(family-name:--font-jost) text-sm flex flex-row items-center gap-2 py-1 w-fit">
+                                    Comunicação
+                                </span>
+                            </div>
+                        </div>
+                        <div className="flex flex-col gap-2">
+                            <p className="info">Currículo</p>
+                            <div className="envioCurriculo">
+                                <div className="flex items-center gap-3">
+                                    <div className="bordaIcon">
                                         <FileText color="#ffffff" size={22} />
                                     </div>
                                     <p className="">Curriculo.PDF</p>
-                                <ArrowDownToLine/>
                                 </div>
+                                <ArrowDownToLine color="#162456" size={20} />
                             </div>
                         </div>
                     </section>
+
+                    <div className="flex justify-end">
+                        <button
+                            type="button"
+                            onClick={() => router.push("/editar-perfil")}
+                            className="botaoEscuro w-[30%] cursor-pointer"
+                        >
+                            Editar
+                        </button>
+                    </div>
+
                 </div>
             </main>
         </>

@@ -48,6 +48,7 @@ export interface VagaCadastrada {
     nivelPrioridade: string,
     tempoExperienciaDesejado: number,
     escalaTrabalho: string,
+    gestoresIds: number[]
 }
 
 export interface VagaAtualizada {

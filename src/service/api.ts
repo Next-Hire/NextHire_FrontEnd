@@ -1,7 +1,7 @@
 import axios from "axios";
 import secureLocalStorage from "react-secure-storage"
 
-const apiLocal = "https://localhost:7232/api/v1" //|| process.env.NEXT_PUBLIC_HOST_API  
+const apiLocal = process.env.NEXT_PUBLIC_HOST_API || "https://localhost:7232/api/v1"
 export const token_key = "Token"
 export const api = axios.create({
     baseURL: apiLocal,
@@ -9,23 +9,13 @@ export const api = axios.create({
 })
 
 console.log(apiLocal)
+api.interceptors.request.use((config) => {
+    const token = secureLocalStorage.getItem("Token");
 
-api.interceptors.request.use(async (config) => {
+    if (token) {
+        config.headers.Authorization = "Bearer " + token;
+    }
 
-    //duas opcoes.
-    //segurança mas nao segura token apos refresh
-    const token = secureLocalStorage.getItem("Token")
-    if(token)
-        config.headers.Authorization = `Bearer ${token}`
-
-    //zero segurança mas segura token pos refresh
-    if(typeof window !== "undefined")
-        {
-            const teste = window.localStorage.getItem("Token")
-                if(teste)
-                    config.headers.Authorization = `Bearer ${token}`
-                
-        }
     return config
-})
+}) 
 

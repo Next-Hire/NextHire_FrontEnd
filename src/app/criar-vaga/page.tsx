@@ -1,4 +1,5 @@
-'use client'; // Necessário pois o seletor de calendário usa estado (useState) e interações de clique
+"use client";
+; // Necessário pois o seletor de calendário usa estado (useState) e interações de clique
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -38,23 +39,25 @@ import { escalaTrabalhoEnum } from '@/@types/escalaTrabalhoEnum';
 import { tipoVagaEnum } from '@/@types/tipoVagaEnum';
 import { useSetorOcupacao } from '@/hooks/useSetorOcupacaoService';
 import { useAuth } from '@/context/AuthContext';
+import { useUsuario } from '@/hooks/useUsuarioService';
 
 export default function CriarVagaPage() {
     const [tituloVaga, setTituloVaga] = useState('');
     const [analistaRhId, setAnalistaRhId] = useState('');
-    const [setorOcupacaoId, setSetorOcupacaoId] = useState('');
     const [dataFechamento, setDataFechamento] = useState<Date | null>(null);
     const [nivelPrioridade, setNivelPrioridade] = useState('');
     const [modeloTrabalho, setModeloTrabalho] = useState('');
     const [descricao, setDescricao] = useState('');
     const [empresaId, setEmpresaId] = useState('');
     const [idioma, setIdioma] = useState('');
+    const [setorOcupacaoId, setSetorOcupacaoId] = useState('');
     const [remuneracao, setRemuneracao] = useState('');
     const [tipoVaga, setTipoVaga] = useState('');
     const [tempoExperienciaDesejado, setTempoExperienciaDesejado] = useState('');
     const [escalaTrabalho, setEscalaTrabalho] = useState('');
     const [localEndereco, setLocalEndereco] = useState('');
     const [regimeContratual, setRegimeContratual] = useState('');
+    const [gestoresIds, setGestoresIds] = useState<number[]>([]); // Novo estado para armazenar os IDs dos gestores selecionados
 
     // --- Estado do período da vaga para o calendário ---
     const [periodo, setPeriodo] = useState<DateRange | undefined>({
@@ -68,10 +71,18 @@ export default function CriarVagaPage() {
         carregarSetores
     } = useSetorOcupacao();
 
+    const {
+        gestores,
+        listarFuncionarios
+    } = useUsuario();
+
     const { usuario } = useAuth();
 
     useEffect(() => {
-        carregarSetores(Number(usuario?.empresaId));
+        if (usuario?.empresaId) {
+            carregarSetores(Number(usuario?.empresaId));
+            listarFuncionarios(Number(usuario?.empresaId));
+        }
     }, [usuario?.empresaId, carregarSetores])
 
     const handleAprovarQuestionario = (perguntas: PerguntaQuestionario[]) => {
@@ -357,7 +368,9 @@ export default function CriarVagaPage() {
                         </div>
                         <div className='flex flex-col'>
                             <label className='label'>Responsável por setor</label>
-                            <SelectRoot defaultValue=''>
+                            <SelectRoot defaultValue=''
+                                value={gestores[0]?.nome || ''} // Converte os IDs para string, pois o Select trabalha com strings
+                            >
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione o responsável setor...' />
                                 </SelectTrigger>
@@ -365,9 +378,11 @@ export default function CriarVagaPage() {
                                 <SelectPortal>
                                     <SelectPositioner>
                                         <SelectPopup>
-                                            <SelectItem value='Gomes'>Gomes</SelectItem>
-                                            <SelectItem value='Ricardo'>Ricardo</SelectItem>
-                                            <SelectItem value='Aline'>Aline</SelectItem>
+                                            {gestores.map((gestor) => (
+                                                <SelectItem value={gestor.nome}>
+                                                    {gestor.nome}
+                                                </SelectItem>
+                                            ))}
                                         </SelectPopup>
                                     </SelectPositioner>
                                 </SelectPortal>
@@ -405,7 +420,6 @@ export default function CriarVagaPage() {
                                 type='text'
                                 placeholder='Digite o nome da competência...'
                                 className='input'
-                                value={}
                             />
                             <SelectRoot defaultValue=''>
                                 <SelectTrigger className='h-10 w-full'>

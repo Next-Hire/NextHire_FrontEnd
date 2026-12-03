@@ -100,6 +100,8 @@ async function buscarDadosComplementares(emailUsuario: string) {
   }
 }
 
+
+
 function montarUsuario(
   decodificado: ReturnType<typeof decodificarToken>,
   dadosAPI?: Partial<UsuarioGET> | null,
@@ -253,6 +255,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false)
     }
   }
+
+  async function acessoUsuario(empresaId: number, tipoUsuario: string)
+{
+  try {
+    // const login = await handleLogin()
+    
+    if(usuario?.empresaId == null && tipoUsuario == 'candidato')
+      router.replace("/auth/callback")
+    
+
+     
+  } catch (error: any) {
+
+
+    return tipoUsuario = "e"
+    
+  }
+}
 
   function logout() {
     authService.logout()

@@ -162,7 +162,7 @@
 }
 
 .input {
-  @apply border-2 border-blue-950 rounded-md h-10 w-full bg-white px-4 text-blue-950 font-(family-name:--font-jost) outline-none;
+  @apply border-2 border-blue-950 rounded-md h-10 bg-white px-4 text-blue-950 font-(family-name:--font-jost) outline-none;
 }
 
 .input::placeholder {
@@ -179,4 +179,8 @@
 
 .label {
   @apply font-(family-name:--font-instrument-sans) text-base font-semibold text-blue-950 mb-1;
+}
+
+.layoutGuide{
+  @apply flex flex-col w-4/5 gap-6;
 }

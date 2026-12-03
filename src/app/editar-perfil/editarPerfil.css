@@ -39,3 +39,7 @@
 .bordaIcon{
     @apply bg-blue-950 w-fit flex p-2 rounded-lg;
 }
+
+.botaoAdicionar{
+    @apply flex flex-row justify-center items-center bg-blue-950 rounded-md text-white gap-2 font-(family-name:--font-instrument-sans) px-4  font-medium shadow-md cursor-pointer hover:animate-pulse;
+}

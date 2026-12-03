@@ -1,0 +1,17 @@
+@reference "../globals.css";
+
+.containerDetalheVagaMain{
+    @apply flex py-8 justify-center min-h-[88vh];
+}
+
+.dataVaga{
+    @apply flex gap-1 items-center text-sm font-semibold;
+}
+
+.info{
+    @apply flex items-center gap-2 py-1 w-fit bg-blue-950 text-white px-3 rounded-md font-(family-name:--font-jost) text-base;
+}
+
+.subtitulo{
+    @apply text-xl font-semibold text-blue-950;
+}

@@ -1,7 +1,5 @@
-
 'use client'
-// necessário para evitar:
-// React Context is unavailable in Server Components
+
 import React, {
   createContext,
   useContext,
@@ -10,7 +8,7 @@ import React, {
   ReactNode,
 } from "react"
 import { jwtDecode } from "jwt-decode"
-import { useRouter } from "next/navigation" // !next/router
+import { useRouter } from "next/navigation"
 import { UsuarioGET } from "@/service/usuarioService"
 import { authService } from "@/service/authService"
 import { token_key } from "@/service/api"
@@ -22,7 +20,7 @@ export interface UsuarioPayload {
   "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"?: string
   "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress"?: string
   "http://schemas.microsoft.com/ws/2008/06/identity/claims/role"?: string | "candidato"
-  empresaId?: number // => para realizar navegacao
+  empresaId?: number
   nameidentifier?: string
   usuarioID?: string
   usuarioId?: string
@@ -46,16 +44,14 @@ export interface AuthContextData {
   loading: boolean
   erro: string | null
   handleLogin: () => Promise<void>
-  loginComToken: (tokenRecode: string) => Promise<void> // token para o linkedin
+  loginComToken: (tokenRecode: string) => Promise<void>
   logout: () => void
   atualizarEstadoUsuario: (novosDados: Partial<UsuarioGET>) => void
 }
 
-
 const AuthContext = createContext<AuthContextData>({} as AuthContextData)
 
 export function decodificarToken(token: string) {
-
   try {
     const decoded = jwtDecode<UsuarioPayload>(token)
 
@@ -65,8 +61,7 @@ export function decodificarToken(token: string) {
       decoded.usuarioID ||
       decoded.usuarioId ||
       decoded.sub ||
-      decoded.id ||
-      console.log("e agora?")
+      decoded.id
 
     const nome =
       decoded["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"] ||
@@ -94,6 +89,31 @@ export function decodificarToken(token: string) {
   } catch (error) {
     console.error("Erro ao decodificar token:", error)
     return null
+  }
+}
+
+async function buscarDadosComplementares(emailUsuario: string) {
+  try {
+    return await authService.getUsuario(emailUsuario)
+  } catch (error) {
+    console.warn("getUsuario indisponível para este perfil, usando dados do token:", error)
+    return null
+  }
+}
+
+function montarUsuario(
+  decodificado: ReturnType<typeof decodificarToken>,
+  dadosAPI?: Partial<UsuarioGET> | null,
+  emailFallback = ""
+): UsuarioGET {
+  return {
+    usuarioId: dadosAPI?.usuarioId || decodificado?.usuarioId || 0,
+    nome: dadosAPI?.nome || decodificado?.nome || "Usuário",
+    email: dadosAPI?.email || decodificado?.email || emailFallback,
+    primeiroAcesso: dadosAPI?.primeiroAcesso ?? false,
+    statusUsuario: dadosAPI?.statusUsuario ?? true,
+    tipoUsuario: dadosAPI?.tipoUsuario || decodificado?.tipoUsuario || "",
+    empresaId: decodificado?.empresaId ?? null,
   }
 }
 
@@ -128,25 +148,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         setToken(tokenSalvo)
 
-        if (usuarioDecodificado.email) {
-          const dadosUsuario = await authService.getUsuario(usuarioDecodificado.email)
+        const dadosUsuario = usuarioDecodificado.email
+          ? await buscarDadosComplementares(usuarioDecodificado.email)
+          : null
 
-          const usuarioFinal: UsuarioGET = {
-            usuarioId: dadosUsuario?.usuarioId ?? usuarioDecodificado.usuarioId,
-            nome: dadosUsuario?.nome ?? usuarioDecodificado.nome,
-            email: dadosUsuario?.email ?? usuarioDecodificado.email,
-            primeiroAcesso: dadosUsuario?.primeiroAcesso ?? false,
-            statusUsuario: dadosUsuario?.statusUsuario ?? true,
-            tipoUsuario: dadosUsuario?.tipoUsuario ?? usuarioDecodificado.tipoUsuario,
-            empresaId: usuarioDecodificado?.empresaId ?? null
-          }
+        const usuarioFinal = montarUsuario(usuarioDecodificado, dadosUsuario)
 
-          console.log(usuarioFinal)
-          console.log("Empresa Id: " + usuarioFinal.empresaId)
-
-          setUsuario(usuarioFinal)
-          authService.salvarUsuario(usuarioFinal)
-        }
+        setUsuario(usuarioFinal)
+        authService.salvarUsuario(usuarioFinal)
       } catch (error) {
         console.error("Erro ao carregar os dados do usuário:", error)
         authService.logout()
@@ -163,7 +172,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function handleLogin() {
     setErro(null)
     const emailFormatado = email.trim().toLowerCase()
-    const senhaAtual = senha.trim() // se colocar to loWerCase() aqui quebra na requisicao se tiver maiuscula.
+    const senhaAtual = senha.trim()
 
     if (!emailFormatado || !senhaAtual) {
       setErro("Preencha todos os campos..")
@@ -182,19 +191,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setToken(tokenRecebido)
 
       const usuarioDecodificado = decodificarToken(tokenRecebido)
-      const dadosUsuarioAPI = await authService.getUsuario(emailFormatado)
-
-      const usuarioEncontrado: UsuarioGET = 
-        {
-          usuarioId: dadosUsuarioAPI?.usuarioId ?? usuarioDecodificado?.usuarioId ?? 0,
-          nome: dadosUsuarioAPI?.nome ?? usuarioDecodificado?.nome ?? "Usuário",
-          email: dadosUsuarioAPI?.email ?? usuarioDecodificado?.email ?? emailFormatado,
-          primeiroAcesso: dadosUsuarioAPI?.primeiroAcesso ?? false,
-          statusUsuario: dadosUsuarioAPI?.statusUsuario ?? true,
-          tipoUsuario: dadosUsuarioAPI?.tipoUsuario ?? usuarioDecodificado?.tipoUsuario ?? "",
-          empresaId: usuarioDecodificado?.empresaId ?? null
-          //<p> nao sei como mas funcionou</p>
-        }
+      const dadosUsuarioAPI = await buscarDadosComplementares(emailFormatado)
+      const usuarioEncontrado = montarUsuario(
+        usuarioDecodificado,
+        dadosUsuarioAPI,
+        emailFormatado
+      )
 
       setUsuario(usuarioEncontrado)
       authService.salvarUsuario(usuarioEncontrado)
@@ -203,34 +205,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSenha("")
 
       toast.success("Bem vindo ao sistema " + usuarioEncontrado.nome)
-      console.log("sucesso")
       setTimeout(() => {
         router.replace("/home")
       }, 3000)
-    }
-    catch (error: any) {
-      console.log("chegouErro")
-
+    } catch (error: any) {
       const status = error?.response?.status
       if (status === 400 || status === 401 || status === 404) {
         const data = error.response.data
-        console.log("erro1")
         const mensagem = typeof data === "string" ? data : data?.message
         setErro(mensagem || "E-mail ou senha inválidos.")
         toast.error(mensagem || "E-mail ou senha incorretos")
-        console.log("erro2")
       } else {
-        console.log('erro catch')
         setErro("Não foi possível conectar ao servidor.")
       }
-    }
-    finally {
+    } finally {
       setLoading(false)
     }
   }
 
   async function loginComToken(tokenRecode: string) {
-
     try {
       setLoading(true)
       const usuarioDecodificado = decodificarToken(tokenRecode)
@@ -243,17 +236,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await secureLocalStorage.setItem(token_key, tokenRecode)
       setToken(tokenRecode)
 
-      const dadosUsuarioAPI = await authService.getUsuario(usuarioDecodificado.email)
-
-      const usuarioEncontrado: UsuarioGET = {
-        usuarioId: dadosUsuarioAPI?.usuarioId ?? usuarioDecodificado.usuarioId ?? 0,
-        nome: dadosUsuarioAPI?.nome ?? usuarioDecodificado.nome ?? "Usuário",
-        email: dadosUsuarioAPI?.email ?? usuarioDecodificado.email,
-        primeiroAcesso: dadosUsuarioAPI?.primeiroAcesso ?? false,
-        statusUsuario: dadosUsuarioAPI?.statusUsuario ?? true,
-        tipoUsuario: dadosUsuarioAPI?.tipoUsuario ?? usuarioDecodificado.tipoUsuario ?? "",
-            empresaId: usuarioDecodificado?.empresaId ?? null
-      }
+      const dadosUsuarioAPI = await buscarDadosComplementares(usuarioDecodificado.email)
+      const usuarioEncontrado = montarUsuario(usuarioDecodificado, dadosUsuarioAPI)
 
       setUsuario(usuarioEncontrado)
       authService.salvarUsuario(usuarioEncontrado)
@@ -261,13 +245,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       toast.success("Bem vindo ao sistema " + usuarioEncontrado.nome)
       router.replace("/home")
     } catch (error) {
-      console.error("Erro ao autenticar com LinkedIn:", error)
-      toast.error("Falha ao processar login com LinkedIn.")
+      console.error("Erro ao autenticar com token:", error)
+      toast.error("Falha ao processar login.")
       router.replace("/login")
     } finally {
       setLoading(false)
     }
-
   }
 
   function logout() {

@@ -1,6 +1,6 @@
 // hooks/useSetorOcupacao.ts
 import { useState, useCallback } from "react";
-import { setorOcupacaoService } from "@/service/setorOcupacaoService";
+import { setorOcupacaoService2 } from "@/service/setorOcupacaoService";
 import { setorOcupacaoGET } from "@/@types/setorOcupacaoTypes";
 import { toast } from "sonner";
 
@@ -13,7 +13,7 @@ export function useSetorOcupacao() {
     ) => {
         try {
             setErro(null);
-            const dados = await setorOcupacaoService.buscarSetorPorEmpresaId(empresaId) 
+            const dados = await setorOcupacaoService2.buscarSetorPorEmpresaId(empresaId) 
             console.log(`setores: ${dados}`)
                // : await setorOcupacaoService.buscarSetoresDeTodasEmpresas(); //testar quando for fazer consumo do candidato 
                                     // para que ele possa puxar todos os setores existe se puder ne

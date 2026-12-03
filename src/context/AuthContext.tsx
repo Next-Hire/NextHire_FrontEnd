@@ -42,6 +42,7 @@ export interface AuthContextData {
   setEmail: (email: string) => void
   senha: string
   setSenha: (senha: string) => void
+  empresaId: number | null
   loading: boolean
   erro: string | null
   handleLogin: () => Promise<void>
@@ -79,7 +80,9 @@ export function decodificarToken(token: string) {
 
     const role =
       decoded["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] || ""
+
     const empresaId = decoded.empresaId ? Number(decoded.empresaId) : null
+
     return {
       usuarioId: Number(rawId) || 0,
       nome,
@@ -139,6 +142,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
 
           console.log(usuarioFinal)
+          console.log("Empresa Id: " + usuarioFinal.empresaId)
 
           setUsuario(usuarioFinal)
           authService.salvarUsuario(usuarioFinal)
@@ -290,6 +294,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         email,
         setEmail,
         senha,
+        empresaId: usuario?.empresaId ?? null,
         setSenha,
         loading,
         erro,
@@ -310,6 +315,8 @@ export function useAuth() {
   if (!context) {
     throw new Error("useAuth deve ser usado dentro de um AuthProvider")
   }
+
+  console.log("useAuth context:", context) 
 
   return context
 }

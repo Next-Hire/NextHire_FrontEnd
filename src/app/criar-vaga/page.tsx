@@ -32,8 +32,28 @@ import {
     SelectPopup,
     SelectItem,
 } from '@/components/select/select';
+import { nivelPrioridadeEnum } from '@/@types/nivelPrioridadeEnum';
+import { modeloTrabalhoEnum } from '@/@types/modeloTrabalhoEnum';
+import { escalaTrabalhoEnum } from '@/@types/escalaTrabalhoEnum';
+import { tipoVagaEnum } from '@/@types/tipoVagaEnum';
 
 export default function CriarVagaPage() {
+    const [tituloVaga, setTituloVaga] = useState('');
+    const [analistaRhId, setAnalistaRhId] = useState('');
+    const [setorOcupacaoId, setSetorOcupacaoId] = useState('');
+    const [dataFechamento, setDataFechamento] = useState<Date | null>(null);
+    const [nivelPrioridade, setNivelPrioridade] = useState('');
+    const [modeloTrabalho, setModeloTrabalho] = useState('');
+    const [descricao, setDescricao] = useState('');
+    const [empresaId, setEmpresaId] = useState('');
+    const [idioma, setIdioma] = useState('');
+    const [remuneracao, setRemuneracao] = useState('');
+    const [tipoVaga, setTipoVaga] = useState('');
+    const [tempoExperienciaDesejado, setTempoExperienciaDesejado] = useState('');
+    const [escalaTrabalho, setEscalaTrabalho] = useState('');
+    const [localEndereco, setLocalEndereco] = useState('');
+    const [regimeContratual, setRegimeContratual] = useState('');
+
     // --- Estado do período da vaga para o calendário ---
     const [periodo, setPeriodo] = useState<DateRange | undefined>({
         from: undefined,
@@ -70,15 +90,19 @@ export default function CriarVagaPage() {
                                 type='text'
                                 placeholder='Digite aqui o título da vaga...'
                                 className='input'
+                                value={tituloVaga}
+                                onChange={(e) => setTituloVaga(e.target.value)}
                             />
                         </div>
 
                         <div className='flex flex-col'>
                             <label className='label'>Salário</label>
                             <input
-                                type='text'
+                                type='number'
                                 placeholder='Digite aqui o salário...'
                                 className='input'
+                                value={remuneracao}
+                                onChange={(e) => setRemuneracao(e.target.value)}
                             />
                         </div>
 
@@ -88,6 +112,8 @@ export default function CriarVagaPage() {
                                 type='text'
                                 placeholder='Digite aqui o cargo...'
                                 className='input'
+                                value={setorOcupacaoId}
+                                onChange={(e) => setSetorOcupacaoId(e.target.value)}
                             />
                         </div>
                         <div className='flex flex-col'>
@@ -95,6 +121,8 @@ export default function CriarVagaPage() {
                             <textarea
                                 placeholder='Digite aqui a descrição da vaga...'
                                 className='textareaCriarVaga'
+                                value={descricao}
+                                onChange={(e) => setDescricao(e.target.value)}
                             />
                         </div>
                     </form>
@@ -181,7 +209,10 @@ export default function CriarVagaPage() {
                         </div>
                         <div className='flex flex-col'>
                             <label className='label'>Modelo de trabalho</label>
-                            <SelectRoot defaultValue=''>
+                            <SelectRoot defaultValue=''
+                                value={modeloTrabalho}
+                                onValueChange={(value) => setModeloTrabalho(value || '')}
+                            >
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione o modelo de trabalho...' />
                                 </SelectTrigger>
@@ -189,9 +220,11 @@ export default function CriarVagaPage() {
                                 <SelectPortal>
                                     <SelectPositioner>
                                         <SelectPopup>
-                                            <SelectItem value='Presencial'>Presencial</SelectItem>
-                                            <SelectItem value='Híbrido'>Híbrido</SelectItem>
-                                            <SelectItem value='Remoto'>Remoto</SelectItem>
+                                            {modeloTrabalhoEnum.map((modelo) => (
+                                                <SelectItem value={modelo[0]} key={modelo[2]}>
+                                                    {modelo[1]}
+                                                </SelectItem>
+                                            ))}
                                         </SelectPopup>
                                     </SelectPositioner>
                                 </SelectPortal>
@@ -199,7 +232,10 @@ export default function CriarVagaPage() {
                         </div>
                         <div className='flex flex-col'>
                             <label className='label'>Prioridade</label>
-                            <SelectRoot defaultValue=''>
+                            <SelectRoot defaultValue=''
+                                value={nivelPrioridade}
+                                onValueChange={(value) => setNivelPrioridade(value || '')}
+                            >
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione a prioridade...' />
                                 </SelectTrigger>
@@ -207,9 +243,11 @@ export default function CriarVagaPage() {
                                 <SelectPortal>
                                     <SelectPositioner>
                                         <SelectPopup>
-                                            <SelectItem value='Baixa'>Baixa</SelectItem>
-                                            <SelectItem value='Média'>Média</SelectItem>
-                                            <SelectItem value='Alta'>Alta</SelectItem>
+                                            {nivelPrioridadeEnum.map((prioridade) => (
+                                                <SelectItem value={prioridade[1]} key={prioridade[2]}>
+                                                    {prioridade[0]}
+                                                </SelectItem>
+                                            ))}
                                         </SelectPopup>
                                     </SelectPositioner>
                                 </SelectPortal>
@@ -237,7 +275,10 @@ export default function CriarVagaPage() {
 
                         <div className='flex flex-col'>
                             <label className='label'>Escala de trabalho</label>
-                            <SelectRoot defaultValue=''>
+                            <SelectRoot defaultValue=''
+                                value={escalaTrabalho}
+                                onValueChange={(value) => setEscalaTrabalho(value || '')}
+                            >
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione a escala de trabalho...' />
                                 </SelectTrigger>
@@ -245,9 +286,11 @@ export default function CriarVagaPage() {
                                 <SelectPortal>
                                     <SelectPositioner>
                                         <SelectPopup>
-                                            <SelectItem value='5x2'>5x2</SelectItem>
-                                            <SelectItem value='4x3'>4x3</SelectItem>
-                                            <SelectItem value='36x12'>36x12</SelectItem>
+                                            {escalaTrabalhoEnum.map((escala) => (
+                                                <SelectItem key={escala} value={escala}>
+                                                    {escala}
+                                                </SelectItem>
+                                            ))}
                                         </SelectPopup>
                                     </SelectPositioner>
                                 </SelectPortal>
@@ -255,7 +298,10 @@ export default function CriarVagaPage() {
                         </div>
                         <div className='flex flex-col'>
                             <label className='label'>Tipo da vaga</label>
-                            <SelectRoot defaultValue=''>
+                            <SelectRoot defaultValue=''
+                                value={tipoVaga}
+                                onValueChange={(value) => setTipoVaga(value || '')}
+                            >
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione o tipo de vaga...' />
                                 </SelectTrigger>
@@ -263,9 +309,11 @@ export default function CriarVagaPage() {
                                 <SelectPortal>
                                     <SelectPositioner>
                                         <SelectPopup>
-                                            <SelectItem value='Nova função'>Nova função</SelectItem>
-                                            <SelectItem value='Expansão de equipe'>Expansão de equipe</SelectItem>
-                                            <SelectItem value='Substituição'>Substituição</SelectItem>
+                                            {tipoVagaEnum.map(([value, label]) => (
+                                                <SelectItem key={value} value={value}>
+                                                    {label}
+                                                </SelectItem>
+                                            ))}
                                         </SelectPopup>
                                     </SelectPositioner>
                                 </SelectPortal>
@@ -273,7 +321,10 @@ export default function CriarVagaPage() {
                         </div>
                         <div className='flex flex-col'>
                             <label className='label'>Setor</label>
-                            <SelectRoot defaultValue=''>
+                            <SelectRoot defaultValue=''
+                                value={setorOcupacaoId}
+                                onValueChange={(value) => setSetorOcupacaoId(value || '')}
+                            >
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione o setor...' />
                                 </SelectTrigger>
@@ -281,6 +332,7 @@ export default function CriarVagaPage() {
                                 <SelectPortal>
                                     <SelectPositioner>
                                         <SelectPopup>
+                                            {setor.map((setor) => (}
                                             <SelectItem value='Governança'>Governança</SelectItem>
                                             <SelectItem value='Tecnologia'>Tecnologia</SelectItem>
                                             <SelectItem value='Administração'>Administração</SelectItem>

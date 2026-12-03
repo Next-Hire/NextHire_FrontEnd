@@ -11,7 +11,7 @@ export function useArea() {
     const [erroArea, setErroArea] = useState<string | null>("");
 
     const {
-        empresaId
+        usuario
     } = useAuth();
     
     async function carregarArea() {
@@ -131,8 +131,11 @@ export function useArea() {
     }
 
     useEffect(() => {
-        buscarAreaPorEmpresaId(empresaId ?? 0);
-    }, [carregandoArea]);
+        if(usuario?.empresaId) {
+            console.log(usuario?.empresaId);
+            buscarAreaPorEmpresaId(Number(usuario?.empresaId));
+        }
+    }, [usuario?.empresaId]);
 
     return {
         areas,

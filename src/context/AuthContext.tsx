@@ -40,7 +40,6 @@ export interface AuthContextData {
   setEmail: (email: string) => void
   senha: string
   setSenha: (senha: string) => void
-  empresaId: number | null
   loading: boolean
   erro: string | null
   handleLogin: () => Promise<void>
@@ -204,6 +203,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setEmail("")
       setSenha("")
 
+      console.log("O id da empresa é: " + usuarioEncontrado.empresaId)
       toast.success("Bem vindo ao sistema " + usuarioEncontrado.nome)
       setTimeout(() => {
         router.replace("/home")
@@ -277,7 +277,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         email,
         setEmail,
         senha,
-        empresaId: usuario?.empresaId ?? null,
         setSenha,
         loading,
         erro,
@@ -298,8 +297,6 @@ export function useAuth() {
   if (!context) {
     throw new Error("useAuth deve ser usado dentro de um AuthProvider")
   }
-
-  console.log("useAuth context:", context) 
 
   return context
 }

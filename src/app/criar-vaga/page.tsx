@@ -1,6 +1,6 @@
 'use client'; // Necessário pois o seletor de calendário usa estado (useState) e interações de clique
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Header from '@/components/header/header';
 import ModalQuestionario, {
@@ -36,6 +36,8 @@ import { nivelPrioridadeEnum } from '@/@types/nivelPrioridadeEnum';
 import { modeloTrabalhoEnum } from '@/@types/modeloTrabalhoEnum';
 import { escalaTrabalhoEnum } from '@/@types/escalaTrabalhoEnum';
 import { tipoVagaEnum } from '@/@types/tipoVagaEnum';
+import { useSetorOcupacao } from '@/hooks/useSetorOcupacaoService';
+import { useAuth } from '@/context/AuthContext';
 
 export default function CriarVagaPage() {
     const [tituloVaga, setTituloVaga] = useState('');
@@ -60,6 +62,17 @@ export default function CriarVagaPage() {
         to: undefined,
     });
     const [modalQuestionarioAberto, setModalQuestionarioAberto] = useState(false);
+
+    const {
+        setores,
+        carregarSetores
+    } = useSetorOcupacao();
+
+    const { usuario } = useAuth();
+
+    useEffect(() => {
+        carregarSetores(Number(usuario?.empresaId));
+    }, [usuario?.empresaId, carregarSetores])
 
     const handleAprovarQuestionario = (perguntas: PerguntaQuestionario[]) => {
         // Aqui você pode enviar a vaga + perguntas para sua API ou salvar no estado
@@ -332,10 +345,11 @@ export default function CriarVagaPage() {
                                 <SelectPortal>
                                     <SelectPositioner>
                                         <SelectPopup>
-                                            {setor.map((setor) => (}
-                                            <SelectItem value='Governança'>Governança</SelectItem>
-                                            <SelectItem value='Tecnologia'>Tecnologia</SelectItem>
-                                            <SelectItem value='Administração'>Administração</SelectItem>
+                                            {setores.map((setor) => (
+                                                <SelectItem key={setor.setorOcupacaoId} value={setor.setorOcupacaoId}>
+                                                    {setor.nomeSetor}
+                                                </SelectItem>
+                                            ))}
                                         </SelectPopup>
                                     </SelectPositioner>
                                 </SelectPortal>
@@ -391,6 +405,7 @@ export default function CriarVagaPage() {
                                 type='text'
                                 placeholder='Digite o nome da competência...'
                                 className='input'
+                                value={}
                             />
                             <SelectRoot defaultValue=''>
                                 <SelectTrigger className='h-10 w-full'>

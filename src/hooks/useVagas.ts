@@ -48,7 +48,7 @@ export function useVagas() {
     const router = useRouter();
 
     const {
-        empresaId
+        usuario
     } = useAuth();
 
 
@@ -57,7 +57,7 @@ export function useVagas() {
             setCarregando(true);
             setErro(null);
 
-            const data = await vagaService.listarVagasPorEmpresa(empresaId ?? 0);
+            const data = await vagaService.listarVagasPorEmpresa(usuario?.empresaId ?? 0);
 
             if (!Array.isArray(data))
                 setVagas([]);
@@ -67,7 +67,6 @@ export function useVagas() {
         } catch (error: any) {
             setErro(error.response?.data);
             console.error("Erro ao carregar vagas", error);
-            router.push("/login");
         } finally {
             setCarregando(false);
         }
@@ -149,9 +148,11 @@ export function useVagas() {
     };
 
     useEffect(() => {
-        carregarVagas();
-        filtrarVagas();
-    }, []);
+        if(usuario?.empresaId) {
+            carregarVagas();
+            filtrarVagas();
+        }
+    }, [usuario?.empresaId]);
 
     return {
         //? Variaveis

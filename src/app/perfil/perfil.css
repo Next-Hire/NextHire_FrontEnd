@@ -1,13 +1,41 @@
 @reference "../globals.css";
 
-.containerPerfilMain{
+.containerPerfilMain {
     @apply flex py-8 justify-center min-h-[88vh];
 }
 
-.layoutGuide{
-    @apply flex flex-col w-4/5 gap-[5%] font-(family-name:--font-instrument-sans);
+.layoutGuide {
+    @apply flex flex-col w-4/5 gap-6 font-(family-name:--font-instrument-sans);
+}
+
+.secaoUsuario{
+    @apply w-full flex items-center gap-4;
+}
+
+.userCircle{
+    @apply flex items-center justify-center w-20 h-20 bg-blue-50 rounded-full text-xl text-white font-semibold border-2 border-[#D5E3F5];
+}
+
+.nomeUsuario{
+    @apply text-2xl font-bold text-blue-950;
+}
+
+.emailUsuario{
+    @apply text-lg font-(family-name:--font-jost);
+}
+
+.subtituloDados{
+    @apply text-2xl font-semibold text-blue-950;
 }
 
 .info{
-    @apply text-lg font-semibold;
+    @apply text-base font-semibold text-blue-950;
+}
+
+.envioCurriculo{
+    @apply bg-blue-50 rounded-lg h-15 w-[40%] border-2 border-[#D5E3F5] flex items-center justify-between p-4;
+}
+
+.bordaIcon{
+    @apply bg-blue-950 w-fit flex p-2 rounded-lg;
 }

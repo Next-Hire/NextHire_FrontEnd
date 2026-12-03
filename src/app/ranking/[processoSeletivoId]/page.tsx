@@ -21,15 +21,16 @@ import {
     SelectPopup,
     SelectItem,
 } from "@/components/select/select";
+import { useAnotacaoService } from "@/hooks/useAnotacaoService";
 
 type CandidatoComPosicao = ItemCandidatoPainelDTO & {
     posicao: number;
 };
 
 function obterInicial(nome?: string): string {
-    if(nome == undefined)
+    if (nome == undefined)
         return ""
-    
+
     return nome[0].trim().toUpperCase()
 }
 
@@ -95,6 +96,8 @@ export default function RankingProcessoPage() {
     const { usuario } = useAuth();
     const { buscarPorId, processoSeletivoID } = useProcessoSeletivo();
 
+    const {cadastrarAnotacaoNoCandidato, gestorId, setGestorId, anotacaoComentario, setAnotacaoComentario, candidatoId, setCandidatoId, erro, loading} = useAnotacaoService()
+
     const [carregando, setCarregando] = useState(true);
     const [salvandoAnotacao, setSalvandoAnotacao] = useState(false);
     const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -112,8 +115,8 @@ export default function RankingProcessoPage() {
         setCarregando(true);
 
         buscarPorId(processoSeletivoId).finally(() => {
-            if (ativo) 
-              setCarregando(false);
+            if (ativo)
+                setCarregando(false);
         });
 
         return () => {
@@ -360,8 +363,37 @@ export default function RankingProcessoPage() {
                                                 )}
                                             </div>
                                         )}
-
-                                        <textarea
+                                        <form action="" onSubmit={cadastrarAnotacaoNoCandidato}>
+                                            <textarea
+                                                rows={4}
+                                                // value={avaliacaoAtual}
+                                                value={anotacaoComentario}
+                                                onChange={(e) =>
+                                                    
+                                                    // setAvaliacoesPorId((prev) => ({
+                                                        // ...prev,
+                                                        // [candidatoSelecionado.candidatoId]:
+                                                        //     e.target.value,
+                                                        // }))
+                                                        setAnotacaoComentario(e.target.value)
+                                                }
+                                                placeholder="Escreva uma anotação sobre este candidato..." 
+                                                className="w-full rounded-lg border border-blue-950/30 p-3 text-sm text-blue-950 font-(family-name:--font-jost) focus:outline-none focus:border-blue-950 resize-y"
+                                            />
+                                            <div className="flex justify-end">
+                                                <button
+                                                    type="button"
+                                                    disabled={salvandoAnotacao}
+                                                    className="botaoEscuro disabled:opacity-60"
+                                                    onClick={handleSalvarAvaliacao}
+                                                >
+                                                    {salvandoAnotacao
+                                                        ? "Salvando..."
+                                                        : "Salvar avaliação"}
+                                                </button>
+                                            </div>
+                                        </form>
+                                        {/* <textarea
                                             rows={4}
                                             value={avaliacaoAtual}
                                             onChange={(e) =>
@@ -385,7 +417,7 @@ export default function RankingProcessoPage() {
                                                     ? "Salvando..."
                                                     : "Salvar avaliação"}
                                             </button>
-                                        </div>
+                                        </div> */}
                                     </div>
                                 </div>
                             </section>
@@ -467,7 +499,7 @@ export default function RankingProcessoPage() {
                                         posicao={candidato.posicao}
                                         nome={candidato.nome}
                                         nota={candidato.notaGeralPercentual}
-                                        
+
                                         compatibilidade={candidato.notaGeralPercentual}
                                         possuiAvaliacao={
                                             candidato.possuiAvaliacaoAgente

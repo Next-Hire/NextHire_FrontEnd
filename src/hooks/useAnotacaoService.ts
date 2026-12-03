@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 
 
-export function useUsuario() {
+export function useAnotacaoService() {
     // const[anotacao, setAnotacao] = useState<anotacaoPOST>()
     const[erro, setErro] = useState<string | null>(null)
     const [loading, setLoading] = useState<boolean>(false)

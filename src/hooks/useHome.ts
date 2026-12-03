@@ -6,9 +6,6 @@ import { ProcessoSeletivo } from "@/@types/processoSeletivo";
 import { homeService } from "@/service/homeService";
 import type { SetorVagasData } from "@/components/graficos/graficoVagas";
 
-// ---------------------------------------------------------------------------
-// Filtro de período
-// ---------------------------------------------------------------------------
 export type PeriodoHome = "todo" | "mes" | "3meses" | "6meses" | "ano";
 
 export const OPCOES_PERIODO: { value: PeriodoHome; label: string }[] = [
@@ -19,18 +16,14 @@ export const OPCOES_PERIODO: { value: PeriodoHome; label: string }[] = [
     { value: "ano", label: "Último ano" },
 ];
 
-// Troque para "mes" se quiser que a home abra filtrada pelo último mês.
 export const PERIODO_PADRAO: PeriodoHome = "todo";
 
-// Id da opção "Geral" do filtro de setores (os demais ids são o setorOcupacaoId em string).
 export const ID_GERAL = "geral";
 
 export interface LinhaGraficoVagas extends SetorVagasData {
     id: string;
 }
 
-// O backend grava o horário "de relógio" e devolve com sufixo Z. Removemos o Z para
-// interpretar como horário local e não deslocar o horário em 3h no Brasil.
 function paraDataLocal(valor?: string | Date | null): Date | null {
     if (!valor) return null;
     const data = typeof valor === "string" ? parseISO(valor.replace(/Z$/, "")) : valor;
@@ -52,9 +45,7 @@ function dentroDoPeriodo(data: Date | null, inicio: Date | null): boolean {
     return inicio === null || (data !== null && data >= inicio);
 }
 
-// ---------------------------------------------------------------------------
-// Hook
-// ---------------------------------------------------------------------------
+
 export function useHome() {
     const [entrevistasAtivas, setEntrevistasAtivas] = useState<Entrevista[]>([]);
     const [entrevistasHoje, setEntrevistasHoje] = useState<Entrevista[]>([]);
@@ -126,7 +117,6 @@ export function useHome() {
         };
     }, []);
 
-    // --- Listas filtradas pelo período (vagas/processos pela abertura, entrevistas pelo início) ---
     const inicio = useMemo(() => inicioDoPeriodo(periodo), [periodo]);
 
     const vagas = useMemo(
@@ -144,14 +134,11 @@ export function useHome() {
         [entrevistasAtivas, inicio]
     );
 
-    // --- Relacionamentos (sempre sobre os dados completos, nunca sobre os filtrados) ---
-    // vaga -> setor. Usa todas as vagas (um processo pode pertencer a uma vaga já fechada).
     const setorPorVagaId = useMemo(() => {
         const base = todasVagas.length > 0 ? todasVagas : vagasAbertas;
         return new Map<number, number>(base.map((v) => [v.vagaId, v.setorId]));
     }, [todasVagas, vagasAbertas]);
 
-    // processo -> setor
     const setorPorProcessoId = useMemo(
         () => new Map<number, number | undefined>(
             processosAtivos.map((p) => [p.processoSeletivoId, setorPorVagaId.get(p.vagaId)])
@@ -159,7 +146,6 @@ export function useHome() {
         [processosAtivos, setorPorVagaId]
     );
 
-    // --- Dados do gráfico "Visão geral de vagas": uma linha "Geral" + uma por setor ---
     const dadosGraficoVagas = useMemo<LinhaGraficoVagas[]>(() => {
         const porSetor: LinhaGraficoVagas[] = setor.map((s) => {
             const idSetor = s.setorOcupacaoId;
@@ -189,8 +175,6 @@ export function useHome() {
         ];
     }, [setor, vagas, processosSeletivos, entrevistas, setorPorVagaId, setorPorProcessoId]);
 
-    // O backend mantém um status por vínculo candidato/processo.
-    // Por isso, o gráfico conta candidaturas (vínculos), não pessoas únicas.
     const dadosGraficoCandidatos = useMemo<DadosGraficoCandidatos>(() => {
         const emAnalise = vinculosCandidatos.filter(
             (item) => item.statusRelacao === "considera"

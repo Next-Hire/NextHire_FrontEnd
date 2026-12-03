@@ -25,7 +25,6 @@ export interface Setor_Ocupacao {
     nomeSetor: string;
 }
 
-// Status da relação candidato/processo seletivo retornado pelo backend.
 export type StatusRelacaoCandidato = "avanca" | "nao_avanca" | "considera";
 
 export interface CandidatoProcessoSeletivo {

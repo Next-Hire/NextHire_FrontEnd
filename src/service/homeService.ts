@@ -4,7 +4,6 @@ import { CandidatoProcessoSeletivo, Entrevista, Setor_Ocupacao } from "../@types
 import { VagaRecebida } from "@/@types/vaga";
 import { ProcessoSeletivo } from "@/@types/processoSeletivo";
 
-// A API responde 404 quando não há registros. Para a home isso significa apenas "lista vazia".
 async function listarOuVazio<T>(url: string, params?: Record<string, unknown>): Promise<T[]> {
     try {
         const response = await api.get<T[]>(url, { params });

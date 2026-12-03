@@ -37,7 +37,6 @@ export default function Home() {
 		loading,
 	} = useHome();
 
-	// --- Filtro de setores (multi-seleção). Os valores são ids: "geral" ou o setorOcupacaoId. ---
 	const [setoresSelecionados, setSetoresSelecionados] = useState<string[]>([ID_GERAL]);
 
 	const opcoesSetores = [
@@ -49,13 +48,11 @@ export default function Home() {
 	];
 
 	const handleMudarSetores = (novosValores: string[]) => {
-		// Nada marcado volta para "Geral"
 		if (novosValores.length === 0) {
 			setSetoresSelecionados([ID_GERAL]);
 			return;
 		}
 
-		// Clicar em "Geral" limpa os setores; clicar em um setor tira o "Geral"
 		const clicouEmGeral = !setoresSelecionados.includes(ID_GERAL) && novosValores.includes(ID_GERAL);
 
 		setSetoresSelecionados(
@@ -92,7 +89,7 @@ export default function Home() {
 							<p>Aqui está sua visão operacional completa para hoje.</p>
 						</div>
 						<div className='flex flex-col'>
-							{/* Filtro de período: afeta KPIs e gráfico de vagas */}
+							{/* Filtro de periodo */}
 							<SelectRoot
 								value={periodo}
 								onValueChange={(valor) => {
@@ -122,7 +119,7 @@ export default function Home() {
 						</div>
 					</div>
 
-					{/* Seção 1 - Gráfico candidatos e agenda entrevistas */}
+					{/* Grafico candidatos e agenda entrevistas */}
 					<section className='graficoCandidatosAgenda'>
 						<article className='card'>
 							<h3>Visão geral de candidaturas</h3>
@@ -159,7 +156,7 @@ export default function Home() {
 						</article>
 					</section>
 
-					{/* Seção 2 - Gráfico vagas e kpi */}
+					{/* Grafico vagas e kpi */}
 					<section className='vagasKpi flex gap-[4%]'>
 						<article className='card flex-1 flex flex-col gap-4'>
 							<div className='relative flex items-center justify-center w-full px-4 min-h-10'>
@@ -257,7 +254,7 @@ export default function Home() {
 						</div>
 					</section>
 
-					{/* Seção 3 - Calendário */}
+					{/* Calendário */}
 					<section className='calendario'>
 						<article className='card flex flex-col'>
 							<h3>Calendário de entrevistas</h3>

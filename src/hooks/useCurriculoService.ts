@@ -92,7 +92,7 @@ export function useCurriculo()
         endereco,
         situacaoProfissional
     ])
-
+    //
     const listarCurriculoPorCandidatoViaInformacaoCandidato = useCallback( async (candId: number) => {
         setLoading(true)
          setErro(null)

@@ -113,7 +113,7 @@ function montarUsuario(
     email: dadosAPI?.email || decodificado?.email || emailFallback,
     primeiroAcesso: dadosAPI?.primeiroAcesso ?? false,
     statusUsuario: dadosAPI?.statusUsuario ?? true,
-    tipoUsuario: dadosAPI?.tipoUsuario || decodificado?.tipoUsuario || "",
+    tipoUsuario: (dadosAPI?.tipoUsuario || decodificado?.tipoUsuario || "").toLowerCase(),
     empresaId: decodificado?.empresaId ?? null,
   }
 }
@@ -256,23 +256,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  async function acessoUsuario(empresaId: number, tipoUsuario: string)
-{
-  try {
-    // const login = await handleLogin()
-    
-    if(usuario?.empresaId == null && tipoUsuario == 'candidato')
-      router.replace("/auth/callback")
-    
-
-     
-  } catch (error: any) {
-
-
-    return tipoUsuario = "e"
-    
-  }
-}
+ 
 
   function logout() {
     authService.logout()

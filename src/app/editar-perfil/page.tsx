@@ -12,6 +12,8 @@ interface Perfil {
     telefone: string;
     dataNascimento: string;
     localidade: string;
+    formacaoAcademica: string;
+    periodoFormacao: string;
     resumoProfissional: string;
     habilidades: string[];
     nomeArquivoPdf: string;
@@ -23,6 +25,8 @@ const PERFIL_MOCK: Perfil = {
     telefone: '(11) 99999-9999',
     dataNascimento: '2000-01-01',
     localidade: 'São Paulo, SP',
+    formacaoAcademica: 'Técnico em Desenvolvimento de Sistemas',
+    periodoFormacao: '2025-2026',
     resumoProfissional:
         'Desenvolvedor Back-end Pleno com 4 anos de experiência sólida em Java, Spring Boot e arquitetura de microserviços. Liderei a refatoração de uma API crítica, o que reduziu o tempo de resposta do servidor em 30%. Objetivo contribuir com código limpo e soluções escaláveis.',
     habilidades: [
@@ -183,6 +187,32 @@ export default function EditarPerfilPage() {
                                                 value={formData.localidade}
                                                 onChange={atualizarCampo}
                                                 placeholder="São Paulo, SP"
+                                                className="inputPerfil"
+                                            />
+                                        </div>
+
+                                        <div className="flex flex-col gap-1 min-w-0">
+                                            <label htmlFor="formacaoAcademica" className="info">Formação acadêmica</label>
+                                            <input
+                                                id="formacaoAcademica"
+                                                name="formacaoAcademica"
+                                                type="text"
+                                                value={formData.formacaoAcademica}
+                                                onChange={atualizarCampo}
+                                                placeholder="Técnico em Desenvolvimento de Sistemas"
+                                                className="inputPerfil"
+                                            />
+                                        </div>
+
+                                        <div className="flex flex-col gap-1 min-w-0">
+                                            <label htmlFor="periodoFormacao" className="info">Período da formação</label>
+                                            <input
+                                                id="periodoFormacao"
+                                                name="periodoFormacao"
+                                                type="text"
+                                                value={formData.periodoFormacao}
+                                                onChange={atualizarCampo}
+                                                placeholder="2025-2026"
                                                 className="inputPerfil"
                                             />
                                         </div>

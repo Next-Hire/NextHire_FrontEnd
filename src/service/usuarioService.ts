@@ -30,6 +30,17 @@ export interface UsuarioGET {
     empresaId?: number | null    // Preenchido via JWT no AuthContext
 }
 
+interface FuncionarioGET {
+    funcionarioId: number
+    nome: string
+    email: string
+    empresaId: number
+    nomeEmpresa?: string
+    primeiroAcesso: boolean
+    statusUsuario: boolean
+    tipoUsuario: TipoUsuario | string
+}
+
 
 
 
@@ -74,8 +85,16 @@ export const usuarioService = {
 
     async listarFuncionarios(empresaId: number): Promise<UsuarioGET[]> {
         try {
-            const response = await api.get<UsuarioGET[]>(`Usuario/funcionarios?empresaId=${empresaId}`)
-            return response.data
+            const response = await api.get<FuncionarioGET[]>(`Usuario/funcionarios/empresa/${empresaId}`)
+            return response.data.map((funcionario) => ({
+                usuarioId: funcionario.funcionarioId,
+                nome: funcionario.nome,
+                email: funcionario.email,
+                primeiroAcesso: funcionario.primeiroAcesso,
+                statusUsuario: funcionario.statusUsuario,
+                tipoUsuario: funcionario.tipoUsuario,
+                empresaId: funcionario.empresaId,
+            }))
         } catch (error: any) {
             if (error?.response?.status === 404) return []
             console.error("Erro ao listar funcionários:", error);
@@ -85,7 +104,7 @@ export const usuarioService = {
 
     async cadastrarFuncionario(dados: FuncionarioPOST, empresaId: number){
         try {
-            const response = await api.post(`Usuario/funcionarios/${empresaId}`, dados)
+            const response = await api.post(`Usuario/funcionarios/empresa/${empresaId}`, dados)
             return response.data
         } 
         catch (error: any) {

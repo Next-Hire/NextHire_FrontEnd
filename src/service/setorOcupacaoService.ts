@@ -49,7 +49,7 @@ function normalizarSetor(setor: SetorOcupacaoApi): setorOcupacaoGET {
 
 export const setorOcupacaoService2 = {
     async buscarSetorPorEmpresaId(id: number): Promise<setorOcupacaoGET[]> {
-        const { data } = await api.get<SetorOcupacaoApi[]>(`SetorOcupacao/BuscarPorEmpresa?empresaId=${id}`);
+        const { data } = await api.get<SetorOcupacaoApi[]>(`SetorOcupacao/BuscarPorEmpresa/${id}`);
         return data.map(normalizarSetor);
     },
 

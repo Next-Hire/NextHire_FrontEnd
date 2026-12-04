@@ -36,7 +36,7 @@ export interface VagaRecebida {
 }
 
 export interface HabilidadeVagaFormulario {
-    habilidadeId: number,
+    codigo: string,
     nivel: number
 }
 

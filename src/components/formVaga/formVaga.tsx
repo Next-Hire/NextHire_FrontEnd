@@ -40,7 +40,13 @@ import { useSetorOcupacao } from '@/hooks/useSetorOcupacaoService';
 import { useAuth } from '@/context/AuthContext';
 import { useUsuario } from '@/hooks/useUsuarioService';
 import { vagaService } from '@/service/vagaService';
-import { habilidadeService, type Habilidade } from '@/service/habilidadeService';
+import {
+    habilidadeService,
+    type CompetenciaRbosf,
+    type NivelRbosf,
+} from '@/service/habilidadeService';
+import CompetenciaCombobox from './competenciaCombobox';
+import NivelComDescricao from './nivelComDescricao';
 
 const experienciaOpcoes: { label: string; valor: number }[] = [
     { label: 'Sem experiência', valor: 0 },
@@ -65,9 +71,10 @@ function normalizarEnum(valor?: string) {
 }
 
 interface CompetenciaSelecionada {
-    habilidadeId: number;
+    codigo: string;
     nome: string;
     nivel: number;
+    niveis: NivelRbosf[];
 }
 
 export default function FormVaga({ vagaId = null }: { vagaId?: number | null }) {
@@ -88,12 +95,15 @@ export default function FormVaga({ vagaId = null }: { vagaId?: number | null }) 
     const [cargo, setCargo] = useState('');
     const [localEndereco, setLocalEndereco] = useState('');
     const [regimeContratual, setRegimeContratual] = useState('');
-    const [gestorId, setGestorId] = useState('');
+    const [gestorIds, setGestorIds] = useState<number[] | null>([]);
 
     const [competencias, setCompetencias] = useState<CompetenciaSelecionada[]>([]);
-    const [habilidades, setHabilidades] = useState<Habilidade[]>([]);
-    const [habilidadeSelecionada, setHabilidadeSelecionada] = useState('');
-    const [nivelHabilidadeSelecionada, setNivelHabilidadeSelecionada] = useState('1');
+    const [competenciasDisponiveis, setCompetenciasDisponiveis] = useState<CompetenciaRbosf[]>([]);
+    const [competenciaSelecionada, setCompetenciaSelecionada] = useState<CompetenciaRbosf | null>(null);
+    const [niveisCompetencia, setNiveisCompetencia] = useState<NivelRbosf[]>([]);
+    const [nivelCompetencia, setNivelCompetencia] = useState('');
+    const [carregandoCompetencias, setCarregandoCompetencias] = useState(false);
+    const [carregandoNiveis, setCarregandoNiveis] = useState(false);
 
     const [periodo, setPeriodo] = useState<DateRange | undefined>({
         from: undefined,
@@ -122,17 +132,56 @@ export default function FormVaga({ vagaId = null }: { vagaId?: number | null }) 
         }
     }, [usuario?.empresaId, carregarSetores, listarFuncionarios]);
 
+    const setorSelecionado = setores.find(
+        (setor) => String(setor.setorOcupacaoId) === setorOcupacaoId
+    );
+
+    const nivelSelecionado = niveisCompetencia.find(
+        (nivel) => String(nivel.nivel) === nivelCompetencia
+    );
+
     useEffect(() => {
-        async function carregarHabilidades() {
+        let cancelado = false;
+
+        async function carregarCompetenciasDoSetor() {
+            if (!setorSelecionado) {
+                setCompetenciasDisponiveis([]);
+                return;
+            }
+
             try {
-                setHabilidades(await habilidadeService.listarHabilidades());
+                setCarregandoCompetencias(true);
+                const resultado = await habilidadeService.listarCompetenciasPorSetor(
+                    setorSelecionado.nomeSetor,
+                    300
+                );
+
+                if (!cancelado)
+                    setCompetenciasDisponiveis(resultado.habilidades ?? []);
             } catch (error) {
-                console.error('Erro ao carregar habilidades', error);
+                console.error('Erro ao carregar competências do setor', error);
+                if (!cancelado) {
+                    setCompetenciasDisponiveis([]);
+                    toast.error('Não foi possível carregar as competências do setor.');
+                }
+            } finally {
+                if (!cancelado)
+                    setCarregandoCompetencias(false);
             }
         }
 
-        carregarHabilidades();
-    }, []);
+        carregarCompetenciasDoSetor();
+
+        return () => {
+            cancelado = true;
+        };
+    }, [setorSelecionado?.setorOcupacaoId, setorSelecionado?.nomeSetor]);
+
+    useEffect(() => {
+        setCompetenciaSelecionada(null);
+        setNiveisCompetencia([]);
+        setNivelCompetencia('');
+    }, [setorOcupacaoId]);
 
     useEffect(() => {
         if (!modoEdicao || !vagaId)
@@ -156,7 +205,36 @@ export default function FormVaga({ vagaId = null }: { vagaId?: number | null }) 
                 setIdioma(vaga.idiomasDesejados?.[0] ?? '');
                 setSetorOcupacaoId(String(vaga.setorId ?? ''));
                 setTempoExperiencia(String(vaga.tempoExperienciaDesejado ?? ''));
-                setGestorId(vaga.gestoresIds?.[0] ? String(vaga.gestoresIds[0]) : '');
+                setGestorIds(vaga.gestoresIds ?? null);
+
+                const competenciasDaVaga: CompetenciaSelecionada[] = (vaga.habilidades ?? [])
+                    .filter((habilidade) => Boolean(habilidade?.codigo))
+                    .map((habilidade) => ({
+                        codigo: habilidade.codigo,
+                        nome: habilidade.nome,
+                        nivel: habilidade.nivelHabilidade,
+                        niveis: [],
+                    }));
+
+                setCompetencias(competenciasDaVaga);
+
+                for (const competencia of competenciasDaVaga) {
+                    try {
+                        const niveis = await habilidadeService.listarNiveisPorCodigo(competencia.codigo);
+
+                        if (niveis.length > 0) {
+                            setCompetencias((prev) =>
+                                prev.map((item) =>
+                                    item.codigo === competencia.codigo
+                                        ? { ...item, niveis }
+                                        : item
+                                )
+                            );
+                        }
+                    } catch (error) {
+                        console.error(`Erro ao carregar níveis da competência ${competencia.codigo}`, error);
+                    }
+                }
 
                 const fechamento = vaga.dataFechamento ? new Date(vaga.dataFechamento) : null;
                 const abertura = vaga.dataAbertura ? new Date(vaga.dataAbertura) : null;
@@ -177,45 +255,121 @@ export default function FormVaga({ vagaId = null }: { vagaId?: number | null }) 
         carregarVaga();
     }, [modoEdicao, vagaId]);
 
+    async function selecionarCompetencia(competencia: CompetenciaRbosf) {
+        setCompetenciaSelecionada(competencia);
+        setNiveisCompetencia([]);
+        setNivelCompetencia('');
+
+        if (!competencia.codigo)
+            return;
+
+        try {
+            setCarregandoNiveis(true);
+            const niveis = await habilidadeService.listarNiveisPorCodigo(competencia.codigo);
+
+            setNiveisCompetencia(niveis);
+
+            const sugestao = competencia.nivelHabilidade;
+            const nivelPadrao =
+                sugestao && niveis.some((nivel) => nivel.nivel === sugestao)
+                    ? sugestao
+                    : niveis[0]?.nivel;
+
+            if (nivelPadrao)
+                setNivelCompetencia(String(nivelPadrao));
+        } catch (error) {
+            console.error('Erro ao carregar níveis da competência', error);
+            toast.error('Não foi possível carregar os níveis desta competência.');
+        } finally {
+            setCarregandoNiveis(false);
+        }
+    }
+
+    async function buscarCompetenciasRemoto(termo: string): Promise<CompetenciaRbosf[]> {
+        const pareceCodigo = /^[A-Za-z0-9]{3,8}$/.test(termo.trim());
+
+        if (pareceCodigo) {
+            try {
+                const porCodigo = await habilidadeService.buscarPorCodigo(termo.trim());
+                if (porCodigo.length > 0)
+                    return porCodigo;
+            } catch (error) {
+                console.error('Erro ao buscar competência por código', error);
+            }
+        }
+
+        try {
+            return await habilidadeService.buscarPorTermo(termo.trim());
+        } catch (error) {
+            console.error('Erro ao buscar competência por termo', error);
+            return [];
+        }
+    }
+
+    function limparCompetenciaSelecionada() {
+        setCompetenciaSelecionada(null);
+        setNiveisCompetencia([]);
+        setNivelCompetencia('');
+    }
+
     function adicionarCompetencia() {
-        if (!habilidadeSelecionada) {
+        if (!competenciaSelecionada || !competenciaSelecionada.codigo) {
             toast.error('Selecione uma competência.');
             return;
         }
 
-        const habilidade = habilidades.find(h => h.habilidadeId === Number(habilidadeSelecionada));
-        if (!habilidade)
+        if (!nivelCompetencia) {
+            toast.error('Selecione o nível da competência.');
             return;
+        }
 
         setCompetencias(prev => {
-            const restantes = prev.filter(c => c.habilidadeId !== habilidade.habilidadeId);
+            const restantes = prev.filter(c => c.codigo !== competenciaSelecionada.codigo);
 
             return [
                 ...restantes,
                 {
-                    habilidadeId: habilidade.habilidadeId,
-                    nome: habilidade.nome,
-                    nivel: Number(nivelHabilidadeSelecionada),
+                    codigo: competenciaSelecionada.codigo,
+                    nome: competenciaSelecionada.nome,
+                    nivel: Number(nivelCompetencia),
+                    niveis: niveisCompetencia.length > 0
+                        ? niveisCompetencia
+                        : [{ nivel: Number(nivelCompetencia) }],
                 },
             ];
         });
 
-        setHabilidadeSelecionada('');
-        setNivelHabilidadeSelecionada('1');
+        limparCompetenciaSelecionada();
     }
 
-    function alterarNivelCompetencia(habilidadeId: number, nivel: number) {
+    function alterarNivelCompetencia(codigo: string, nivel: number) {
         setCompetencias(prev =>
             prev.map(competencia =>
-                competencia.habilidadeId === habilidadeId
+                competencia.codigo === codigo
                     ? { ...competencia, nivel }
                     : competencia
             )
         );
     }
 
-    function removerCompetencia(habilidadeId: number) {
-        setCompetencias(prev => prev.filter(competencia => competencia.habilidadeId !== habilidadeId));
+    function removerCompetencia(codigo: string) {
+        setCompetencias(prev => prev.filter(competencia => competencia.codigo !== codigo));
+    }
+
+    function selecionarSetor(valor: string) {
+        setSetorOcupacaoId(valor);
+
+        const setor = setores.find((item) => String(item.setorOcupacaoId) === valor);
+        const gestoresDoSetor = setor?.gestores ?? [];
+
+        if (gestoresDoSetor.length === 0)
+            return;
+
+        setGestorIds((prev) => {
+            const atuais = new Set(prev ?? []);
+            gestoresDoSetor.forEach((gestor) => atuais.add(Number(gestor.usuarioId)));
+            return Array.from(atuais);
+        });
     }
 
     function montarFormulario(): VagaFormulario | null {
@@ -283,9 +437,9 @@ export default function FormVaga({ vagaId = null }: { vagaId?: number | null }) 
             regimeContratual: regimeContratual || undefined,
             escalaTrabalho: escalaTrabalho || undefined,
             modeloTrabalho: modeloTrabalho || undefined,
-            gestoresIds: gestorId ? [Number(gestorId)] : [],
+            gestoresIds: gestorIds || [],
             habilidades: competencias.map(competencia => ({
-                habilidadeId: competencia.habilidadeId,
+                codigo: competencia.codigo,
                 nivel: competencia.nivel,
             })),
         };
@@ -445,7 +599,11 @@ export default function FormVaga({ vagaId = null }: { vagaId?: number | null }) 
 
                         <div className='flex flex-col'>
                             <label className='label'>Experiência</label>
-                            <SelectRoot value={tempoExperiencia} onValueChange={(value) => setTempoExperiencia(value || '')}>
+                            <SelectRoot
+                                value={tempoExperiencia}
+                                onValueChange={(value) => setTempoExperiencia(value || '')}
+                                items={experienciaOpcoes.map((opcao) => ({ value: String(opcao.valor), label: opcao.label }))}
+                            >
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione o nível de experiência...' />
                                 </SelectTrigger>
@@ -469,6 +627,7 @@ export default function FormVaga({ vagaId = null }: { vagaId?: number | null }) 
                             <SelectRoot
                                 value={modeloTrabalho}
                                 onValueChange={(value) => setModeloTrabalho(value || '')}
+                                items={modeloTrabalhoEnum.map(([valor, label]) => ({ value: valor.toLowerCase(), label }))}
                             >
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione o modelo de trabalho...' />
@@ -493,6 +652,7 @@ export default function FormVaga({ vagaId = null }: { vagaId?: number | null }) 
                             <SelectRoot
                                 value={nivelPrioridade}
                                 onValueChange={(value) => setNivelPrioridade(value || '')}
+                                items={nivelPrioridadeEnum.map(([valor, label]) => ({ value: valor.toLowerCase(), label }))}
                             >
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione a prioridade...' />
@@ -560,6 +720,7 @@ export default function FormVaga({ vagaId = null }: { vagaId?: number | null }) 
                             <SelectRoot
                                 value={tipoVaga}
                                 onValueChange={(value) => setTipoVaga(value || '')}
+                                items={tipoVagaEnum.map(([valor, label]) => ({ value: valor, label }))}
                             >
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione o tipo de vaga...' />
@@ -583,7 +744,8 @@ export default function FormVaga({ vagaId = null }: { vagaId?: number | null }) 
                             <label className='label'>Setor</label>
                             <SelectRoot
                                 value={setorOcupacaoId}
-                                onValueChange={(value) => setSetorOcupacaoId(value || '')}
+                                onValueChange={(value) => selecionarSetor(value || '')}
+                                items={setores.map((setor) => ({ value: String(setor.setorOcupacaoId), label: setor.nomeSetor }))}
                             >
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione o setor...' />
@@ -606,26 +768,27 @@ export default function FormVaga({ vagaId = null }: { vagaId?: number | null }) 
                         <div className='flex flex-col'>
                             <label className='label'>Responsável por setor</label>
                             <SelectRoot
-                                value={gestorId}
-                                onValueChange={(value) => setGestorId(value || '')}
+                                multiple
+                                items={gestores.map((g) => ({ value: g.usuarioId, label: g.nome }))}
+                                value={gestorIds?.map(Number) || []}
+                                onValueChange={(value) => setGestorIds(value || [])}
                             >
-                                <SelectTrigger className='h-10 w-full'>
-                                    <SelectValue placeholder='Selecione o responsável setor...' />
+                                <SelectTrigger className="h-10 w-full">
+                                    <SelectValue placeholder="Selecione o responsável setor..." />
                                 </SelectTrigger>
 
                                 <SelectPortal>
                                     <SelectPositioner>
                                         <SelectPopup>
                                             {gestores.map((gestor) => (
-                                                <SelectItem key={gestor.usuarioId} value={String(gestor.usuarioId)}>
+                                                <SelectItem key={gestor.usuarioId} value={gestor.usuarioId}>
                                                     {gestor.nome}
                                                 </SelectItem>
                                             ))}
                                         </SelectPopup>
                                     </SelectPositioner>
                                 </SelectPortal>
-                            </SelectRoot>
-                        </div>
+                            </SelectRoot>                            </div>
 
                         <div className='flex flex-col'>
                             <label className='label'>Regime contratual</label>
@@ -650,43 +813,68 @@ export default function FormVaga({ vagaId = null }: { vagaId?: number | null }) 
                     <div className='flex flex-col justify-around'>
                         <h2 className='subtituloCriarVaga'>Adicionar competência</h2>
                         <div className='grid grid-cols-1 md:grid-cols-3 gap-8'>
-                            <SelectRoot value={habilidadeSelecionada} onValueChange={(value) => setHabilidadeSelecionada(value || '')}>
+                            <CompetenciaCombobox
+                                opcoes={competenciasDisponiveis}
+                                valor={competenciaSelecionada}
+                                onSelecionar={selecionarCompetencia}
+                                onLimpar={limparCompetenciaSelecionada}
+                                onBuscarRemoto={buscarCompetenciasRemoto}
+                                carregando={carregandoCompetencias}
+                                desabilitado={!setorOcupacaoId || carregandoCompetencias}
+                                placeholder={setorOcupacaoId
+                                    ? 'Digite o nome ou o código da competência...'
+                                    : 'Selecione um setor primeiro...'}
+                            />
+
+                            <NivelComDescricao
+                                nivel={Number(nivelCompetencia)}
+                                nomeNivel={nivelSelecionado?.nomeNivel}
+                                descricao={nivelSelecionado?.descricaoNivel}
+                                className='relative flex w-full'
+                            >
+                            <SelectRoot
+                                value={nivelCompetencia}
+                                onValueChange={(value) => setNivelCompetencia(value || '')}
+                                disabled={!competenciaSelecionada || carregandoNiveis}
+                                items={niveisCompetencia.map((nivel) => ({
+                                    value: String(nivel.nivel),
+                                    label: nivel.nomeNivel
+                                        ? `${nivel.nivel} - ${nivel.nomeNivel}`
+                                        : String(nivel.nivel),
+                                }))}
+                            >
                                 <SelectTrigger className='h-10 w-full'>
-                                    <SelectValue placeholder='Selecione a competência...' />
+                                    <SelectValue placeholder={
+                                        !competenciaSelecionada
+                                            ? 'Selecione a competência primeiro...'
+                                            : carregandoNiveis
+                                                ? 'Carregando níveis...'
+                                                : 'Selecione o nível da competência...'
+                                    } />
                                 </SelectTrigger>
 
                                 <SelectPortal>
                                     <SelectPositioner>
                                         <SelectPopup>
-                                            {habilidades.map((habilidade) => (
-                                                <SelectItem key={habilidade.habilidadeId} value={String(habilidade.habilidadeId)}>
-                                                    {habilidade.nome}
+                                            {niveisCompetencia.map((nivel) => (
+                                                <SelectItem key={nivel.nivel} value={String(nivel.nivel)}>
+                                                    {nivel.nomeNivel
+                                                        ? `${nivel.nivel} - ${nivel.nomeNivel}`
+                                                        : String(nivel.nivel)}
                                                 </SelectItem>
                                             ))}
                                         </SelectPopup>
                                     </SelectPositioner>
                                 </SelectPortal>
                             </SelectRoot>
+                            </NivelComDescricao>
 
-                            <SelectRoot value={nivelHabilidadeSelecionada} onValueChange={(value) => setNivelHabilidadeSelecionada(value || '1')}>
-                                <SelectTrigger className='h-10 w-full'>
-                                    <SelectValue placeholder='Selecione o nível da competência...' />
-                                </SelectTrigger>
-
-                                <SelectPortal>
-                                    <SelectPositioner>
-                                        <SelectPopup>
-                                            {[1, 2, 3, 4, 5, 6, 7].map((num) => (
-                                                <SelectItem key={num} value={String(num)}>
-                                                    {num}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectPopup>
-                                    </SelectPositioner>
-                                </SelectPortal>
-                            </SelectRoot>
-
-                            <button type='button' className='botaoEscuro' onClick={adicionarCompetencia}>
+                            <button
+                                type='button'
+                                className='botaoEscuro disabled:opacity-50 disabled:cursor-not-allowed'
+                                onClick={adicionarCompetencia}
+                                disabled={!competenciaSelecionada || !nivelCompetencia || carregandoNiveis}
+                            >
                                 Adicionar competência
                             </button>
                         </div>
@@ -699,12 +887,29 @@ export default function FormVaga({ vagaId = null }: { vagaId?: number | null }) 
                                 </p>
                             )}
 
-                            {competencias.map((competencia) => (
-                                <span key={competencia.habilidadeId} className='tagCompetencia'>
+                            {competencias.map((competencia) => {
+                                const nivelAtual = competencia.niveis.find(
+                                    (nivel) => nivel.nivel === competencia.nivel
+                                );
+                                const niveisDisponiveis: NivelRbosf[] = competencia.niveis.length > 0
+                                    ? competencia.niveis
+                                    : [1, 2, 3, 4, 5, 6, 7].map((nivel) => ({ nivel }));
+
+                                return (
+                                <span key={competencia.codigo} className='tagCompetencia'>
                                     {competencia.nome}
+                                    <NivelComDescricao
+                                        nivel={competencia.nivel}
+                                        nomeNivel={nivelAtual?.nomeNivel}
+                                        descricao={nivelAtual?.descricaoNivel}
+                                    >
                                     <SelectRoot
                                         value={String(competencia.nivel)}
-                                        onValueChange={(value) => alterarNivelCompetencia(competencia.habilidadeId, Number(value))}
+                                        onValueChange={(value) => alterarNivelCompetencia(competencia.codigo, Number(value))}
+                                        items={niveisDisponiveis.map((nivel) => ({
+                                            value: String(nivel.nivel),
+                                            label: String(nivel.nivel),
+                                        }))}
                                     >
                                         <SelectTrigger className='h-7 w-14 px-2 py-0 border border-blue-950 bg-blue-100 text-blue-950 font-bold rounded-md cursor-pointer'>
                                             <SelectValue />
@@ -712,20 +917,24 @@ export default function FormVaga({ vagaId = null }: { vagaId?: number | null }) 
                                         <SelectPortal>
                                             <SelectPositioner>
                                                 <SelectPopup>
-                                                    {[1, 2, 3, 4, 5, 6, 7].map((num) => (
-                                                        <SelectItem key={num} value={String(num)}>
-                                                            {num}
+                                                    {niveisDisponiveis.map((nivel) => (
+                                                        <SelectItem key={nivel.nivel} value={String(nivel.nivel)}>
+                                                            {nivel.nomeNivel
+                                                                ? `${nivel.nivel} - ${nivel.nomeNivel}`
+                                                                : String(nivel.nivel)}
                                                         </SelectItem>
                                                     ))}
                                                 </SelectPopup>
                                             </SelectPositioner>
                                         </SelectPortal>
                                     </SelectRoot>
-                                    <button type='button' onClick={() => removerCompetencia(competencia.habilidadeId)}>
+                                    </NivelComDescricao>
+                                    <button type='button' onClick={() => removerCompetencia(competencia.codigo)}>
                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-circle-x preview-icon cursor-pointer"><circle cx="12" cy="12" r="10" /><path d="m15 9-6 6" /><path d="m9 9 6 6" /></svg>
                                     </button>
                                 </span>
-                            ))}
+                                );
+                            })}
                         </div>
                     </div>
 

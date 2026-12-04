@@ -66,6 +66,9 @@ export function useUsuario() {
       const funcionarios = await usuarioService.listarFuncionarios(empresaId)
       setFuncionarios(funcionarios)
       setGestores(funcionarios.filter(usuario => usuario.tipoUsuario === 'gestor'))
+      console.log("Os gestores aquiiiiiiiii: ")
+      console.log(gestores)
+
       return funcionarios
     } catch (error: any) {
       if (error?.response?.status === 404) {

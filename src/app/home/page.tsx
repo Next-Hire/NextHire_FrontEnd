@@ -121,7 +121,7 @@ export default function CadastroPage() {
                     </div>
                 </div>
             </section>
-            <section id='vagas' className='min-h-[100dvh] w-full max-w-6xl lg:w-[80%] self-center flex flex-col gap-4 py-12 px-4 sm:px-6 lg:px-0 scroll-mt-10'>
+            <section id='vagas' className='h-auto w-full max-w-6xl lg:w-[80%] self-center flex flex-col gap-4 py-12 px-4 sm:px-6 lg:px-0'>
                 <Reveal delay={0} className='flex flex-col items-center text-center gap-4 w-full'>
                     <h2 className='titulo text-center w-full text-2xl! sm:text-3xl! lg:text-4xl! leading-tight'>Vagas para seu perfil</h2>
                     <p className='font-(family-name:--font-jost) text-blue-950 text-base sm:text-lg lg:text-xl'>Separamos as vagas ideais com base no seu currículo, cadastre-se agora!</p>

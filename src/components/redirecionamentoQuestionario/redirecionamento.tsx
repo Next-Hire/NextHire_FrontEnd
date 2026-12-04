@@ -39,7 +39,7 @@ export default function RedirecionamentoQuestionario() {
             aria-hidden={!aberto}
         >
             <div
-                className={`card conteudoModal ${aberto
+                className={`conteudoModal ${aberto
                     ? 'opacity-100 scale-100 translate-y-0'
                     : 'opacity-0 scale-95 translate-y-4'
                     }`}

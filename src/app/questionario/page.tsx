@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Header from '@/components/header/header';
 import { ArrowLeft } from 'lucide-react';
 import './questionario.css';
+import QuestionarioRespondido from '@/components/questionarioRespondido/questionarioRespondido';
 
 type TipoPergunta = 'multipla_escolha' | 'verdadeiro_falso' | 'dissertativa';
 
@@ -171,41 +172,41 @@ export default function QuestionarioPage() {
                                             {/* Alternativas ou Verdadeiro/Falso */}
                                             {(pergunta.tipo === 'multipla_escolha' ||
                                                 pergunta.tipo === 'verdadeiro_falso') && (
-                                                <div className="flex flex-col gap-3">
-                                                    {(pergunta.tipo === 'multipla_escolha'
-                                                        ? pergunta.opcoes
-                                                        : OPCOES_VF
-                                                    ).map((opcao) => {
-                                                        const selecionada = respostaAtual === opcao.id;
+                                                    <div className="flex flex-col gap-3">
+                                                        {(pergunta.tipo === 'multipla_escolha'
+                                                            ? pergunta.opcoes
+                                                            : OPCOES_VF
+                                                        ).map((opcao) => {
+                                                            const selecionada = respostaAtual === opcao.id;
 
-                                                        return (
-                                                            <label
-                                                                key={opcao.id}
-                                                                htmlFor={`${pergunta.id}-${opcao.id}`}
-                                                                className={`flex items-center gap-4 p-4 rounded-md border cursor-pointer transition-colors font-(family-name:--font-jost) ${selecionada
-                                                                    ? 'border-blue-950 bg-blue-50/60'
-                                                                    : 'border-[#D5E3F5] hover:bg-blue-50/30'
-                                                                    }`}
-                                                            >
-                                                                <input
-                                                                    id={`${pergunta.id}-${opcao.id}`}
-                                                                    type="radio"
-                                                                    name={`pergunta-${pergunta.id}`}
-                                                                    value={opcao.id}
-                                                                    checked={selecionada}
-                                                                    onChange={(e) =>
-                                                                        definirResposta(pergunta.id, e.target.value)
-                                                                    }
-                                                                    className="w-5 h-5 accent-blue-950 cursor-pointer shrink-0"
-                                                                />
-                                                                <span className="text-lg leading-relaxed text-blue-950">
-                                                                    {opcao.texto}
-                                                                </span>
-                                                            </label>
-                                                        );
-                                                    })}
-                                                </div>
-                                            )}
+                                                            return (
+                                                                <label
+                                                                    key={opcao.id}
+                                                                    htmlFor={`${pergunta.id}-${opcao.id}`}
+                                                                    className={`flex items-center gap-4 p-4 rounded-md border cursor-pointer transition-colors font-(family-name:--font-jost) ${selecionada
+                                                                        ? 'border-blue-950 bg-blue-50/60'
+                                                                        : 'border-[#D5E3F5] hover:bg-blue-50/30'
+                                                                        }`}
+                                                                >
+                                                                    <input
+                                                                        id={`${pergunta.id}-${opcao.id}`}
+                                                                        type="radio"
+                                                                        name={`pergunta-${pergunta.id}`}
+                                                                        value={opcao.id}
+                                                                        checked={selecionada}
+                                                                        onChange={(e) =>
+                                                                            definirResposta(pergunta.id, e.target.value)
+                                                                        }
+                                                                        className="w-5 h-5 accent-blue-950 cursor-pointer shrink-0"
+                                                                    />
+                                                                    <span className="text-lg leading-relaxed text-blue-950">
+                                                                        {opcao.texto}
+                                                                    </span>
+                                                                </label>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                )}
 
                                             {/* Dissertativa */}
                                             {pergunta.tipo === 'dissertativa' && (
@@ -238,12 +239,7 @@ export default function QuestionarioPage() {
                             </div>
 
                             {/* Botão principal */}
-                            <button
-                                type="submit"
-                                className='flex flex-row justify-center items-center bg-blue-950 rounded-md text-white px-6 py-1 gap-2 h-12 font-(family-name:--font-instrument-sans) font-semibold shadow-md cursor-pointer hover:animate-pulse'
-                            >
-                                Finalizar questionário
-                            </button>
+                            <QuestionarioRespondido />
                         </form>
                     </section>
                 </div>

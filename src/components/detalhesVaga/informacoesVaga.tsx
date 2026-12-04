@@ -29,7 +29,7 @@ const VAGA_MOCK = {
 
 export default function InformacoesVaga() {
     return (
-        <main className='flex flex-col justify-around bg-white rounded-lg w-[80%] p-8 pb-12 my-1 shadow-md gap-8 my-10'>
+        <main className='flex flex-col justify-around bg-white rounded-lg w-[80%] p-8 pb-12 shadow-md gap-8'>
 
             <section className='flex flex-col justify-between h-full gap-8 mb-5'>
                 <div className='flex flex-col'>

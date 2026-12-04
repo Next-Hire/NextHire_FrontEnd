@@ -8,8 +8,11 @@ export default function Header() {
     return (
         <header className='headerContainer'>
             <div className='rowHeader'>
-                <img className='Logo w-30' src="/imgs/logo.svg" alt="Logo NextHire" onClick={() => window.location.href = '/home'} />
+                <Link href="/home">
+                    <img className='Logo w-30' src="/imgs/logo.svg" alt="Logo NextHire" onClick={() => window.location.href = '/home'} />
+                </Link>
                 <nav className='nav'>
+                    <Link href="/home">Dashboard</Link> 
                     <Link href="/vagas">Vagas</Link>
                     <Link href="/processo-seletivo">Processos Seletivos</Link>
                     <Link href="/entrevista">Entrevistas</Link>

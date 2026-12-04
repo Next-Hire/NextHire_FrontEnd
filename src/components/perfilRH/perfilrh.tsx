@@ -12,7 +12,7 @@ export default function PerfilRh() {
 
         <div>
 
-            <button className='circleUser'
+            <button className='circleUser cursor-pointer'
                 onClick={() => setAberto(true)}
             >
                 <User />
@@ -54,7 +54,7 @@ export default function PerfilRh() {
                             <p className="font-(family-name:--font-jost) text-xl font-medium">(00) 000000-0000</p>
                         </div>
                     </div>
-                    <a className="text-blue-950 font-bold font-(family-name:--font-jost) flex flex-row gap-4 underline text-xl" href="">Alterar senha <ArrowRight /></a>
+                    <a className="text-blue-950 font-bold font-(family-name:--font-jost) flex items-center gap-2 underline text-xl" href="">Alterar senha <ArrowRight className="w-5 h-5 shrink-0" /></a>
                 </aside>
             </div>
         </div>

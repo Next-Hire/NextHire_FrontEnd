@@ -186,7 +186,7 @@ const VAGAS_MOCK: {
 
 export default function ListaVaga() {
     return (
-        <main className='flex flex-col items-center justify-around min-h-130 gap-4 py-4 w-[100%] '>
+        <main className='flex flex-col items-center min-h-130 gap-4 py-4 w-[100%] '>
             {VAGAS_MOCK.map((vaga) => (
                 <CardVaga
                     key={vaga.id}

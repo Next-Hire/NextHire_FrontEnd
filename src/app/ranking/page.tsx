@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import CardRanking from "@/components/cardRanking/cardRanking";
 import Header from "@/components/header/header";
-import { Clock, Funnel, Search, X } from "lucide-react";
+import { ArrowLeft, Clock, Funnel, Search } from "lucide-react";
 
 import {
     SelectRoot,
@@ -29,6 +30,9 @@ type Candidato = {
     formacaoInstituicao: string;
     experiencias: string;
     habilidades: string[];
+    avaliacaoQuestionario: string;
+    avaliacaoCurriculo: string;
+    curriculoUrl?: string;
     avaliacaoInicial: string;
 };
 
@@ -47,6 +51,9 @@ const CANDIDATOS_MOCK: Candidato[] = [
         formacaoInstituicao: "Faculdade Senai Cyber e IA",
         experiencias: "Análise de dados com TBM Studio",
         habilidades: ["C#", "React", "Node.js"],
+        avaliacaoQuestionario: "Lorem Ipsum is simply dummy text of the printing and typesetting industry.",
+        avaliacaoCurriculo: "Lorem Ipsum is simply dummy text of the printing and typesetting industry.",
+        curriculoUrl: "#",
         avaliacaoInicial: "",
     },
     {
@@ -63,6 +70,9 @@ const CANDIDATOS_MOCK: Candidato[] = [
         formacaoInstituicao: "Faculdade Senai",
         experiencias: "Desenvolvimento backend com .NET e SQL",
         habilidades: ["C#", ".NET", "SQL Server", "Git"],
+        avaliacaoQuestionario: "Lorem Ipsum is simply dummy text of the printing and typesetting industry.",
+        avaliacaoCurriculo: "Lorem Ipsum is simply dummy text of the printing and typesetting industry.",
+        curriculoUrl: "#",
         avaliacaoInicial: "",
     },
     {
@@ -79,6 +89,9 @@ const CANDIDATOS_MOCK: Candidato[] = [
         formacaoInstituicao: "Senai Cyber e IA",
         experiencias: "Projetos full-stack e liderança de equipe",
         habilidades: ["TypeScript", "React", "Node.js"],
+        avaliacaoQuestionario: "Lorem Ipsum is simply dummy text of the printing and typesetting industry.",
+        avaliacaoCurriculo: "Lorem Ipsum is simply dummy text of the printing and typesetting industry.",
+        curriculoUrl: "#",
         avaliacaoInicial: "",
     },
     {
@@ -95,6 +108,9 @@ const CANDIDATOS_MOCK: Candidato[] = [
         formacaoInstituicao: "Faculdade Senai",
         experiencias: "Suporte e análise de dados operacionais",
         habilidades: ["SQL", "Python", "Power BI"],
+        avaliacaoQuestionario: "Lorem Ipsum is simply dummy text of the printing and typesetting industry.",
+        avaliacaoCurriculo: "Lorem Ipsum is simply dummy text of the printing and typesetting industry.",
+        curriculoUrl: "#",
         avaliacaoInicial: "",
     },
     {
@@ -111,6 +127,9 @@ const CANDIDATOS_MOCK: Candidato[] = [
         formacaoInstituicao: "Senai Cyber e IA",
         experiencias: "Modelagem de dados e consultas avançadas",
         habilidades: ["SQL Server", "C#", "Docker"],
+        avaliacaoQuestionario: "Lorem Ipsum is simply dummy text of the printing and typesetting industry.",
+        avaliacaoCurriculo: "Lorem Ipsum is simply dummy text of the printing and typesetting industry.",
+        curriculoUrl: "#",
         avaliacaoInicial: "",
     },
     {
@@ -127,15 +146,21 @@ const CANDIDATOS_MOCK: Candidato[] = [
         formacaoInstituicao: "Faculdade Senai",
         experiencias: "Desenvolvimento de aplicações web",
         habilidades: ["JavaScript", "React", "C#"],
+        avaliacaoQuestionario: "Lorem Ipsum is simply dummy text of the printing and typesetting industry.",
+        avaliacaoCurriculo: "Lorem Ipsum is simply dummy text of the printing and typesetting industry.",
+        curriculoUrl: "#",
         avaliacaoInicial: "",
     },
 ];
 
+// Obter inicial
 function obterInicial(nome?: string): string {
     const nomeLimpo = nome?.trim() ?? "";
     return nomeLimpo ? nomeLimpo[0].toUpperCase() : "?";
 }
 
+// Função para o gráfico circular da porcentagem de compatibilidade
+// horizontal = false - apenas no terceiro gráfico ele vai estar true, pois vai definir q a label vai estar ao lado
 function ScoreRing({
     value,
     label,
@@ -147,7 +172,7 @@ function ScoreRing({
 }) {
     const radius = 24;
     const circumference = 2 * Math.PI * radius;
-    const strokeDashoffset = circumference - (value / 100) * circumference;
+    const strokeDashoffset = circumference - (value / 100) * circumference; // Calcula a porcentagem para o traço azul representar
 
     return (
         <div
@@ -157,8 +182,10 @@ function ScoreRing({
                     : "flex flex-col items-center gap-2"
             }
         >
-            <div className="relative flex items-center justify-center w-16 h-16 shrink-0">
+            <div className="relative flex items-center justify-center w-16 h-16">
+                {/* -rotate-90 - preenchimento começa no topo */}
                 <svg className="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
+                    {/* círculo cinza */}
                     <circle
                         cx="32"
                         cy="32"
@@ -167,6 +194,7 @@ function ScoreRing({
                         stroke="#E5E7EB"
                         strokeWidth="7"
                     />
+                    {/* círculo azul */}
                     <circle
                         cx="32"
                         cy="32"
@@ -179,10 +207,12 @@ function ScoreRing({
                         strokeLinecap="butt"
                     />
                 </svg>
+                {/* traz o valor percentual no meio do círculo */}
                 <span className="absolute text-sm font-bold text-blue-950 font-(family-name:--font-instrument-sans)">
                     {value}%
                 </span>
             </div>
+            {/* traz o "nome" do gráfico */}
             <span className="text-sm font-bold text-blue-950 font-(family-name:--font-instrument-sans)">
                 {label}
             </span>
@@ -191,32 +221,59 @@ function ScoreRing({
 }
 
 export default function RankingPage() {
-    const [selectedId, setSelectedId] = useState<string | null>(null);
-    const [search, setSearch] = useState("");
-    const [filter, setFilter] = useState("Todos");
+    // inicia com o id do candidato na primeira posição já selecionado ou então guarda o id de outro selecionado
+    const [selectedId, setSelectedId] = useState<string>(
+        CANDIDATOS_MOCK[0]?.id ?? ""
+    );
+    const [pesquisa, setPesquisa] = useState("");
+    const [filter, setFilter] = useState("Geral");
+
+    // Associ o id de cada candidato a avaliação escrita dele - Record, vai salvar duas coisas - o id e a avaliação relacionad aquele id
     const [avaliacoesPorId, setAvaliacoesPorId] = useState<
         Record<string, string>
     >({});
 
+    // useMemo - guarda/memoriza o resultado de um cálculo e só muda quando alguma dependência mudar
+    // vai retornar o candidato pesquisado relacionando ao filtro
     const candidatosFiltrados = useMemo(() => {
-        return CANDIDATOS_MOCK.filter((candidato) => {
-            const matchNome = candidato.nome
-                .toLowerCase()
-                .includes(search.trim().toLowerCase());
-            const matchCategoria =
-                filter === "Todos" || candidato.categoria === filter;
-            return matchNome && matchCategoria;
-        });
-    }, [search, filter]);
+        const termo = pesquisa.trim().toLowerCase();
+    
+        const listaPorNome = CANDIDATOS_MOCK.filter((candidato) =>
+            candidato.nome.toLowerCase().includes(termo)
+        );
+    
+        if (filter === "Hard-skill") {
+            return [...listaPorNome].sort((a, b) => b.hardSkill - a.hardSkill);
+        }
+    
+        if (filter === "Soft-skill") {
+            return [...listaPorNome].sort((a, b) => b.softSkill - a.softSkill);
+        }
+    
+        return [...listaPorNome].sort((a, b) => a.posicao - b.posicao);
+    }, [pesquisa, filter]); // nesse caso só vai mudar caso a pesquisa ou o filter mudarem
 
+    // vai buscar o candidato selecionado pelo seu id
     const candidatoSelecionado = useMemo(() => {
-        if (!selectedId) return null;
-        return CANDIDATOS_MOCK.find((c) => c.id === selectedId) ?? null;
+        return (
+            CANDIDATOS_MOCK.find((c) => c.id === selectedId) ??
+            CANDIDATOS_MOCK[0] ??
+            null
+        );
     }, [selectedId]);
 
+    // vai pegar o texto da avaliação do candidto selecionado, se não encontrar nada, vai vim vazio
     const avaliacaoAtual = candidatoSelecionado
         ? (avaliacoesPorId[candidatoSelecionado.id] ?? "")
         : "";
+
+    const handleSalvarAvaliacao = () => {
+        if (!candidatoSelecionado) return;
+        setAvaliacoesPorId((prev) => ({
+            ...prev,
+            [candidatoSelecionado.id]: avaliacaoAtual,
+        }));
+    };
 
     return (
         <>
@@ -225,10 +282,19 @@ export default function RankingPage() {
                 <div className="flex flex-col w-4/5 gap-6">
 
                     {/* Seção inicial */}
-                    <section className="card flex flex-col gap-4">
-                        <h1 className="titulo">
-                            Ranking de candidatos: <span>Desenvolvedor Full-Stack</span>
-                        </h1>
+                    <section className="flex flex-col gap-4">
+                        <div className="flex items-center gap-4">
+                            <Link
+                                href="/processo-seletivo"
+                                aria-label="Voltar"
+                                className="text-blue-950 hover:opacity-75 transition-opacity cursor-pointer"
+                            >
+                                <ArrowLeft className="w-7 h-7" />
+                            </Link>
+                            <h1 className="titulo">
+                                Ranking de candidatos: <span>Desenvolvedor Full-Stack</span>
+                            </h1>
+                        </div>
                         <div className="flex gap-1 items-center">
                             <Clock size={18} color="#172554" />
                             <p className="text-lg text-blue-950 font-(family-name:--font-jost)"> Última atualização: <span className="text-gray-700 font-medium">hoje às 9:00am </span>
@@ -237,15 +303,9 @@ export default function RankingPage() {
                     </section>
 
                     {/* Seção candidato */}
-                    <section
-                        className={`grid grid-cols-1 ${
-                            candidatoSelecionado
-                                ? "lg:grid-cols-[1.45fr_1fr] lg:h-[720px]"
-                                : ""
-                        } gap-6 items-start`}
-                    >
+                    <section className="grid grid-cols-1 lg:grid-cols-[1.45fr_1fr] lg:items-stretch gap-6">
                         {candidatoSelecionado && (
-                            <section className="card flex flex-col gap-6 lg:h-full lg:min-h-0 lg:overflow-y-auto">
+                            <section className="card flex flex-col gap-6">
                                 <div className="flex items-center justify-between font-(family-name:--font-instrument-sans)">
                                     <div className="flex items-center gap-4">
                                         <div className="flex items-center justify-center w-14 h-14 bg-blue-950 rounded-full text-2xl text-white font-semibold">
@@ -255,15 +315,6 @@ export default function RankingPage() {
                                             {candidatoSelecionado.nome}
                                         </h2>
                                     </div>
-
-                                    <button
-                                        type="button"
-                                        onClick={() => setSelectedId(null)}
-                                        aria-label="Fechar detalhes do candidato"
-                                        className="text-blue-950 cursor-pointer"
-                                    >
-                                        <X size={20} />
-                                    </button>
                                 </div>
 
                                 {/* Gráficos de pontuação */}
@@ -324,12 +375,40 @@ export default function RankingPage() {
                                         </div>
                                     </div>
 
+                                    <div className="border border-blue-950/30 rounded-xl p-4 flex flex-col gap-1.5">
+                                        <h3 className="font-(family-name:--font-instrument-sans) font-semibold text-base">
+                                            Avaliação do questionário
+                                        </h3>
+                                        <p className="text-sm text-blue-950 font-(family-name:--font-jost)">
+                                            {candidatoSelecionado.avaliacaoQuestionario}
+                                        </p>
+                                    </div>
+
+                                    <div className="border border-blue-950/30 rounded-xl p-4 flex flex-col gap-1.5">
+                                        <h3 className="font-(family-name:--font-instrument-sans) font-semibold text-base">
+                                            Avaliação do currículo
+                                        </h3>
+                                        <p className="text-sm text-blue-950 font-(family-name:--font-jost)">
+                                            {candidatoSelecionado.avaliacaoCurriculo}
+                                        </p>
+                                    </div>
+
+                                    <div className="flex justify-end">
+                                        <a
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-sm font-semibold underline text-blue-950 font-(family-name:--font-instrument-sans) inline-flex items-center gap-1"
+                                        >
+                                            Visualizar currículo →
+                                        </a>
+                                    </div>
+
                                     <div className="border border-blue-950/30 rounded-xl p-4 flex flex-col gap-2">
                                         <h3 className="font-(family-name:--font-instrument-sans) font-semibold text-base">
                                             Avaliações do candidato
                                         </h3>
                                         <textarea
-                                            rows={4} //altura inicial visível
+                                            rows={4} //altura inicial visível de 4 linhas
                                             value={avaliacaoAtual}
                                             onChange={(e) =>
                                                 setAvaliacoesPorId((prev) => ({
@@ -340,18 +419,23 @@ export default function RankingPage() {
                                             placeholder=""
                                             className="w-full rounded-lg border border-blue-950/30 p-3 text-sm text-blue-950 font-(family-name:--font-jost) focus:outline-none focus:border-blue-950 resize-y"
                                         />
+                                        <div className="flex justify-end">
+                                            <button
+                                                type="button"
+                                                className="botaoEscuro"
+                                                onClick={handleSalvarAvaliacao}
+                                            >
+                                                Salvar avaliação
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             </section>
                         )}
 
                         {/* Seção Ranking */}
-                        <section
-                            className={`card flex flex-col gap-5 w-full min-h-0 ${
-                                candidatoSelecionado ? "lg:h-full lg:overflow-hidden" : ""
-                            }`}
-                        >
-                            <div className="flex flex-col gap-1 shrink-0">
+                        <section className="card flex flex-col gap-5 w-full min-h-0 lg:h-0 lg:min-h-full lg:overflow-hidden">
+                            <div className="flex flex-col gap-1 ">
                                 <h2 className="text-2xl text-blue-950 font-bold font-(family-name:--font-instrument-sans) flex gap-2 items-center">
                                     Ranking
                                     <span className="font-medium text-xl text-blue-950">
@@ -364,13 +448,13 @@ export default function RankingPage() {
                             </div>
 
                             {/* Barra de busca + botão de filtro */}
-                            <div className="flex items-center gap-2 w-full shrink-0">
+                            <div className="flex items-center gap-2 w-full ">
                                 <div className="relative">
                                     <Search className="pointer-events-none absolute inset-y-0 left-3.5 my-auto h-4 w-4 text-current" />
                                     <input
                                         type="text"
-                                        value={search}
-                                        onChange={(e) => setSearch(e.target.value)}
+                                        value={pesquisa}
+                                        onChange={(e) => setPesquisa(e.target.value)}
                                         placeholder="Buscar candidato..."
                                         className="inputFiltro w-full h-10 pl-10!"
                                     />
@@ -381,7 +465,7 @@ export default function RankingPage() {
                                     onValueChange={(val) => {
                                         if (val) setFilter(String(val));
                                     }}
-                                    defaultValue="Todos"
+                                    defaultValue="Geral"
                                 >
                                     <SelectTrigger
                                         aria-label="Filtrar candidatos"
@@ -396,7 +480,7 @@ export default function RankingPage() {
                                     <SelectPortal>
                                         <SelectPositioner>
                                             <SelectPopup>
-                                                <SelectItem value="Todos">Todos</SelectItem>
+                                                <SelectItem value="Geral">Geral</SelectItem>
                                                 <SelectItem value="Soft-skill">Soft-skill</SelectItem>
                                                 <SelectItem value="Hard-skill">Hard-skill</SelectItem>
                                             </SelectPopup>
@@ -405,13 +489,7 @@ export default function RankingPage() {
                                 </SelectRoot>
                             </div>
 
-                            <div
-                                className={`flex flex-col gap-3 min-h-0 ${
-                                    candidatoSelecionado
-                                        ? "lg:overflow-y-auto lg:flex-1 pr-1"
-                                        : ""
-                                }`}
-                            >
+                            <div className="flex flex-col gap-3 min-h-0 lg:overflow-y-auto lg:flex-1 pr-1">
                                 {candidatosFiltrados.map((candidato) => (
                                     <CardRanking
                                         key={candidato.id}

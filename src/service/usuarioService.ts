@@ -7,6 +7,15 @@ export interface candidatoPOST {
     senha: string
 }
 
+export interface candidatoGET{
+    candidatoId: number,
+    nome: string,
+    email: string,
+    tipoUsuario: string,
+    statusUsuario: boolean,
+
+}
+
 export interface FuncionarioPOST {
     //tem que passar empresaId quando for fazer post de funcionario
     nome: string,
@@ -55,6 +64,11 @@ export const usuarioService = {
     async buscarUsuarioPorEmail(email: string): Promise<UsuarioGET>{
         const {data} = await api.get<UsuarioGET>(`Usuario/email/${email}`)
         console.log("oi")
+        return data
+    },
+
+    async listarCandidatos() : Promise<candidatoGET[]> {
+        const {data} = await api.get<candidatoGET[]>("Usuario/candidatos/resumido")
         return data
     },
 

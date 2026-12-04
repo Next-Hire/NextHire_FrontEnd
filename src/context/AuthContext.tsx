@@ -50,6 +50,25 @@ export interface AuthContextData {
 
 const AuthContext = createContext<AuthContextData>({} as AuthContextData)
 
+function normalizarTipoUsuario(valor?: string): string {
+  if (!valor) return ""
+
+  const tipo = valor.toLowerCase().replace(/[\s_-]/g, "")
+
+  switch (tipo) {
+    case "analistarh":
+      return "analista_rh"
+    case "gestor":
+      return "gestor"
+    case "candidato":
+      return "candidato"
+    case "adm":
+      return "adm"
+    default:
+      return valor.toLowerCase()
+  }
+}
+
 export function decodificarToken(token: string) {
   try {
     const decoded = jwtDecode<UsuarioPayload>(token)
@@ -81,7 +100,7 @@ export function decodificarToken(token: string) {
       usuarioId: Number(rawId) || 0,
       nome,
       email,
-      tipoUsuario: role.toLowerCase(),
+      tipoUsuario: normalizarTipoUsuario(role),
       empresaId,
       exp: decoded.exp,
     }
@@ -112,7 +131,7 @@ function montarUsuario(
     primeiroAcesso: dadosAPI?.primeiroAcesso ?? false,
     statusUsuario: dadosAPI?.statusUsuario ?? true,
     tipoUsuario: dadosAPI?.tipoUsuario || decodificado?.tipoUsuario || "",
-    empresaId: decodificado?.empresaId ?? null,
+    empresaId: dadosAPI?.empresaId ?? decodificado?.empresaId ?? null,
   }
 }
 

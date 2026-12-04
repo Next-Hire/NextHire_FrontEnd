@@ -1,4 +1,4 @@
-import { VagaAtualizada, VagaCadastrada, VagaRecebida } from "@/@types/vaga";
+import { VagaAtualizada, VagaCadastrada, VagaFormulario, VagaRecebida } from "@/@types/vaga";
 import { api } from "./api";
 
 export const vagaService = {
@@ -24,7 +24,7 @@ export const vagaService = {
     },
 
     async listarVagasPorTitulo(tituloVaga: string): Promise<VagaRecebida[]> {
-        const response = await api.get<VagaRecebida[]>(`Vaga/titulo/${tituloVaga}`);
+        const response = await api.get<VagaRecebida[]>(`Vaga/titulo?titulo=${encodeURIComponent(tituloVaga)}`);
         return response.data;
     },
 
@@ -33,14 +33,42 @@ export const vagaService = {
         return response.data;
     },
 
-    async cadastrarVagas(vaga: VagaCadastrada): Promise<VagaCadastrada> {
-        const response = await api.post<VagaCadastrada>(`Vaga/`, vaga)
+    async cadastrarVagas(vaga: VagaCadastrada): Promise<string> {
+        const response = await api.post<string>(`Vaga`, {
+            analistaId: vaga.analistaRh,
+            ...this.paraApi(vaga),
+        });
         return response.data;
     },
 
-    async atualizarVaga(vaga: VagaAtualizada, vagaId: number): Promise<VagaAtualizada> {
-        const response = await api.patch<VagaAtualizada>(`Vaga/${vagaId}`, vagaId)
+    async atualizarVaga(vaga: VagaAtualizada, vagaId: number): Promise<string> {
+        const response = await api.patch<string>(`Vaga/${vagaId}`, {
+            analistaRh: vaga.analistaRh,
+            ...this.paraApi(vaga),
+        });
         return response.data;
+    },
+
+    paraApi(vaga: VagaFormulario) {
+        return {
+            titulo: vaga.titulo,
+            setorOcupacaoId: vaga.setorOcupacaoId,
+            dataFechamento: vaga.dataFechamento,
+            descricao: vaga.descricao,
+            empresaId: vaga.empresaId,
+            idiomasDesejados: vaga.idiomasDesejados,
+            remuneracao: vaga.remuneracao,
+            nivelPrioridade: vaga.nivelPrioridade,
+            tipoVaga: vaga.tipoVaga,
+            tempoExperienciaDesejado: vaga.tempoExperienciaDesejado,
+            cargo: vaga.cargo,
+            localEndereco: vaga.localEndereco,
+            regimeContratual: vaga.regimeContratual,
+            escalaTrabalho: vaga.escalaTrabalho,
+            modeloTrabalho: vaga.modeloTrabalho,
+            gestoresIds: vaga.gestoresIds,
+            habilidades: vaga.habilidades,
+        };
     },
 
     async removerVaga(vagaId: number): Promise<string>{

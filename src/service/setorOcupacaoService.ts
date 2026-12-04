@@ -8,7 +8,7 @@ export const setorOcupacaoService = {
     },
 
     async buscarSetorPorId(setorId: number): Promise<SetorRecebido> {
-        const response = await api.get(`SetorOcupacao/${setorId}`);
+        const response = await api.get(`SetorOcupacao/BuscarPorId/${setorId}`);
         return response.data;
     },
 
@@ -18,31 +18,49 @@ export const setorOcupacaoService = {
     },
 
     async atualizarSetor(setorId: number, setor: SetorAtualizado): Promise<SetorAtualizado> {
-        const response = await api.patch(`SetorOcupacao/${setorId}`, setor);
+        const response = await api.patch(`SetorOcupacao/Atualizar/${setorId}`, setor);
         return response.data;
     },
 
-    async removerSetor(setorId: number) {
-        const response = await api.delete(`SetorOcupacao/${setorId}`);
+    async removerSetor(setorId: number, areaId: number, empresaId: number) {
+        const params = new URLSearchParams({
+            setorId: String(setorId),
+            areaId: String(areaId),
+            empresaId: String(empresaId),
+        });
+        const response = await api.delete(`SetorOcupacao?${params.toString()}`);
         return response.data;
     }
 };
 import { setorOcupacaoGET } from "@/@types/setorOcupacaoTypes";
 
+type SetorOcupacaoApi = Omit<setorOcupacaoGET, "setorOcupacaoId"> & {
+    setor_OcupacaoId?: number;
+    setorOcupacaoId?: number;
+};
+
+function normalizarSetor(setor: SetorOcupacaoApi): setorOcupacaoGET {
+    return {
+        ...setor,
+        setorOcupacaoId: setor.setorOcupacaoId ?? setor.setor_OcupacaoId ?? 0,
+        gestores: setor.gestores ?? [],
+    };
+}
+
 export const setorOcupacaoService2 = {
     async buscarSetorPorEmpresaId(id: number): Promise<setorOcupacaoGET[]> {
-        const { data } = await api.get<setorOcupacaoGET[]>(`SetorOcupacao/BuscarPorEmpresa/${id}`);
-        return data;
+        const { data } = await api.get<SetorOcupacaoApi[]>(`SetorOcupacao/BuscarPorEmpresa?empresaId=${id}`);
+        return data.map(normalizarSetor);
     },
 
     async buscarSetoresDeTodasEmpresas(): Promise<setorOcupacaoGET[]> {
-        const { data } = await api.get<setorOcupacaoGET[]>("SetorOcupacao");
-        return data;
+        const { data } = await api.get<SetorOcupacaoApi[]>("SetorOcupacao");
+        return data.map(normalizarSetor);
     },
 
     async buscarSetorPorArea(areaId: number): Promise<setorOcupacaoGET[]> {
-        const { data } = await api.get<setorOcupacaoGET[]>(`SetorOcupacao/BuscarPorArea/${areaId}`);
-        return data;
+        const { data } = await api.get<SetorOcupacaoApi[]>(`SetorOcupacao/BuscarPorArea/${areaId}`);
+        return data.map(normalizarSetor);
     }
 };
 

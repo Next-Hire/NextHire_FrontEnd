@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
 import { UsuarioGET, usuarioService } from '@/service/usuarioService'
 import { useRouter } from 'next/navigation'
@@ -60,7 +60,7 @@ export function useUsuario() {
     }
   }
 
-  const listarFuncionarios = async (empresaId: number) => {
+  const listarFuncionarios = useCallback(async (empresaId: number) => {
     try {
       setLoading(true)
       const funcionarios = await usuarioService.listarFuncionarios(empresaId)
@@ -78,7 +78,7 @@ export function useUsuario() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
   const obterGestores = (usuarios: UsuarioGET[]): UsuarioGET[] => {
     const gestores = usuarios.filter(usuario => usuario.tipoUsuario === 'gestor')

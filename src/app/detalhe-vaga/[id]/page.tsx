@@ -74,7 +74,11 @@ export default function DetalheVagaPage() {
                     )}
             </section>
             <div className='flex justify-end my-6 mb-15 mr-38'>
-                <button className="botaoClaro">
+                <button
+                    type='button'
+                    className="botaoClaro"
+                    onClick={() => router.push(`/criar-vaga?id=${vagaId}`)}
+                >
                     Editar vaga
                     <SquarePen size={24} />
                 </button>

@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { usuarioService } from '@/service/usuarioService';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { useUsuario } from '../hooks/useUsuarioService';
+import { useUsuario } from '@/hooks/useUsuarioService';
 
 export default function CadastroPage() {
  const {

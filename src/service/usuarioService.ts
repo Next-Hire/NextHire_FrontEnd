@@ -74,7 +74,7 @@ export const usuarioService = {
 
     async listarFuncionarios(empresaId: number): Promise<UsuarioGET[]> {
         try {
-            const response = await api.get<UsuarioGET[]>(`Usuario/funcionarios/empresa/${empresaId}`)
+            const response = await api.get<UsuarioGET[]>(`Usuario/funcionarios?empresaId=${empresaId}`)
             return response.data
         } catch (error: any) {
             if (error?.response?.status === 404) return []

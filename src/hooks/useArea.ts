@@ -1,8 +1,7 @@
 import { AreaCadastrada, AreaRecebida } from "@/@types/areaOcupacao";
-import ListaVaga from "@/components/listaVaga/listaVaga";
 import { areaOcupacaoService } from "@/service/areaService";
 import { useEffect, useState } from "react";
-import { decodificarToken, useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/context/AuthContext";
 
 export function useArea() {
     const [areas, setAreas] = useState<AreaRecebida[]>([]);

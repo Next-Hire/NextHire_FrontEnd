@@ -5,37 +5,41 @@
 }
 
 .layoutGuide {
-    @apply flex flex-col w-4/5 gap-6 font-(family-name:--font-instrument-sans);
+    @apply flex flex-col w-[92%] sm:w-4/5 gap-6 font-(family-name:--font-instrument-sans);
 }
 
-.secaoUsuario{
-    @apply w-full flex items-center gap-4;
+.secaoUsuario {
+    @apply w-full flex items-center gap-4 min-w-0;
 }
 
-.userCircle{
-    @apply flex items-center justify-center w-20 h-20 bg-blue-50 rounded-full text-xl text-white font-semibold border-2 border-[#D5E3F5];
+.userCircle {
+    @apply flex items-center justify-center w-20 h-20 shrink-0 bg-blue-50 rounded-full text-xl text-white font-semibold border-2 border-[#D5E3F5];
 }
 
-.nomeUsuario{
-    @apply text-2xl font-bold text-blue-950;
+.nomeUsuario {
+    @apply text-2xl font-bold text-blue-950 break-words;
 }
 
-.emailUsuario{
-    @apply text-lg font-(family-name:--font-jost);
+.emailUsuario {
+    @apply text-lg font-(family-name:--font-jost) break-all sm:break-normal;
 }
 
-.subtituloDados{
+.subtituloDados {
     @apply text-2xl font-semibold text-blue-950;
 }
 
-.info{
-    @apply text-base font-semibold text-blue-950;
+.info {
+    @apply text-lg font-semibold text-blue-950;
 }
 
-.envioCurriculo{
-    @apply bg-blue-50 rounded-lg h-15 w-[40%] border-2 border-[#D5E3F5] flex items-center justify-between p-4;
+.uploadCurriculo {
+    @apply bg-blue-50 rounded-lg min-h-15 w-full sm:w-[40%] border-2 border-[#D5E3F5] flex items-center justify-between gap-3 p-4;
 }
 
-.bordaIcon{
-    @apply bg-blue-950 w-fit flex p-2 rounded-lg;
+.bordaIcon {
+    @apply bg-blue-950 w-fit shrink-0 flex p-2 rounded-lg;
+}
+
+.tagHabilidade {
+    @apply bg-blue-950 text-white px-3 rounded-md font-(family-name:--font-jost) text-lg flex flex-row items-center gap-2 py-1 w-fit;
 }

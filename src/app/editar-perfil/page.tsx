@@ -6,33 +6,57 @@ import Header from '@/components/header/header';
 import './editarPerfil.css';
 import { Plus, Upload, UserRound, X } from 'lucide-react';
 
-export default function EditarPerfilPage() {
-    const router = useRouter();
-    const fileInputRef = useRef<HTMLInputElement | null>(null);
+interface Perfil {
+    nomeCompleto: string;
+    email: string;
+    telefone: string;
+    dataNascimento: string;
+    localidade: string;
+    resumoProfissional: string;
+    habilidades: string[];
+    nomeArquivoPdf: string;
+}
 
-    const [nomeCompleto, setNomeCompleto] = useState('Fulano da Silva');
-    const [email, setEmail] = useState('Fulano@gmail.com');
-    const [telefone, setTelefone] = useState('(11) 99999-9999');
-    const [dataNascimento, setDataNascimento] = useState('2000-01-01');
-    const [cidade, setCidade] = useState('São Paulo');
-    const [estadoUF, setEstadoUF] = useState('SP');
-    const [resumoProfissional, setResumoProfissional] = useState(
-        'Desenvolvedor Back-end Pleno com 4 anos de experiência sólida em Java, Spring Boot e arquitetura de microserviços. Liderei a refatoração de uma API crítica, o que reduziu o tempo de resposta do servidor em 30%. Objetivo contribuir com código limpo e soluções escaláveis.'
-    );
-    const [habilidades, setHabilidades] = useState<string[]>([
+const PERFIL_MOCK: Perfil = {
+    nomeCompleto: 'Fulano da Silva',
+    email: 'Fulano@gmail.com',
+    telefone: '(11) 99999-9999',
+    dataNascimento: '2000-01-01',
+    localidade: 'São Paulo, SP',
+    resumoProfissional:
+        'Desenvolvedor Back-end Pleno com 4 anos de experiência sólida em Java, Spring Boot e arquitetura de microserviços. Liderei a refatoração de uma API crítica, o que reduziu o tempo de resposta do servidor em 30%. Objetivo contribuir com código limpo e soluções escaláveis.',
+    habilidades: [
         'Trabalho em equipe',
         'C#',
         'Sql Server',
         'Comunicação',
-    ]);
+    ],
+    nomeArquivoPdf: '',
+};
+
+export default function EditarPerfilPage() {
+    const router = useRouter();
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+    const [formData, setFormData] = useState<Perfil>(PERFIL_MOCK);
     const [novaHabilidade, setNovaHabilidade] = useState('');
-    const [nomeArquivoPdf, setNomeArquivoPdf] = useState<string>('');
+
+    // atualiza os campos alterados no formData
+    const atualizarCampo = (
+        e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    ) => {
+        const { name, value } = e.target;
+        setFormData((prev) => ({
+            ...prev,
+            [name]: value,
+        }));
+    };
 
     const handleAdicionarHabilidade = () => {
         const habilidadeLimpa = novaHabilidade.trim();
         if (!habilidadeLimpa) return;
 
-        const jaExiste = habilidades.some(
+        const jaExiste = formData.habilidades.some(
             (item) => item.toLowerCase() === habilidadeLimpa.toLowerCase()
         );
         if (jaExiste) {
@@ -40,20 +64,29 @@ export default function EditarPerfilPage() {
             return;
         }
 
-        setHabilidades((prev) => [...prev, habilidadeLimpa]);
+        setFormData((prev) => ({
+            ...prev,
+            habilidades: [...prev.habilidades, habilidadeLimpa],
+        }));
         setNovaHabilidade('');
     };
 
     const handleRemoverHabilidade = (habilidadeParaRemover: string) => {
-        setHabilidades((prev) =>
-            prev.filter((item) => item !== habilidadeParaRemover)
-        );
+        setFormData((prev) => ({
+            ...prev,
+            habilidades: prev.habilidades.filter(
+                (item) => item !== habilidadeParaRemover
+            ),
+        }));
     };
 
     const handleSelecionarArquivo = (e: React.ChangeEvent<HTMLInputElement>) => {
         const arquivo = e.target.files?.[0];
         if (arquivo) {
-            setNomeArquivoPdf(arquivo.name);
+            setFormData((prev) => ({
+                ...prev,
+                nomeArquivoPdf: arquivo.name,
+            }));
         }
     };
 
@@ -72,9 +105,9 @@ export default function EditarPerfilPage() {
                         <div className="userCircle">
                             <UserRound size={40} color="#162456" />
                         </div>
-                        <div className="flex flex-col">
-                            <h4 className="nomeUsuario">{nomeCompleto}</h4>
-                            <p className="emailUsuario">{email}</p>
+                        <div className="flex flex-col min-w-0">
+                            <h4 className="nomeUsuario">{formData.nomeCompleto}</h4>
+                            <p className="emailUsuario">{formData.email}</p>
                         </div>
                     </section>
 
@@ -87,173 +120,169 @@ export default function EditarPerfilPage() {
                             </div>
 
                             {/* Informações */}
-                            <div className="grid grid-cols-2 gap-5">
-                                <div className="flex flex-col">
-                                    <label htmlFor="nome" className="label">Nome</label>
-                                    <input
-                                        id="nome"
-                                        type="text"
-                                        value={nomeCompleto}
-                                        onChange={(e) => setNomeCompleto(e.target.value)}
-                                        placeholder="Fulano da Silva"
-                                        className="input"
-                                    />
+                            <div className='flex flex-col gap-10'>
+                                <div className='flex flex-col gap-5'>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-5">
+                                        <div className="flex flex-col gap-1 min-w-0">
+                                            <label htmlFor="nome" className="info">Nome</label>
+                                            <input
+                                                id="nome"
+                                                name="nomeCompleto"
+                                                type="text"
+                                                value={formData.nomeCompleto}
+                                                onChange={atualizarCampo}
+                                                placeholder="Fulano da Silva"
+                                                className="inputPerfil"
+                                            />
+                                        </div>
+
+                                        <div className="flex flex-col gap-1 min-w-0">
+                                            <label htmlFor="email" className="info">Email</label>
+                                            <input
+                                                id="email"
+                                                name="email"
+                                                type="email"
+                                                value={formData.email}
+                                                onChange={atualizarCampo}
+                                                placeholder="Fulano@gmail.com"
+                                                className="inputPerfil"
+                                            />
+                                        </div>
+
+                                        <div className="flex flex-col gap-1 min-w-0">
+                                            <label htmlFor="telefone" className="info">Telefone</label>
+                                            <input
+                                                id="telefone"
+                                                name="telefone"
+                                                type="tel"
+                                                value={formData.telefone}
+                                                onChange={atualizarCampo}
+                                                placeholder="(11) 99999-9999"
+                                                className="inputPerfil"
+                                            />
+                                        </div>
+
+                                        <div className="flex flex-col gap-1 min-w-0">
+                                            <label htmlFor="dataNascimento" className="info">Data de Nascimento</label>
+                                            <input
+                                                id="dataNascimento"
+                                                name="dataNascimento"
+                                                type="date"
+                                                value={formData.dataNascimento}
+                                                onChange={atualizarCampo}
+                                                className="inputPerfil"
+                                            />
+                                        </div>
+
+                                        <div className="flex flex-col gap-1 min-w-0">
+                                            <label htmlFor="localidade" className="info">Localidade</label>
+                                            <input
+                                                id="localidade"
+                                                name="localidade"
+                                                type="text"
+                                                value={formData.localidade}
+                                                onChange={atualizarCampo}
+                                                placeholder="São Paulo, SP"
+                                                className="inputPerfil"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="flex flex-col gap-1">
+                                        <label htmlFor="resumoProfissional" className="info">Resumo Profissional</label>
+                                        <textarea
+                                            id="resumoProfissional"
+                                            name="resumoProfissional"
+                                            value={formData.resumoProfissional}
+                                            onChange={atualizarCampo}
+                                            placeholder="Insira seu resumo profissional, experiências anteriores ou links relevantes..."
+                                            className="textareaAuto"
+                                        />
+                                    </div>
                                 </div>
 
-                                <div className="flex flex-col">
-                                    <label htmlFor="email" className="label">Email</label>
-                                    <input
-                                        id="email"
-                                        type="email"
-                                        value={email}
-                                        onChange={(e) => setEmail(e.target.value)}
-                                        placeholder="Fulano@gmail.com"
-                                        className="input"
-                                    />
+                                {/* Seção de habilidades */}
+                                <div className="flex flex-col gap-2">
+                                    <label htmlFor="habilidade" className="info">Habilidades</label>
+                                    <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-[60%]">
+                                        <input
+                                            id="habilidade"
+                                            type="text"
+                                            value={novaHabilidade}
+                                            onChange={(e) => setNovaHabilidade(e.target.value)}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter') {
+                                                    e.preventDefault();
+                                                    handleAdicionarHabilidade();
+                                                }
+                                            }}
+                                            placeholder="Digite uma habilidade..."
+                                            className="inputPerfil sm:flex-1"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={handleAdicionarHabilidade}
+                                            className="botaoAdicionar h-10 sm:h-auto cursor-pointer"
+                                        >
+                                            <Plus size={18} />
+                                            <span>Adicionar</span>
+                                        </button>
+                                    </div>
+
+                                    <div className="flex flex-wrap gap-2 mt-1">
+                                        {formData.habilidades.map((skill) => (
+                                            <span
+                                                key={skill}
+                                                className="tagHabilidade"
+                                            >
+                                                <span>{skill}</span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleRemoverHabilidade(skill)}
+                                                    aria-label={`Remover ${skill}`}
+                                                    className="hover:opacity-75 transition-opacity cursor-pointer"
+                                                >
+                                                    <X size={14} />
+                                                </button>
+                                            </span>
+                                        ))}
+                                    </div>
                                 </div>
 
-                                <div className="flex flex-col">
-                                    <label htmlFor="telefone" className="label">Telefone</label>
+                                {/* Currículo em PDF */}
+                                <div className="flex flex-col gap-2">
+                                    <label className="info">Currículo</label>
                                     <input
-                                        id="telefone"
-                                        type="tel"
-                                        value={telefone}
-                                        onChange={(e) => setTelefone(e.target.value)}
-                                        placeholder="(11) 99999-9999"
-                                        className="input"
-                                    />
-                                </div>
-
-                                <div className="flex flex-col">
-                                    <label htmlFor="dataNascimento" className="label">Data de Nascimento</label>
-                                    <input
-                                        id="dataNascimento"
-                                        type="date"
-                                        value={dataNascimento}
-                                        onChange={(e) => setDataNascimento(e.target.value)}
-                                        className="input"
-                                    />
-                                </div>
-
-                                <div className="flex flex-col">
-                                    <label htmlFor="cidade" className="label">Cidade</label>
-                                    <input
-                                        id="cidade"
-                                        type="text"
-                                        value={cidade}
-                                        onChange={(e) => setCidade(e.target.value)}
-                                        placeholder="São Paulo"
-                                        className="input"
-                                    />
-                                </div>
-
-                                <div className="flex flex-col">
-                                    <label htmlFor="estadoUF" className="label">Estado(UF)</label>
-                                    <input
-                                        id="estadoUF"
-                                        type="text"
-                                        maxLength={2}
-                                        value={estadoUF}
-                                        onChange={(e) => setEstadoUF(e.target.value.toUpperCase())}
-                                        placeholder="SP"
-                                        className="input"
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="flex flex-col">
-                                <label htmlFor="resumoProfissional" className="label">Resumo Profissional</label>
-                                <textarea
-                                    id="resumoProfissional"
-                                    rows={4}
-                                    value={resumoProfissional}
-                                    onChange={(e) => setResumoProfissional(e.target.value)}
-                                    placeholder="Insira seu resumo profissional, experiências anteriores ou links relevantes..."
-                                    className="input h-auto py-3 resize-y"
-                                />
-                            </div>
-
-                            {/* Seção de habilidades */}
-                            <div className="flex flex-col gap-2">
-                                <label htmlFor="habilidade" className="label">Habilidades</label>
-                                <div className="flex flex-col sm:flex-row gap-3">
-                                    <input
-                                        id="habilidade"
-                                        type="text"
-                                        value={novaHabilidade}
-                                        onChange={(e) => setNovaHabilidade(e.target.value)}
-                                        onKeyDown={(e) => {
-                                            if (e.key === 'Enter') {
-                                                e.preventDefault();
-                                                handleAdicionarHabilidade();
-                                            }
-                                        }}
-                                        placeholder="Digite uma habilidade..."
-                                        className="input"
+                                        ref={fileInputRef}
+                                        type="file"
+                                        accept="application/pdf,.pdf"
+                                        onChange={handleSelecionarArquivo}
+                                        className="hidden"
                                     />
                                     <button
                                         type="button"
-                                        onClick={handleAdicionarHabilidade}
-                                        className="botaoAdicionar cursor-pointer"
+                                        onClick={() => fileInputRef.current?.click()}
+                                        className="envioCurriculo"
                                     >
-                                        <Plus size={18} />
-                                        <span>Adicionar</span>
+                                        <Upload size={18} className="shrink-0" />
+                                        <span className="truncate">{formData.nomeArquivoPdf || 'Anexar currículo em PDF'}</span>
                                     </button>
                                 </div>
-
-                                <div className="flex flex-wrap gap-2 mt-1">
-                                    {habilidades.map((skill) => (
-                                        <span
-                                            key={skill}
-                                            className="bg-blue-950 text-white px-3 rounded-md font-(family-name:--font-jost) text-sm flex flex-row items-center gap-2 py-1 w-fit"
-                                        >
-                                            <span>{skill}</span>
-                                            <button
-                                                type="button"
-                                                onClick={() => handleRemoverHabilidade(skill)}
-                                                aria-label={`Remover ${skill}`}
-                                                className="hover:opacity-75 transition-opacity cursor-pointer"
-                                            >
-                                                <X size={14} />
-                                            </button>
-                                        </span>
-                                    ))}
-                                </div>
-                            </div>
-
-                            {/* Currículo em PDF */}
-                            <div className="flex flex-col gap-2">
-                                <label className="label">Currículo</label>
-                                <input
-                                    ref={fileInputRef}
-                                    type="file"
-                                    accept="application/pdf,.pdf"
-                                    onChange={handleSelecionarArquivo}
-                                    className="hidden w-[40%]"
-                                />
-                                <button
-                                    type="button"
-                                    onClick={() => fileInputRef.current?.click()}
-                                    className="w-full py-3 px-4 rounded-md border border-dashed border-[#D5E3F5] bg-blue-50 text-blue-950 font-(family-name:--font-jost) text-sm flex items-center justify-center gap-2 hover:bg-blue-50 transition-colors cursor-pointer"
-                                >
-                                    <Upload size={18} />
-                                    <span>{nomeArquivoPdf || 'Anexar currículo em PDF'}</span>
-                                </button>
                             </div>
                         </section>
 
                         {/* Botões inferiores */}
-                        <div className="flex justify-end gap-4">
+                        <div className="flex flex-col sm:flex-row justify-end self-end gap-4 w-full sm:w-[45%]">
                             <button
                                 type="button"
                                 onClick={() => router.back()}
-                                className="botaoClaro w-40 cursor-pointer"
+                                className="botaoClaro w-full sm:w-[40%] cursor-pointer"
                             >
                                 Cancelar
                             </button>
                             <button
                                 type="submit"
-                                className="botaoEscuro w-40 cursor-pointer"
+                                className="botaoEscuro w-full sm:w-[60%] cursor-pointer"
                             >
                                 Salvar
                             </button>

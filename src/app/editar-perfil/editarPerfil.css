@@ -5,41 +5,54 @@
 }
 
 .layoutGuide {
-    @apply flex flex-col w-4/5 gap-6 font-(family-name:--font-instrument-sans);
+    @apply flex flex-col w-[92%] sm:w-4/5 gap-6 font-(family-name:--font-instrument-sans);
 }
 
-.secaoUsuario{
-    @apply w-full flex items-center gap-4;
+.secaoUsuario {
+    @apply w-full flex items-center gap-4 min-w-0;
 }
 
-.userCircle{
-    @apply flex items-center justify-center w-20 h-20 bg-blue-50 rounded-full text-xl text-white font-semibold border-2 border-[#D5E3F5];
+.userCircle {
+    @apply flex items-center justify-center w-20 h-20 shrink-0 bg-blue-50 rounded-full text-xl text-white font-semibold border-2 border-[#D5E3F5];
 }
 
-.nomeUsuario{
-    @apply text-2xl font-bold text-blue-950;
+.nomeUsuario {
+    @apply text-2xl font-bold text-blue-950 break-words;
 }
 
-.emailUsuario{
-    @apply text-lg font-(family-name:--font-jost);
+.emailUsuario {
+    @apply text-lg font-(family-name:--font-jost) break-all sm:break-normal;
 }
 
-.subtituloDados{
+.subtituloDados {
     @apply text-2xl font-semibold text-blue-950;
 }
 
-.info{
-    @apply text-base font-semibold text-blue-950;
+.info {
+    @apply text-lg font-semibold text-blue-950;
 }
 
-.envioCurriculo{
-    @apply bg-blue-50 rounded-lg h-15 w-[40%] border-2 border-[#D5E3F5] flex items-center justify-between p-4;
+.inputPerfil {
+    @apply w-full sm:w-[90%] h-10 px-4 rounded-md border-2 border-blue-950 text-lg font-(family-name:--font-jost) text-blue-950 focus:outline-none;
 }
 
-.bordaIcon{
+.textareaAuto {
+    @apply min-h-24 p-3 rounded-md border-2 border-blue-950 text-lg font-(family-name:--font-jost) text-blue-950 overflow-hidden resize-none focus:outline-none;
+    field-sizing: content;
+}
+
+.tagHabilidade {
+    @apply bg-blue-950 text-white px-3 rounded-md font-(family-name:--font-jost) text-lg flex flex-row items-center gap-2 py-1 w-fit;
+}
+
+.envioCurriculo {
+    @apply w-full sm:w-[45%] min-h-12 p-2 rounded-md border border-dashed border-[#D5E3F5] bg-blue-50 text-blue-950 font-(family-name:--font-jost) text-lg flex items-center justify-center gap-2 hover:bg-blue-50 transition-colors cursor-pointer;
+}
+
+.bordaIcon {
     @apply bg-blue-950 w-fit flex p-2 rounded-lg;
 }
 
-.botaoAdicionar{
-    @apply flex flex-row justify-center items-center bg-blue-950 rounded-md text-white gap-2 font-(family-name:--font-instrument-sans) px-4  font-medium shadow-md cursor-pointer hover:animate-pulse;
+.botaoAdicionar {
+    @apply flex flex-row justify-center items-center bg-blue-950 rounded-md text-white gap-2 font-(family-name:--font-instrument-sans) px-4 py-2 sm:py-0 font-medium shadow-md cursor-pointer hover:animate-pulse;
 }

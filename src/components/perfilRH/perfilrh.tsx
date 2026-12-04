@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, CircleX, Link } from "lucide-react";
+import { ArrowRight, CircleX, User } from "lucide-react";
 import "./perfilrh.css";
 import { useState } from 'react';
 
@@ -15,22 +15,20 @@ export default function PerfilRh() {
             <button className='circleUser'
                 onClick={() => setAberto(true)}
             >
-                <p>rh</p>
+                <User />
             </button>
 
             <div
-                className={`sobreposicaoPerfilRH ${
-                    aberto
-                        ? 'opacity-100 visible pointer-events-auto'
-                        : 'opacity-0 invisible pointer-events-none'
-                }`}
+                className={`sobreposicaoPerfilRH ${aberto
+                    ? 'opacity-100 visible pointer-events-auto'
+                    : 'opacity-0 invisible pointer-events-none'
+                    }`}
                 onClick={() => setAberto(false)}
                 aria-hidden={!aberto}
             >
                 <aside
-                    className={`flex flex-col justify-between bg-white rounded-s-3xl w-120 h-182 p-8 pb-40 transition-transform duration-300 ease-out ${
-                        aberto ? 'translate-x-0' : 'translate-x-full'
-                    }`}
+                    className={`flex flex-col justify-between bg-white rounded-s-3xl w-120 h-182 p-8 pb-40 transition-transform duration-300 ease-out ${aberto ? 'translate-x-0' : 'translate-x-full'
+                        }`}
                     onClick={(e) => e.stopPropagation()}
                 >
                     <div className="flex flex-row">

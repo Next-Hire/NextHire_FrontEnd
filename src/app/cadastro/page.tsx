@@ -9,7 +9,7 @@ export default function CadastroPage() {
         <GhostFibers
           glowColor="#c4d0e7"
           layers={3}
-          twist={0.85}
+          twist={0.65}
           threads={160}
           fiberStyle="dots"
           depthOfField={0.75}
@@ -21,10 +21,10 @@ export default function CadastroPage() {
           waves={0}
           volume={1.5}
           spread={1.3}
-          scale={0.85}
+          scale={1}
           rotation={19}
-          perspective={0.67}
-          density={1.65}
+          perspective={0}
+          density={2}
           thickness={1.1}
           foldGlow={3}
           speed={0}

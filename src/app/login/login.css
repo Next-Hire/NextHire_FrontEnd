@@ -1,41 +1,49 @@
 @reference "../globals.css";
 
-.loginPage {
-    @apply relative isolate grid grid-cols-2 min-h-screen;
+.cadastroPage {
+    @apply relative isolate flex flex-col justify-center min-h-dvh overflow-x-hidden px-4 py-3 sm:px-6 sm:py-4 lg:grid lg:grid-cols-2 lg:p-0;
 }
 
 .containerForm {
-    @apply flex flex-col justify-center items-center bg-linear-to-r from-blue-50 to-blue-500/20 h-[100vh] p-10 backdrop-blur-[6px] gap-[6%];
+    @apply flex flex-col justify-center items-center bg-linear-to-r from-blue-50/90 to-blue-500/20 backdrop-blur-[6px] w-full max-w-lg mx-auto rounded-2xl border border-white/60 shadow-lg px-5 py-4 gap-3 sm:px-7 sm:py-5 lg:max-w-none lg:mx-0 lg:rounded-none lg:border-0 lg:shadow-none lg:from-blue-50 lg:to-blue-500/20 lg:min-h-dvh lg:py-5 lg:px-10 lg:gap-4;
 }
 
-.tituloLogin {
-    @apply text-5xl font-bold text-blue-950 font-(family-name:--font-instrument-sans);
+.formularioCadastro {
+    @apply flex flex-col justify-between gap-2.5 sm:gap-3 lg:gap-3.5 w-full lg:w-[75%];
 }
 
-.formularioLogin {
-    @apply flex flex-col justify-between gap-8;
+.campoFormulario {
+    @apply flex flex-col gap-2;
 }
 
-.labelLogin {
-    @apply font-semibold text-blue-950 font-(family-name:--font-jost) text-xl;
+.acoesFormulario {
+    @apply flex flex-col justify-center items-center gap-2 mt-1 lg:mt-8;
 }
 
-.botaoLogin {
-    @apply bg-blue-950 text-white h-12 w-100 rounded-md text-2xl font-medium font-display;
+.formularioCadastro .input {
+    @apply h-9 sm:h-10 text-base;
+}
+
+.formularioCadastro .botaoEscuro {
+    @apply h-10 w-full;
 }
 
 .linkAdministrador {
-    @apply text-blue-950/80 font-display underline;
+    @apply text-blue-950/80 font-display underline text-sm sm:text-base text-center lg:text-left;
 }
 
-.asideLogin {
-    @apply flex flex-col justify-center items-center text-center;
+.containerBemVindo {
+    @apply hidden lg:flex flex-col justify-center items-center text-center w-full p-8;
+}
+
+.cardBemVindo {
+    @apply flex flex-col justify-center items-center gap-4 w-100 h-120 px-6 py-8 backdrop-blur-lg rounded-lg;
 }
 
 .tituloBemVindo {
-    @apply text-blue-950 text-6xl font-bold font-(family-name:--font-instrument-sans) h-70 w-70;
+    @apply text-blue-950 text-6xl font-bold font-(family-name:--font-instrument-sans) leading-none h-70 w-70;
 }
 
 .subtituloBemVindo {
-    @apply text-blue-950 text-xl font-semibold font-(family-name:--font-instrument-sans) w-100;
+    @apply text-blue-950 text-xl font-semibold font-(family-name:--font-instrument-sans) w-full;
 }

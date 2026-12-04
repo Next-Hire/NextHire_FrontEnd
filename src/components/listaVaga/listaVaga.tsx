@@ -1,33 +1,14 @@
-"use client";
+import CardVaga from "../cardVaga/cardVaga";
+import "../listaVaga/listaVaga.css"
+import Reveal from "../Reveal";
 
-import { useEffect, useState } from 'react';
-import { useStackId } from 'recharts/types/cartesian/BarStack';
-import { PrioridadeVaga, VagaRecebida } from '@/@types/vaga';
-import CardVaga from '../cardVaga/cardVaga';
-import { vagaService } from '@/service/vagaService';
-
-interface ListaVagaProps {
-    vagas: VagaRecebida[];
-}
-
-export default function ListaVaga({ vagas }: ListaVagaProps) {
-    const formatarData = (data?: Date | string | null) => {
-        if (!data) return ""; // ou "A definir"
-        return new Date(data).toLocaleDateString("pt-BR");
-    };
-
+export default function ListaVaga() {
     return (
-        <main className='flex flex-col items-center min-h-130 gap-4 py-4 w-[100%] '>
-            {vagas.map((vaga) => (
-                <CardVaga
-                    key={vaga.vagaId}
-                    vagaId={vaga.vagaId}
-                    titulo={vaga.titulo}
-                    periodo={`${formatarData(vaga.dataAbertura)} - ${formatarData(vaga.dataFechamento)}`}
-                    prioridade={vaga.nivelPrioridade}
-                    descricao={vaga.descricao}
-                />
-            ))}
-        </main>
+        <div className='grid grid-cols-1 lg:grid-cols-2 gap-6 w-full mt-4 sm:mt-6'>
+            <Reveal delay={80}><CardVaga /></Reveal>
+            <Reveal delay={160}><CardVaga /></Reveal>
+            <Reveal delay={240}><CardVaga /></Reveal>
+            <Reveal delay={320}><CardVaga /></Reveal>
+        </div>
     );
 }

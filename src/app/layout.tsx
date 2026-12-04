@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
-import { Instrument_Sans, Jost } from "next/font/google";
+import { Instrument_Sans, Jost, Geist } from "next/font/google";
 import "./globals.css";
+import { cn } from "@/lib/utils";
 import { AuthProvider } from "@/context/AuthContext";
 import { Toaster } from "sonner";
 
+const geist = Geist({subsets:['latin'],variable:'--font-sans'});
+
 const instrumentSans = Instrument_Sans({
-  subsets: ["latin"],
   variable: "--font-instrument-sans",
+  subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
 
@@ -25,7 +28,7 @@ export default function RootLayout({children,}: Readonly<{children: React.ReactN
   return (
     <html
       lang="pt-BR"
-      className={`${instrumentSans.variable} ${jost.variable} h-full antialiased`}
+      className={cn("h-full", "antialiased", instrumentSans.variable, jost.variable, "font-sans", geist.variable)}
     >
       <body className="min-h-full flex flex-col bg-[#EDF0F7]">
         <AuthProvider>

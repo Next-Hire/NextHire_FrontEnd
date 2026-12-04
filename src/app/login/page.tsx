@@ -2,9 +2,26 @@
 import GhostFibers from '@/components/reactbits/GhostFibers';
 import './login.css';
 import Image from 'next/image';
+import {useAuth} from "@/context/AuthContext";
+
+export default function LoginPage() {
+    const {
+        email,
+        setEmail,
+        senha,
+        setSenha,
+        loading,
+        erro,
+        handleLogin,
+        usuario,
+    } = useAuth();
+
+    function realizarLogin(e: React.FormEvent) {
+        e.preventDefault();
+        handleLogin();
+    }
 
 
-export default function CadastroPage() {
     return (
         <main className='cadastroPage'>
             <div className='fixed inset-0 -z-10'>
@@ -46,32 +63,36 @@ export default function CadastroPage() {
 
             <section className='containerForm'>
                 <h1 className='titulo text-center place-self-center w-full'>Login</h1>
-                <form className='formularioCadastro'>
+                <form className='formularioCadastro' onSubmit={realizarLogin}>
                     <div className='campoFormulario'>
                         <label className='label' htmlFor='email'>Email:</label>
-                        <input className='input' type='email' id='email' name='email' placeholder='emailfuncionario@vortex.com' />
+                        <input className='input' type='email' id='email' name='email' placeholder='email@email.com' value={email} onChange=
+                            {(e) => setEmail(e.target.value)} />
                     </div>
 
                     <div className='campoFormulario'>
                         <label className='label' htmlFor='senha'>Senha:</label>
-                        <input className='input' type='password' id='senha' name='senha' placeholder='Digite a senha' />
+                        <input className='input' type='password' id='senha' name='senha' placeholder='Digite a senha' value={senha} onChange=
+                            {(e) => setSenha(e.target.value)} />
                     </div>
                     <div className='acoesFormulario'>
                         <button className='botaoEscuro' type='submit'>Entrar</button>
                         <p className='text-center font-(family-name:--font-jost) text-blue-950 mt-4'>Faça login com:</p>
                         <div className='flex flex-row gap-6 justify-center'>
-                            <button className='cursor-pointer bg-white w-10 flex justify-center items-center rounded-md h-10'><Image
+                            <a className='cursor-pointer bg-white w-10 flex justify-center items-center rounded-md h-10' href="https://localhost:7232/api/v1/Autenticacao/google"><Image
                                 src="https://thesvg.org/icons/google/default.svg"
                                 alt="Google"
                                 width={24}
                                 height={24}
-                            /></button>
-                            <button className='cursor-pointer bg-white w-10 flex justify-center items-center rounded-md h-10'>  <Image
+
+                            /></a>
+                            <a className='cursor-pointer bg-white w-10 flex justify-center items-center rounded-md h-10'
+                               href="https://localhost:7232/api/v1/Autenticacao/linkedin">  <Image
                                 src="https://thesvg.org/icons/linkedin/default.svg"
                                 alt="LinkedIn"
                                 width={24}
                                 height={24}
-                            /></button>
+                            /></a>
                         </div>
                         <a href="/cadastro" className='text-center font-(family-name:--font-jost) text-blue-950 my-4 font-semibold underline'>Ainda não tem uma conta? Cadastre-se!</a>
 

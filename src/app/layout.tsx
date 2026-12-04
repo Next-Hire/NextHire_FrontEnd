@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Instrument_Sans, Jost, Geist } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { AuthProvider } from "@/context/AuthContext";
+import { Toaster } from "sonner";
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
@@ -28,7 +30,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={cn("h-full", "antialiased", instrumentSans.variable, jost.variable, "font-sans", geist.variable)}
     >
-      <body className="min-h-full flex flex-col bg-[#EDF0F7]">{children}</body>
+      <body className="min-h-full flex flex-col bg-[#EDF0F7]">
+      <AuthProvider>
+        {/* Necessário colocar para segurar o login e a sessão do usuário com context. */}
+        <Toaster richColors position="top-right" duration={3000}/>
+        {children}
+
+      </AuthProvider>
+      </body>
     </html>
   );
 }

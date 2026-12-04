@@ -206,10 +206,12 @@ export interface EntrevistaEvento {
 export type EtapaEntrevista = "Triagem RH" | "Entrevista com Gestor";
 
 export interface CriarEntrevistaDTO {
-    nomeEntrevistador: string;
-    nomeCandidato: string;
-    etapaEntrevista: EtapaEntrevista;
-    data: Date;
-    horarioInicio: Date;
-    horarioTermino: Date;
-}
+  tituloEntrevista: string;
+  dataInicio: string;
+  dataEncerra: string;
+  processoSeletivoId: number;
+  tipoEntrevistaId: number;
+  linkEntrevista: string;
+  candidatosIds: number[];
+  nomeCandidato: string;
+};

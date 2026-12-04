@@ -29,6 +29,24 @@ export function useProcessoSeletivo() {
         }
     }
 
+    async function listarProcessoSeletivoPorEmpresa(empresaId: number)
+    {
+        try {
+            const response = await processoSeletivoService.listagemProcessoSeletivoPorEmpresa(empresaId)
+            setProcessoSeletivoGET(response)
+        } catch (error: any) {
+                        const mensagemErro =
+                error?.response?.data?.mensagem ||
+                error?.response?.data?.message || //testando tudo que é possivel
+                error?.message ||
+                "Não foi possível encontrar os processos seletivos desta empresa";
+
+            setErro(mensagemErro) 
+            toast.error(mensagemErro)
+            return false;
+        }
+    }
+
     // async function BuscarPorId(id: number) {
     //     try {
     //         const dados = await processoSeletivoService.BuscarPorId(id)
@@ -54,9 +72,6 @@ export function useProcessoSeletivo() {
         try {
             const dados = await processoSeletivoService.BuscarPorId(id)
             setProcessoSeletivoID(dados)
-            // console.log(`Dados da API: \n ${dados.vagaId} \n ${dados.totalCandidatos} \n ${dados.processoSeletivoId} \n ${dados.candidatos.map((varAux) => {
-            //     `${varAux.anotacoes}`
-            // })}`)
             return dados
         }
         catch (error: any) {

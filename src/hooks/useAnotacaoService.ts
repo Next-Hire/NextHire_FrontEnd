@@ -1,57 +1,41 @@
-import { anotacaoPOST } from "@/@types/anotacao";
-import { anotacaoService } from "@/service/comentarioService";
 import { useState } from "react";
 import { toast } from "sonner";
+import { anotacaoService } from "@/service/anotacaoService";
+import {anotacaoPOST, ListarAnotacaoResponse} from "@/@types/anotacao"
 
+export function useAnotacao() {
+  const [carregandoAnotacao, setCarregandoAnotacao] = useState(false);
+  const [erroAnotacao, setErroAnotacao] = useState<string | null>(null);
 
+  async function adicionarAnotacao(
+    payload: anotacaoPOST
+  ): Promise<ListarAnotacaoResponse | undefined> {
+    try {
+      setCarregandoAnotacao(true);
+      setErroAnotacao(null);
 
-export function useAnotacaoService() {
-    // const[anotacao, setAnotacao] = useState<anotacaoPOST>()
-    const[erro, setErro] = useState<string | null>(null)
-    const [loading, setLoading] = useState<boolean>(false)
+      const dados = await anotacaoService.adicionarAnotacao(payload);
+      toast.success("Anotação adicionada com sucesso!");
+      return dados;
+    } catch (error: any) {
+      const mensagemErro =
+        (typeof error?.response?.data === "string" && error.response.data) ||
+        error?.response?.data?.mensagem ||
+        error?.response?.data?.message ||
+        error?.message ||
+        "Não foi possível cadastrar a anotação";
 
-    const [anotacaoComentario, setAnotacaoComentario] = useState<string>('')
-    const [gestorId, setGestorId] = useState<number>(0)
-    const [candidatoId, setCandidatoId] = useState<number>(0)
-    const cadastrarAnotacaoNoCandidato = async (e: React.FormEvent) => {
-        e.preventDefault()
-        setErro(null)
-
-        try {
-            setLoading(true)
-            await anotacaoService.postarAnotacao({
-                conteudo: anotacaoComentario.trim(),
-                gestorId: gestorId,
-                candidatoId: candidatoId
-            })
-
-            toast.success("Anotação cadastrada!")
-            
-
-        } catch (error: any) {
-            const msg = 
-                error.message || 'Erro ao realizar cadastro.'
-
-            setErro(msg)
-            toast.error(msg)
-        }
-
-        finally{
-            setLoading(false)
-        }
+      setErroAnotacao(mensagemErro);
+      toast.error(mensagemErro);
+      return undefined;
+    } finally {
+      setCarregandoAnotacao(false);
     }
+  }
 
-
-    return {
-        cadastrarAnotacaoNoCandidato,
-        anotacaoComentario, 
-        setAnotacaoComentario,
-        candidatoId,
-        setCandidatoId,
-        gestorId,
-        setGestorId,
-        erro,
-        loading
-        
-    }
+  return {
+    adicionarAnotacao,
+    carregandoAnotacao,
+    erroAnotacao,
+  };
 }

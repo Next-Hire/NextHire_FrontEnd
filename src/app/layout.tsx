@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Instrument_Sans, Jost } from "next/font/google";
+import { Instrument_Sans, Jost } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
-
-
 import { Toaster } from "sonner";
-
 
 const instrumentSans = Instrument_Sans({
   subsets: ["latin"],
@@ -24,21 +21,18 @@ export const metadata: Metadata = {
   description: "Plataforma de recrutamento, vagas e entrevistas",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({children,}: Readonly<{children: React.ReactNode;}>) {
   return (
     <html
-      lang="en"
+      lang="pt-BR"
       className={`${instrumentSans.variable} ${jost.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#EDF0F7]">
-        <AuthProvider> 
-        {/* Necessário colocar para segurar o login e a sessão do usuário com context. */}
-        <Toaster richColors position="top-right" duration={3000}/>
-        {children}
-
+        <AuthProvider>
+          <Toaster richColors position="top-right" duration={3000} />
+          {children}
         </AuthProvider>
-        
-        </body>
+      </body>
     </html>
   );
 }

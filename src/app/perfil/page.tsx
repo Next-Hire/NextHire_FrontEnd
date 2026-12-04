@@ -55,6 +55,11 @@ export default function PerfilPage() {
                                         <p className="info">Localidade</p>
                                         <p className="font-(family-name:--font-jost) text-lg break-words">São Paulo</p>
                                     </div>
+                                    <div className="min-w-0">
+                                        <p className="info">Formação acadêmica</p>
+                                        <p className="font-(family-name:--font-jost) text-lg break-words">Técnico em desenvolvimentos de Sistemas</p>
+                                        <p className="font-(family-name:--font-jost) text-sm text-gray-500 font-medium">2025-2026</p>
+                                    </div>
                                 </div>
                                 <div>
                                     <p className="info">Resumo Profissional</p>

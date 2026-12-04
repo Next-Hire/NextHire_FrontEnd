@@ -1,13 +1,13 @@
 "use client";
 
-import { Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import Header from '@/components/header/header';
 import ModalQuestionario, {
     type PerguntaQuestionario,
 } from '@/components/modalQuestionario/modalQuestionario';
-import './criarVaga.css';
+import './formVaga.css';
 
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -70,11 +70,8 @@ interface CompetenciaSelecionada {
     nivel: number;
 }
 
-function CriarVagaContent() {
+export default function FormVaga({ vagaId = null }: { vagaId?: number | null }) {
     const router = useRouter();
-    const searchParams = useSearchParams();
-    const idParam = searchParams.get('id');
-    const vagaId = idParam ? Number(idParam) : null;
     const modoEdicao = vagaId !== null && Number.isInteger(vagaId) && vagaId > 0;
 
     const [tituloVaga, setTituloVaga] = useState('');
@@ -762,13 +759,5 @@ function CriarVagaContent() {
                 onAprovar={handleAprovarQuestionario}
             />
         </main>
-    );
-}
-
-export default function CriarVagaPage() {
-    return (
-        <Suspense fallback={<div className="p-8 text-center">Carregando...</div>}>
-            <CriarVagaContent />
-        </Suspense>
     );
 }

@@ -77,7 +77,7 @@ export default function DetalheVagaPage() {
                 <button
                     type='button'
                     className="botaoClaro"
-                    onClick={() => router.push(`/criar-vaga?id=${vagaId}`)}
+                    onClick={() => router.push(`/formulario-vaga/${vagaId}`)}
                 >
                     Editar vaga
                     <SquarePen size={24} />

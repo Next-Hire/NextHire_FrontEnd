@@ -3,7 +3,6 @@
 import GhostFibers from '@/components/ghostfibers/GhostFibers';
 import './cadastro.css';
 import { useState } from 'react';
-import { usuarioService } from '@/service/usuarioService';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { useUsuario } from '@/hooks/useUsuarioService'; 

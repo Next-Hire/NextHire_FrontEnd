@@ -3,9 +3,23 @@ import GhostFibers from '@/components/reactbits/GhostFibers';
 import './cadastro.css';
 import Image from 'next/image';
 import Reveal from '@/components/Reveal';
-
+import { useUsuario } from '@/hooks/useUsuarioService'; 
 
 export default function CadastroPage() {
+ const {
+    nome,
+    setNome,
+    email,
+    setEmail,
+    senha,
+    setSenha,
+    confirmarSenha,
+    setConfirmarSenha,
+    erro,
+    loading,
+    cadastrarCandidato,
+  } = useUsuario();
+
     return (
         <main className='cadastroPage'>
             <div className='fixed inset-0 -z-10'>
@@ -48,25 +62,25 @@ export default function CadastroPage() {
             <section className='containerForm'>
                 <Reveal delay={0} className='w-full flex flex-col items-center gap-3 lg:gap-4'>
                     <h1 className='titulo text-center place-self-center w-full'>Cadastro</h1>
-                    <form className='formularioCadastro'>
+                    <form className='formularioCadastro' onSubmit={cadastrarCandidato}>
                         <div className='campoFormulario'>
                             <label className='label' htmlFor='nome'>Nome:</label>
-                            <input className='input' type='text' id='nome' name='nome' placeholder='Seu nome aqui' />
+                            <input className='input' type='text' id='nome' name='nome' value={nome} onChange={(e) => setNome(e.target.value)} placeholder='Seu nome aqui' />
                         </div>
 
                         <div className='campoFormulario'>
                             <label className='label' htmlFor='email'>Email:</label>
-                            <input className='input' type='email' id='email' name='email' placeholder='emailfuncionario@vortex.com' />
+                            <input className='input' type='email' id='email' name='email' value={email} onChange={(e) => setEmail(e.target.value)} placeholder='emailfuncionario@vortex.com' />
                         </div>
 
                         <div className='campoFormulario'>
                             <label className='label' htmlFor='senha'>Senha:</label>
-                            <input className='input' type='password' id='senha' name='senha' placeholder='Digite a senha' />
+                            <input className='input' type='password' id='senha' name='senha' value={senha} onChange={(e) => setSenha(e.target.value)} placeholder='Digite a senha' />
                         </div>
 
                         <div className='campoFormulario'>
                             <label className='label' htmlFor='confirmarSenha'>Confirmar Senha:</label>
-                            <input className='input' type='password' id='confirmarSenha' name='confirmarSenha' placeholder='Insira novamente a senha' />
+                            <input className='input' type='password' id='confirmarSenha' name='confirmarSenha' value={confirmarSenha} onChange={(e) => setConfirmarSenha(e.target.value)} placeholder='Insira novamente a senha' />
                         </div>
                         <div className='acoesFormulario'>
                             <button className='botaoEscuro' type='submit'>Cadastrar</button>

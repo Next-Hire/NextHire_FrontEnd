@@ -59,7 +59,7 @@ export interface InformacaoCandidatoDTO {
     resumo: string,
     contato: string[],
     endereco: string,
-    habilidades: string[],
+    habilidade: string[],
     situacaoProfissional: estadoProfissional
 }
 
@@ -84,7 +84,7 @@ export const curriculoService = {
     },
 
     async buscarInformacaoCandidato(candId: number) : Promise<InformacaoCandidatoDTO>{
-        const {data} = await api.get<InformacaoCandidatoDTO>(`InformacaoCandidato/${candId}`)
+        const {data} = await api.get<InformacaoCandidatoDTO>(`InformacaoCandidato/candidato/${candId}`)
         console.log(`eee ${data}`)
         return data
     },

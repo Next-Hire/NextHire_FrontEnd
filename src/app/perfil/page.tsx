@@ -1,33 +1,42 @@
 "use client";
 
-import Header from "@/components/header/header";
+import Header from "@/components/headerCandidato/headerCandidato";
 import './perfil.css';
 import { ArrowDownToLine, FileText, UserRound } from 'lucide-react';
 import { useRouter } from "next/navigation";
-import { useCurriculo } from "@/hooks/useCurriculoService";
+// import { useCurriculo } from "@/hooks/useCurriculoService"useCurriculoB2
 import { useEffect } from "react";
-
+import { useCurriculoB2 } from "@/hooks/testeServiceHooksINFO";
+import { useAuth } from "@/context/AuthContext"
 export default function PerfilPage() {
 
     const router = useRouter();
-
+    const {
+        usuario
+    } = useAuth()
     const 
-    {   curriculoCandidato,
-         erro,
-          listarCurriculoPorCandidato,
-           setCurriculoCandidato,
+    {   
+        // curriculoCandidato,
+        //  erro,
+        //   listarCurriculoPorCandidato,
+        //    setCurriculoCandidato,
             setErro,
              InformacaoCandidato,
               listarCurriculoPorCandidatoViaInformacaoCandidato,
                setInformacaoCandidato
-            } = useCurriculo()
+            } = useCurriculoB2()
 
-            let usuarioId = 1
+            let usuarioId = 11
+            useEffect(() => {
+
+                listarCurriculoPorCandidatoViaInformacaoCandidato(usuarioId)
+            }, [])
             useEffect(() => {
                 setTimeout(() => {
-                    listarCurriculoPorCandidatoViaInformacaoCandidato(usuarioId)
-                    console.log(`testeCandID: ${InformacaoCandidato?.candidatoId}`)
-                }, 5500);
+                    console.log(`testeCandID: ${InformacaoCandidato?.emailCandidato}`)
+                    console.log(`testeCandID: ${InformacaoCandidato?.nomeCandidato}`)
+                    
+                }, 5000);
             })
 
 
@@ -43,8 +52,8 @@ export default function PerfilPage() {
                             <UserRound size={40} color="#162456" />
                         </div>
                         <div className="flex flex-col min-w-0">
-                        <h4 className="nomeUsuario">{InformacaoCandidato?.nomeCandidato}</h4>
-                        <p className="emailUsuario">{InformacaoCandidato?.emailCandidato}</p> 
+                        <h4 className="nomeUsuario">{usuario?.nome}</h4>
+                        <p className="emailUsuario">{usuario?.email}</p> 
 
                             {/* <h4 className="nomeUsuario">Fulano</h4>
                             <p className="emailUsuario">Fulano@gmail.com</p> */}
@@ -63,11 +72,11 @@ export default function PerfilPage() {
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-5">
                                     <div className="flex flex-col min-w-0">
                                         <p className="info">Nome</p>
-                                        <p className="font-(family-name:--font-jost) text-lg break-words">{InformacaoCandidato?.nomeCandidato}</p>
+                                        <p className="font-(family-name:--font-jost) text-lg break-words">{usuario?.nome}</p>
                                     </div>
                                     <div className="min-w-0">
                                         <p className="info">Email</p>
-                                        <p className="font-(family-name:--font-jost) text-lg break-all sm:break-normal">{InformacaoCandidato?.emailCandidato}</p>
+                                        <p className="font-(family-name:--font-jost) text-lg break-all sm:break-normal">{usuario?.email}</p>
                                     </div>
                                     <div className="min-w-0">
                                         <p className="info">Telefone</p>
@@ -91,9 +100,9 @@ export default function PerfilPage() {
                             <div className="flex flex-col gap-2">
                                 <p className="info">Habilidades</p>
                                 <div className="flex flex-wrap gap-2">
-                                    {/* {InformacaoCandidato?.habilidades.map((varAux) => 
+                                     {InformacaoCandidato?.habilidade.map((varAux) => 
                                     <span className="tagHabilidade">{varAux}</span>
-                                    )} */}
+                                )} 
                                     {/* <span className="tagHabilidade">
                                         Trabalho em equipe
                                     </span>

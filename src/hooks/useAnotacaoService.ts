@@ -18,12 +18,14 @@ export function useAnotacao() {
       toast.success("Anotação adicionada com sucesso!");
       return dados;
     } catch (error: any) {
-      const mensagemErro =
+      let mensagemErro =
         (typeof error?.response?.data === "string" && error.response.data) ||
         error?.response?.data?.mensagem ||
         error?.response?.data?.message ||
         error?.message ||
         "Não foi possível cadastrar a anotação";
+        if(error?.response.status === 403)
+          mensagemErro = "Proibido ne"
 
       setErroAnotacao(mensagemErro);
       toast.error(mensagemErro);

@@ -1,0 +1,21 @@
+@reference "../globals.css";
+
+.homeStatsCard {
+    @apply flex w-full flex-col items-center gap-8 rounded-xl border border-blue-950/10 bg-white p-7 shadow-md sm:p-10;
+}
+
+.homeStatsGrid {
+    @apply grid w-full grid-cols-1 gap-6 pt-2 sm:grid-cols-3 sm:gap-4;
+}
+
+.homeStatItem {
+    @apply flex flex-col items-center justify-center gap-1 px-3 text-center;
+}
+
+.homeStatValue {
+    @apply bg-linear-to-b from-[#0A39B8] to-indigo-500 bg-clip-text text-4xl font-bold text-transparent sm:text-5xl font-(family-name:--font-instrument-sans);
+}
+
+.homeStatLabel {
+    @apply text-base font-semibold text-blue-950 sm:text-lg font-(family-name:--font-jost);
+}

@@ -8,7 +8,6 @@ export interface candidatoPOST {
 }
 
 export interface FuncionarioPOST {
-    //tem que passar empresaId quando for fazer post de funcionario
     nome: string,
     email: string,
     cargo: number
@@ -27,16 +26,10 @@ export interface UsuarioGET {
     tipoUsuario: number
 }
 
-
-
-
-
 export interface LoginRequest {
     email: string,
     senha: string
 }
-
-
 
 export const usuarioService = {
     async buscarUsuarioPorCandidatoId(candidatoId: string): Promise<UsuarioGET> {
@@ -47,6 +40,13 @@ export const usuarioService = {
     async buscarUsuariosCandidatos(): Promise<UsuarioGET> {
         const {data} = await api.get<UsuarioGET>(`Usuario/candidatos/`)
         return data
+    },
+
+    async buscarQuantidadeCandidatos(): Promise<number> {
+        const { data } = await api.get<{ totalCandidatos: number }>(
+            "Usuario/estatisticas/candidatos"
+        );
+        return Number(data?.totalCandidatos ?? 0);
     },
 
     async buscarUsuarioPorEmail(email: string): Promise<UsuarioGET>{

@@ -8,11 +8,12 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useCurriculoB2 } from "@/hooks/testeServiceHooksINFO";
 import { useAuth } from "@/context/AuthContext"
+import { formatarDataNascimento } from "@/utils/dataUtils";
 export default function PerfilPage() {
 
     const router = useRouter();
     const {
-        usuario
+        usuario, loading
     } = useAuth()
     const 
     {   
@@ -26,19 +27,12 @@ export default function PerfilPage() {
                setInformacaoCandidato
             } = useCurriculoB2()
 
-            let usuarioId = 11
             useEffect(() => {
+                if(!usuario?.usuarioId)
+                    return
 
-                listarCurriculoPorCandidatoViaInformacaoCandidato(usuarioId)
-            }, [])
-            useEffect(() => {
-                setTimeout(() => {
-                    console.log(`testeCandID: ${InformacaoCandidato?.emailCandidato}`)
-                    console.log(`testeCandID: ${InformacaoCandidato?.nomeCandidato}`)
-                    
-                }, 5000);
-            })
-
+                listarCurriculoPorCandidatoViaInformacaoCandidato(usuario?.usuarioId)
+            }, [usuario?.usuarioId])
 
             
     return (
@@ -54,9 +48,6 @@ export default function PerfilPage() {
                         <div className="flex flex-col min-w-0">
                         <h4 className="nomeUsuario">{usuario?.nome}</h4>
                         <p className="emailUsuario">{usuario?.email}</p> 
-
-                            {/* <h4 className="nomeUsuario">Fulano</h4>
-                            <p className="emailUsuario">Fulano@gmail.com</p> */}
                         </div>
                     </section>
 
@@ -84,7 +75,7 @@ export default function PerfilPage() {
                                     </div>
                                     <div className="min-w-0">
                                         <p className="info">Data de Nascimento</p>
-                                        <p className="font-(family-name:--font-jost) text-lg">{InformacaoCandidato?.telefone}</p> 
+                                        <p className="font-(family-name:--font-jost) text-lg">{formatarDataNascimento(InformacaoCandidato?.dataNascimento)}</p> 
                                         {/* e */}
                                     </div>
                                     <div className="min-w-0">
@@ -101,20 +92,9 @@ export default function PerfilPage() {
                                 <p className="info">Habilidades</p>
                                 <div className="flex flex-wrap gap-2">
                                      {InformacaoCandidato?.habilidade.map((varAux) => 
-                                    <span className="tagHabilidade">{varAux}</span>
+                                    <span className="tagHabilidade" key={`${varAux}`}>{varAux}</span>
                                 )} 
-                                    {/* <span className="tagHabilidade">
-                                        Trabalho em equipe
-                                    </span>
-                                    <span className="tagHabilidade">
-                                        C#
-                                    </span>
-                                    <span className="tagHabilidade">
-                                        Sql Server
-                                    </span>
-                                    <span className="tagHabilidade">
-                                        Comunicação
-                                    </span> */}
+                              
                                 </div>
                             </div>
                             <div className="flex flex-col gap-2">

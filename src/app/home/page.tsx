@@ -18,7 +18,7 @@ export default function CadastroPage() {
     return (
         <main className='flex flex-col justify-center overflow-x-hidden min-h-dvh bg-linear-to-t from-blue-700/25 to-blue-500/0'>
             <Header />
-            <section className='relative isolate overflow-hidden flex flex-col justify-center items-center min-h-[90dvh] w-full px-4 py-12 sm:px-6 lg:px-0 lg:py-0'>
+            <section className='relative isolate overflow-hidden flex flex-col justify-center items-center min-h-[76dvh] w-full px-4 py-12 sm:px-6 lg:px-0 lg:py-0'>
                 <div className='absolute inset-0 -z-10'>
                     <LightRays
                         raysOrigin="top-center"

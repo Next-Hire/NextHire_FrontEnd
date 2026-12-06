@@ -4,6 +4,7 @@ import { ArrowRight, CircleX, Logs, Undo2 } from "lucide-react";
 import "./header.css";
 
 import { useState } from 'react';
+import Link from "next/link";
 
 
 export default function Header() {
@@ -39,16 +40,12 @@ export default function Header() {
                             <Undo2 className="w-6 h-6 cursor-pointer text-blue-950" />
                         </div>
                         <div className="flex flex-col justify-around h-70">
-
-
-
-                            <h2 className="font-(family-name:--font-instrument-sans) text-2xl font-bold text-blue-950">Início</h2>
-
-                            <h2 className="font-(family-name:--font-instrument-sans) text-2xl font-bold text-blue-950">Minhas vagas</h2>
-                            <h2 className="font-(family-name:--font-instrument-sans) text-2xl font-bold text-blue-950">Perfil</h2>
-                            <h2 className="font-(family-name:--font-instrument-sans) text-2xl font-bold text-blue-950">Login</h2>
+                            <Link href="/home"><h2 className="font-(family-name:--font-instrument-sans) text-2xl font-bold text-blue-950">Início</h2></Link>
+                            <Link href="/minhas-vagas"><h2 className="font-(family-name:--font-instrument-sans) text-2xl font-bold text-blue-950">Minhas vagas</h2></Link>
+                            <Link href="/perfil"><h2 className="font-(family-name:--font-instrument-sans) text-2xl font-bold text-blue-950">Perfil</h2></Link>
+                            <Link href="/login"><h2 className="font-(family-name:--font-instrument-sans) text-2xl font-bold text-blue-950">Login</h2></Link>
                         </div>
-                        <a className="text-blue-950 font-bold font-(family-name:--font-jost) flex flex-row gap-4 underline text-xl" href="/cadastro">Cadastrar-se <ArrowRight /></a>
+                        <a className="text-blue-950 font-bold font-(family-name:--font-jost) flex flex-row gap-1 underline text-xl items-center" href="/login">Sair <ArrowRight /></a>
                     </aside>
                 </div>
             </div>

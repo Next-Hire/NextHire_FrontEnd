@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { Clock, HelpCircle, X } from 'lucide-react';
 import './questionarioRespondido.css';
+import { useRouter } from "next/navigation";
 
 const emptySubscribe = () => () => { };
 
@@ -25,6 +26,19 @@ export default function QuestionarioRespondido() {
         document.addEventListener('keydown', handleKeyDown);
         return () => document.removeEventListener('keydown', handleKeyDown);
     }, [aberto]);
+
+    const router = useRouter();
+
+    const irParaVagas = () => {
+        setAberto(false);
+        router.push("/minhas-vagas");
+    };
+
+    const irParaInicio = () => {
+        setAberto(false);
+        router.push("/home");
+    };
+    
 
     const modal = (
         <div
@@ -66,14 +80,14 @@ export default function QuestionarioRespondido() {
                 <div className='flex flex-col gap-3 pt-4 border-t border-blue-950/15'>
                     <button
                         type='button'
-                        onClick={() => setAberto(false)}
+                        onClick={irParaVagas}
                         className='botaoEscuro w-full! h-11! text-sm sm:text-base cursor-pointer'
                     >
                         Visualizar minhas vagas
                     </button>
                     <button
                         type='button'
-                        onClick={() => setAberto(false)}
+                        onClick={irParaInicio}
                         className='botaoClaro w-full! h-11! text-sm sm:text-base cursor-pointer'
                     >
                         Ir para o início

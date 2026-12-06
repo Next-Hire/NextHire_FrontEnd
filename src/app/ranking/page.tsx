@@ -15,6 +15,7 @@ import {
     SelectPopup,
     SelectItem,
 } from "@/components/select/select";
+import ModalDetalhesCandidato from "@/components/modalDetalhesCandidato/modalDetalhesCandidato";
 
 type Candidato = {
     id: string;
@@ -237,19 +238,19 @@ export default function RankingPage() {
     // vai retornar o candidato pesquisado relacionando ao filtro
     const candidatosFiltrados = useMemo(() => {
         const termo = pesquisa.trim().toLowerCase();
-    
+
         const listaPorNome = CANDIDATOS_MOCK.filter((candidato) =>
             candidato.nome.toLowerCase().includes(termo)
         );
-    
+
         if (filter === "Hard-skill") {
             return [...listaPorNome].sort((a, b) => b.hardSkill - a.hardSkill);
         }
-    
+
         if (filter === "Soft-skill") {
             return [...listaPorNome].sort((a, b) => b.softSkill - a.softSkill);
         }
-    
+
         return [...listaPorNome].sort((a, b) => a.posicao - b.posicao);
     }, [pesquisa, filter]); // nesse caso só vai mudar caso a pesquisa ou o filter mudarem
 
@@ -274,6 +275,8 @@ export default function RankingPage() {
             [candidatoSelecionado.id]: avaliacaoAtual,
         }));
     };
+
+    const [modalAberto, setModalAberto] = useState(false);
 
     return (
         <>
@@ -315,6 +318,9 @@ export default function RankingPage() {
                                             {candidatoSelecionado.nome}
                                         </h2>
                                     </div>
+                                    <button type="button" onClick={() => setModalAberto(true)} className="botaoClaro">
+                                        Mais informações
+                                    </button>
                                 </div>
 
                                 {/* Gráficos de pontuação */}
@@ -504,6 +510,12 @@ export default function RankingPage() {
                             </div>
                         </section>
                     </section>
+                    
+                    <ModalDetalhesCandidato
+                            aberto={modalAberto}
+                            onClose={() => setModalAberto(false)}
+                            candidato={candidatoSelecionado}
+                        />
                 </div>
             </main>
         </>

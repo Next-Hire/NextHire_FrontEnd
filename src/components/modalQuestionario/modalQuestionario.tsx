@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { MoveRight, X } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 export type PerguntaQuestionario = {
     id: string;
@@ -56,9 +57,11 @@ export default function ModalQuestionario({
     const [perguntas] =
         useState<PerguntaQuestionario[]>(PERGUNTAS_INICIAIS_MOCK);
 
+    const router = useRouter();
+
     const handleAprovar = () => {
         onAprovar?.(perguntas);
-        onClose();
+        router.push("/vagas");
     };
 
     return (

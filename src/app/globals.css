@@ -170,7 +170,7 @@
 }
 
 .botaoClaro {
-  @apply flex flex-row justify-center items-center w-auto h-auto h-10 gap-2 font-(family-name:--font-instrument-sans) text-blue-950 font-semibold border-2 rounded-lg px-6 py-1 border-blue-950 text-shadow-sm hover:animate-pulse;
+  @apply flex flex-row justify-center items-center w-auto h-auto h-10 gap-2 font-(family-name:--font-instrument-sans) text-blue-950 font-semibold border-2 rounded-lg px-6 py-1 border-blue-950 text-shadow-sm cursor-pointer hover:animate-pulse;
 }
 
 .label {

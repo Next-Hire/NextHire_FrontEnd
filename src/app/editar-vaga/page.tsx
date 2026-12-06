@@ -41,7 +41,7 @@ export default function CriarVagaPage() {
             <Header />
             <section className='sectionCriarVaga'>
                 <div className='w-full pl-38 pb-8'>
-                    <h1 className='titulo'>Adicionar nova vaga</h1>
+                    <h1 className='titulo'>Editar vaga</h1>
                 </div>
                 <div className='secaoFormVaga'>
 

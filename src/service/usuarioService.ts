@@ -108,7 +108,7 @@ export const usuarioService = {
 
     async atualizarCandidato(candidatoId: number, dados: CandidatoPATCH) {
         try {
-            const response = await api.patch(`Usuairo/nulo/${candidatoId}`, dados)
+            const response = await api.patch(`Usuario/nulo/${candidatoId}`, dados)
             return response
         } catch (error: any) {
                         const message = 

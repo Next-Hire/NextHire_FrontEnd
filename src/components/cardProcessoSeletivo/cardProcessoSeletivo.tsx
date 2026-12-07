@@ -49,7 +49,7 @@ export default function CardProcessoSeletivo({ prioridade_vaga_enum }: CardProps
         <h4 className="font-semibold text-xl sm:text-2xl text-blue-950 min-w-0 wrap-break-word">
           Desenvolvedor Full-Stack
         </h4>
-        
+
         <div className={`${estiloAtual.fundo} rounded-lg flex items-center justify-center text-md font-semibold px-4 py-1 text-center whitespace-nowrap font-(family-name:--font-jost)`}>
           <p
             className={`${estiloAtual.corTexto} `}
@@ -59,7 +59,7 @@ export default function CardProcessoSeletivo({ prioridade_vaga_enum }: CardProps
         </div>
       </div>
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-6">
         <div className="font-semibold text-base text-gray-600 space-y-1 font-(family-name:--font-jost)">
           <p>
             Setor: <span className="font-medium">Tecnologia da informação</span>
@@ -72,19 +72,15 @@ export default function CardProcessoSeletivo({ prioridade_vaga_enum }: CardProps
           </p>
         </div>
 
-        <div className="flex gap-1 items-center underline">
-          <Link href="/ranking" className="text-base font-medium font-(family-name:--font-jost) text-blue-950">
-            Ver detalhes do processo
-          </Link>
-          <MoveRight strokeWidth={1.6} color="#162456" className="w-4 h-4 shrink-0" /> 
+        <div className="flex flex-col gap-2 ">
+          <button className="botaoEscuro" onClick={() => window.location.href = '/ranking'}>
+            Detalhes do processo
+          </button>
+          <button className="botaoClaro" onClick={() => window.location.href = '/detalhe-vaga'}>
+            Detalhes da vaga
+          </button>
         </div>
 
-        <div className="flex gap-1 items-center underline">
-          <Link href="/detalhe-vaga" className="text-base font-medium font-(family-name:--font-jost) text-[#7D8EC4]">
-            Ver detalhes da vaga
-          </Link>
-          <MoveRight strokeWidth={1.6} color="#7D8EC4" className="w-4 h-4 shrink-0" />
-        </div>
       </div>
     </article>
   );

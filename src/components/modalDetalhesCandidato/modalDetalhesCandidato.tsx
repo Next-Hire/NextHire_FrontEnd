@@ -402,16 +402,7 @@ export default function ModalDetalhesCandidato({
 
                 {/* Abas principais */}
                 <div className="flex flex-wrap items-center gap-2.5">
-                    <button
-                        type="button"
-                        onClick={() => setAbaAtiva('questionario')}
-                        className={`px-4 py-2 rounded-lg text-sm font-semibold font-(family-name:--font-instrument-sans) transition-colors cursor-pointer ${abaAtiva === 'questionario'
-                            ? 'bg-blue-950 text-white'
-                            : 'bg-white text-blue-950 border border-blue-950/30 hover:bg-blue-50/50'
-                            }`}
-                    >
-                        Questionário
-                    </button>
+
 
                     <button
                         type="button"
@@ -422,6 +413,15 @@ export default function ModalDetalhesCandidato({
                             }`}
                     >
                         Sobre o candidato
+                    </button><button
+                        type="button"
+                        onClick={() => setAbaAtiva('questionario')}
+                        className={`px-4 py-2 rounded-lg text-sm font-semibold font-(family-name:--font-instrument-sans) transition-colors cursor-pointer ${abaAtiva === 'questionario'
+                            ? 'bg-blue-950 text-white'
+                            : 'bg-white text-blue-950 border border-blue-950/30 hover:bg-blue-50/50'
+                            }`}
+                    >
+                        Questionário
                     </button>
                 </div>
 

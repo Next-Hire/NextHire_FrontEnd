@@ -25,6 +25,7 @@ import {
     Video,
     Briefcase,
     X,
+    ClipboardPen,
 } from 'lucide-react';
 import { Calendar, CalendarDayButton } from '@/components/calendario/calendar';
 import {
@@ -354,30 +355,11 @@ export default function EntrevistaPage() {
 
                                     <button
                                         type='button'
-                                        onClick={() =>
-                                            copiarLinkMeet(
-                                                entrevistaSelecionada.linkMeet
-                                            )
-                                        }
                                         className='botaoClaro'
+                                        onClick={() => window.location.href = '/anotacoes-entrevista'}
                                     >
-                                        {copiado ? (
-                                            <>
-                                                <Check className='w-4 h-4 text-blue-950' />
-                                                <span className='text-blue-950'>
-                                                    Link da sala copiado!
-                                                </span>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Copy className='w-4 h-4' />
-                                                <span className='text-xs'>
-                                                    {
-                                                        entrevistaSelecionada.linkMeet
-                                                    }
-                                                </span>
-                                            </>
-                                        )}
+                                        <ClipboardPen />
+                                        Anotações da entrevista
                                     </button>
                                 </div>
                             </div>

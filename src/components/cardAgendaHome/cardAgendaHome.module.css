@@ -1,0 +1,22 @@
+@reference "../../app/globals.css";
+
+.mainCardAgendaHome{
+    @apply flex flex-col gap-4 ;
+}
+
+.linhaHorizontal{
+    @apply w-[90%] border-t-1 border-t-blue-950 self-center;
+}
+
+.infosAgenda{
+    @apply flex gap-2 items-center pl-5;
+
+    .textoInfos{
+        @apply flex gap-2 text-base font-(family-name:--font-jost);
+    }
+}
+
+.userCircle{
+    @apply flex  justify-center items-center min-w-10 h-10 bg-blue-100 rounded-full text-xl text-blue-950 font-semibold border border-1 border-blue-950;
+}
+

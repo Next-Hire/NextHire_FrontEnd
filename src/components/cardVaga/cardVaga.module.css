@@ -1,0 +1,34 @@
+@reference "../../app/globals.css";
+
+
+.mainCardVaga {
+    @apply flex flex-col bg-white rounded-lg w-4/5 shadow-md overflow-hidden transition-all duration-300;
+}
+
+.cardVaga {
+    @apply flex items-center justify-around min-h-18 w-full cursor-pointer;
+}
+
+.tituloCardVaga {
+    @apply w-[44%] line-clamp-2 font-(family-name:--font-instrument-sans) text-base text-blue-950 font-semibold;
+}
+
+.periodoCardVaga {
+    @apply w-62 flex flex-row items-center gap-2 text-sm font-semibold font-(family-name:--font-jost) text-blue-950;
+}
+
+.cardVagaAberto {
+    @apply border-t border-blue-950/15 bg-blue-50/40 px-10 py-5 text-blue-950 font-(family-name:--font-jost);
+}
+
+.subtituloCardVagaAberto {
+    @apply font-(family-name:--font-instrument-sans) text-base text-blue-950 font-semibold;
+}
+
+.txtCardVagaAberto {
+    @apply text-sm leading-relaxed text-blue-950/85;
+}
+
+.linkCardVagaAberto {
+    @apply flex flex-row gap-2 items-center w-44 underline text-shadow-sm;
+}

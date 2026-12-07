@@ -1,0 +1,21 @@
+@reference "../globals.css";
+
+.scrollFiltros {
+    @apply w-full overflow-x-auto pb-2.5 my-4 sm:my-5;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-blue-950) var(--color-blue-100);
+}
+
+.scrollFiltros::-webkit-scrollbar {
+    height: 6px;
+}
+
+.scrollFiltros::-webkit-scrollbar-track {
+    background: var(--color-blue-100);
+    border-radius: 9999px;
+}
+
+.scrollFiltros::-webkit-scrollbar-thumb {
+    background: var(--color-blue-950);
+    border-radius: 9999px;
+}

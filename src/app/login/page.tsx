@@ -51,14 +51,16 @@ export default function LoginPage() {
             <input className='input' type='email' id='email' name='email' placeholder='emailfuncionario@vortex.com' />
           </div>
 
-          <div className='flex flex-col justify-between h-18'>
-            <label className='labelLogin' htmlFor='senha'>Senha:</label>
-            <input className='input' type='password' id='senha' name='senha' placeholder='Digite a senha' />
+          <div className='flex flex-col gap-2'>
+            <div className='flex flex-col justify-between h-18'>
+              <label className='labelLogin' htmlFor='senha'>Senha:</label>
+              <input className='input' type='password' id='senha' name='senha' placeholder='Digite a senha' />
+            </div>
+            <a className='linkAdministrador' href='/enviar-email'>Esqueceu a senha?</a>
           </div>
 
           <div className='flex flex-col gap-3 mt-5'>
             <button className='botaoLogin' type='button' onClick={() => window.location.href = '/home'}>Entrar</button>
-            <a className='linkAdministrador' href='/login'>Esqueceu a senha?</a>
           </div>
         </form>
       </section>

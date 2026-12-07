@@ -5,86 +5,19 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext"; // Ajuste o caminho conforme seu projeto
 import {
-  AtualizarInformacaoCandidatoDTO,
-  ContatoDTO,
-  FormacaoAcademicaDTO,
-  IdiomaDTO,
-  InformacaoCandidatoResponseDTO,
-  SituacaoProfissional,
+ 
   informacaoCandidatoService,
 } from "@/service/infoCandidatoService";
-import { curriculoService } from "@/service/curriculoServiceGroq";
+
+import { FormacaoAcademicaDTO, IdiomaDTO, ContatoDTO, SituacaoProfissional, AtualizarInformacaoCandidatoDTO, AdicionarInformacaoCandidatoDTO,InformacaoCandidatoResponseDTO  } from "@/@types/infoCandidatoTypes";
+
+
+import { curriculoService } from "@/service/curriculoService";
 import { CandidatoPATCH, usuarioService } from "@/service/usuarioService";
+import { MESES_MAP, PerfilFormState, FORMACAO_VAZIA, ESTADO_INICIAL, FormacaoItem } from "@/@types/curriculoTypes";
 
-export interface FormacaoItem {
-  id: string;
-  curso: string;
-  instituicao: string;
-  tipoDeEscolaridade: string;
-  dataInicio: string;
-  dataFim: string;
-}
-
-export interface PerfilFormState {
-  nomeCompleto: string;
-  email: string;
-  telefone: string;
-  dataNascimento: string;
-  localidade: string;
-  situacaoProfissional: SituacaoProfissional;
-  idioma: string;
-  formacoes: FormacaoItem[];
-  contato: string;
-  resumoProfissional: string;
-  habilidades: string[];
-  nomeArquivoPdf: string;
-}
-
-export const FORMACAO_VAZIA: Omit<FormacaoItem, "id"> = {
-  curso: "",
-  instituicao: "",
-  tipoDeEscolaridade: "Técnico",
-  dataInicio: "",
-  dataFim: "",
-};
-
-const ESTADO_INICIAL: PerfilFormState = {
-  nomeCompleto: "",
-  email: "",
-  telefone: "",
-  dataNascimento: "",
-  localidade: "",
-  situacaoProfissional: "desempregado",
-  idioma: "",
-  formacoes: [],
-  contato: "",
-  resumoProfissional: "",
-  habilidades: [],
-  nomeArquivoPdf: "",
-};
-
-const MESES_MAP: Record<string, string> = {
-  jan: "01",
-  fev: "02",
-  feb: "02",
-  mar: "03",
-  abr: "04",
-  apr: "04",
-  mai: "05",
-  may: "05",
-  jun: "06",
-  jul: "07",
-  ago: "08",
-  aug: "08",
-  set: "09",
-  sep: "09",
-  out: "10",
-  oct: "10",
-  nov: "11",
-  dez: "12",
-  dec: "12",
-};
-
+ 
+ 
 function paraInputDate(valor?: string): string {
   if (!valor) return "";
   const limpo = valor.trim();

@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 import { processoSeletivoService } from "@/service/processoSeletivoService";
 import { lerProcessoSeletivoDTO } from "@/@types/processoTypes";
 import { toast } from "sonner";
-import { PainelProcessoSeletivoDTO } from "@/service/candidatoProcessoSeletivoService";
+import { PainelProcessoSeletivoDTO } from "@/@types/candidatoProcessoSeletivo";
 
 export function useProcessoSeletivo() {
     const [processoSeletivoGET, setProcessoSeletivoGET] = useState<lerProcessoSeletivoDTO[]>([])

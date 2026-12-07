@@ -2,8 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
+
+import { FormacaoAcademicaDTO, IdiomaDTO, ContatoDTO, SituacaoProfissional, AtualizarInformacaoCandidatoDTO, AdicionarInformacaoCandidatoDTO,InformacaoCandidatoResponseDTO  } from "@/@types/infoCandidatoTypes";
+
+
 import {
-  InformacaoCandidatoResponseDTO,
   informacaoCandidatoService,
 } from "@/service/infoCandidatoService";
 import { api } from "@/service/api";

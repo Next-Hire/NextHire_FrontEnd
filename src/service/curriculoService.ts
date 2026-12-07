@@ -92,7 +92,23 @@ export const curriculoService = {
     async atualizarInformacaoCandidato(informID: number, dados: InformacaoCandidatoPUT) : Promise<InformacaoCandidatoPUT>{
         const {data} = await api.put<InformacaoCandidatoPUT>(`InformacaoCandidato/${informID}`, dados)
         return data
-    }
+    },
+
+      async enviarCurriculoArquivo(candidatoId: number, arquivo: File) {
+    const formData = new FormData();
+    formData.append("criarDTO", arquivo);
+
+    const { data } = await api.post(
+      `/Curriculo/CriarCurriculoCandidato/candidato/${candidatoId}/arquivo`,
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+        timeout: 60000, // Timeout maior para extração com IA
+      }
+    );
+
+    return data;
+  },
 
 
 }

@@ -1,6 +1,6 @@
 import { api } from "./api";
 import { lerProcessoSeletivoDTO } from "@/@types/processoTypes";
-import { PainelProcessoSeletivoDTO } from "./candidatoProcessoSeletivoService";
+import { PainelProcessoSeletivoDTO } from "@/@types/candidatoProcessoSeletivo";
 export const processoSeletivoService = {
     async listagemPadrao() : Promise<lerProcessoSeletivoDTO[]> {
         const {data} = await api.get<lerProcessoSeletivoDTO[]>("ProcessoSeletivo/listagem_Total")

@@ -33,6 +33,15 @@ function montarDataIsoLocal(data: Date, hora: string): string {
   return `${format(data, "yyyy-MM-dd")}T${hora}:00`;
 }
 
+function validarUrlOpcional(valor: string): boolean {
+  try {
+    const url = new URL(valor);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 export default function CriarEntrevista({
   tiposEntrevista,
   salvando,
@@ -45,6 +54,7 @@ export default function CriarEntrevista({
   const [processoSeletivoId, setProcessoSeletivoId] = useState("");
   const [candidatoId, setCandidatoId] = useState("");
   const [tipoEntrevistaId, setTipoEntrevistaId] = useState("");
+  const [linkEntrevista, setLinkEntrevista] = useState("");
   const [dataEntrevista, setDataEntrevista] = useState<Date | undefined>(
     () => new Date()
   );
@@ -56,6 +66,7 @@ export default function CriarEntrevista({
     setProcessoSeletivoId("");
     setCandidatoId("");
     setTipoEntrevistaId("");
+    setLinkEntrevista("");
     setDataEntrevista(new Date());
     setHorarioInicio("09:00");
     setHorarioTermino("10:00");
@@ -89,6 +100,12 @@ export default function CriarEntrevista({
       return;
     }
 
+    const linkLimpo = linkEntrevista.trim();
+    if (linkLimpo && !validarUrlOpcional(linkLimpo)) {
+      toast.warning("Informe um link válido (ex.: https://meet.google.com/...).");
+      return;
+    }
+
     const candidatoSelecionado = candidatos.find(
       (c) => String(c.candidatoId) === candidatoId
     );
@@ -104,7 +121,7 @@ export default function CriarEntrevista({
       dataEncerra: montarDataIsoLocal(dataEntrevista, horarioTermino),
       processoSeletivoId: Number(processoSeletivoId),
       tipoEntrevistaId: Number(tipoEntrevistaId),
-      linkEntrevista: "",
+      linkEntrevista: linkLimpo,
       candidatosIds: [candidatoSelecionado.candidatoId],
       nomeCandidato: candidatoSelecionado.nome,
     };
@@ -117,7 +134,6 @@ export default function CriarEntrevista({
     }
   }
 
-  // Ajuste os nomes `processoSeletivoId` / `titulo` caso seu lerProcessoSeletivoDTO use outros campos
   const labelProcesso =
     processos.find((p) => String(p.processoSeletivoId) === processoSeletivoId)
       ?.tituloProcesso ?? "Selecione o processo seletivo";
@@ -143,7 +159,7 @@ export default function CriarEntrevista({
 
       {aberto && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-lg p-6">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-2xl font-bold text-blue-950 font-(family-name:--font-instrument-sans)">
                 Agendar Entrevista
@@ -261,6 +277,23 @@ export default function CriarEntrevista({
                     </SelectPositioner>
                   </SelectPortal>
                 </SelectRoot>
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <label className="text-sm font-semibold text-blue-950">
+                  Link da reunião{" "}
+                  <span className="font-normal text-slate-500">(opcional)</span>
+                </label>
+                <input
+                  type="url"
+                  value={linkEntrevista}
+                  onChange={(e) => setLinkEntrevista(e.target.value)}
+                  placeholder="https://meet.google.com/..."
+                  className="border border-slate-300 rounded-md px-3 py-2 text-sm text-blue-950 focus:outline-none focus:border-blue-950"
+                />
+                <span className="text-xs text-slate-500">
+                  Deixe em branco para gerar o link automaticamente pelo Google Meet.
+                </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

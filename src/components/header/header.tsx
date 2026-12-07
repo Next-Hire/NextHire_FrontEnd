@@ -1,6 +1,7 @@
 'use client';
 
 import PerfilRh from '../perfilRH/perfilrh';
+import PerfilRhTeste from '../perfilRH/perfilRHTESTE';
 import './header.module.css';
 import Link from "next/link";
 
@@ -17,7 +18,7 @@ export default function Header() {
                     <Link href="/processo-seletivo">Processos Seletivos</Link>
                     <Link href="/entrevista">Entrevistas</Link>
                 </nav>
-                <PerfilRh  />
+                <PerfilRhTeste  />
             </div>
         </header>
     );

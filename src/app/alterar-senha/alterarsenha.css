@@ -1,4 +1,4 @@
-@reference "../globals.css";
+@reference "../../globals.css";
 
 .loginPage {
     @apply relative isolate grid grid-cols-2 min-h-screen;

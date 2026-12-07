@@ -8,8 +8,7 @@ export const api = axios.create({
     timeout: 10000
 })
 
-console.log(apiLocal)
-
+ 
 api.interceptors.request.use(async (config) => {
 
     //duas opcoes.
@@ -19,13 +18,13 @@ api.interceptors.request.use(async (config) => {
         config.headers.Authorization = `Bearer ${token}`
 
     //zero segurança mas segura token pos refresh
-    if(typeof window !== "undefined")
-        {
-            const teste = window.localStorage.getItem("Token")
-                if(teste)
-                    config.headers.Authorization = `Bearer ${token}`
-
-        }
+    // if(typeof window !== "undefined")
+    //     {
+    //         const teste = window.localStorage.getItem("Token")
+    //             if(teste)
+    //                 config.headers.Authorization = `Bearer ${token}`
+                
+    //     }
     return config
 })
 

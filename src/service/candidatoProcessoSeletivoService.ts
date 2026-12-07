@@ -11,17 +11,17 @@ export interface ItemCandidatoPainelDTO {
   email: string;
   statusRelacao: "avanca" | "considera" | "nao_avanca";
   progresso: string;
-  softSkills: number | null;
-  hardSkills: number | null;
-  situacao: number | null;
-  notaGeralPercentual: number | null;
-  notaGeral: number | null;
+  softSkills: number ;
+  hardSkills: number ;
+  situacao: number ;
+  notaGeralPercentual: number ;
+  notaGeral: number ;
   possuiAvaliacaoAgente: boolean;
-  comentarioRespostas: string | null;
-  comentarioCurriculo: string | null;
+  comentarioRespostas: string ;
+  comentarioCurriculo: string ;
   totalAnotacoes: number;
   anotacoes: AnotacaoPainelDTO[];
-}
+} 
 
 export interface PainelProcessoSeletivoDTO {
   processoSeletivoId: number;

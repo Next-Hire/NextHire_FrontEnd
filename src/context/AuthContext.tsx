@@ -100,6 +100,8 @@ async function buscarDadosComplementares(emailUsuario: string) {
   }
 }
 
+
+
 function montarUsuario(
   decodificado: ReturnType<typeof decodificarToken>,
   dadosAPI?: Partial<UsuarioGET> | null,
@@ -111,7 +113,7 @@ function montarUsuario(
     email: dadosAPI?.email || decodificado?.email || emailFallback,
     primeiroAcesso: dadosAPI?.primeiroAcesso ?? false,
     statusUsuario: dadosAPI?.statusUsuario ?? true,
-    tipoUsuario: dadosAPI?.tipoUsuario || decodificado?.tipoUsuario || "",
+    tipoUsuario: (dadosAPI?.tipoUsuario || decodificado?.tipoUsuario || "").toLowerCase(),
     empresaId: decodificado?.empresaId ?? null,
   }
 }
@@ -202,7 +204,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setEmail("")
       setSenha("")
-
+      console.log(`èh?: ${usuarioEncontrado.empresaId}`)
       toast.success("Bem vindo ao sistema " + usuarioEncontrado.nome)
       setTimeout(() => {
         router.replace("/home")
@@ -241,6 +243,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUsuario(usuarioEncontrado)
       authService.salvarUsuario(usuarioEncontrado)
 
+      console.log(usuarioEncontrado.empresaId)
+
       toast.success("Bem vindo ao sistema " + usuarioEncontrado.nome)
       router.replace("/home")
     } catch (error) {
@@ -251,6 +255,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false)
     }
   }
+
+ 
 
   function logout() {
     authService.logout()

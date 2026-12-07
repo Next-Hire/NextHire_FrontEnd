@@ -39,17 +39,19 @@ export const entrevistaService = {
         return data;
     },
 
-    async cadastrarEntrevista(dados: CriarEntrevistaDTO): Promise<CriarEntrevistaDTO> {
-        try {
-            const { data } = await api.post<CriarEntrevistaDTO>("Entrevista/", dados);
-            return data;
-        } catch (error: any) {
-            const message =
-                error.response?.data?.message ||
-                error.response?.data?.mensagem ||
-                `Não foi possível cadastrar a entrevista ${dados.nomeEntrevistador}`;
+async cadastrarEntrevista(dados: CriarEntrevistaDTO): Promise<EntrevistaApiDTO> {
+    try {
+        const { data } = await api.post<EntrevistaApiDTO>("Entrevista/", dados);
+        return data;
+    } catch (error: any) {
+        const responseData = error.response?.data;
+        const message =
+            (typeof responseData === "string" && responseData) ||
+            responseData?.message ||
+            responseData?.mensagem ||
+            `Não foi possível cadastrar a entrevista ${dados.tituloEntrevista}`;
 
-            throw new Error(message);
-        }
-    },
+        throw new Error(message);
+    }
+}
 };

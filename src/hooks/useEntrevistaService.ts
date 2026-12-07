@@ -1,127 +1,230 @@
-// 'use client'
-
-// import { useState } from 'react'
-// import { toast } from 'sonner'
-// import { usuarioService } from '@/service/usuarioService'
-// import { useRouter } from 'next/navigation'
-// import { etapaEntrevista } from '@/service/entrevistaService'
-
-
-// export function useEntrevista() {
-//     const[nome, setNome] = useState<string>()
-//     const[nomeEntrevistador, setNomeEntrevistador] = useState<string>()
-//     const[nomeCandidato, setnomeCandidato] = useState<string>()
-//     const[nomeVaga, setNomeVaga] = useState<string>()
-//     const[etapaEntrevista, setEtapaEntrevista] = useState<etapaEntrevista>()
-//     const[data, setData] = useState<Date>()
-    
-
-//     const router = useRouter()
-
-//     const buscarEntrevistaPorId = async(e: React.FormEvent,entrevistaId:number) => {
-
-        
-//     }
-
-// }
-
-
-
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { addDays, addWeeks, startOfWeek, subWeeks } from "date-fns";
+import { toast } from "sonner";
 import { entrevistaService } from "@/service/entrevistaService";
-import { EntrevistaEvento, TipoEntrevistaApiDTO } from "@/@types/entrevistaTypes";
+import { processoSeletivoService } from "@/service/processoSeletivoService";
+import { candidatoGET, usuarioService } from "@/service/usuarioService";
+import {
+  CriarEntrevistaDTO,
+  EntrevistaApiDTO,
+  EntrevistaEvento,
+  TipoEntrevistaApiDTO,
+} from "@/@types/entrevistaTypes";
+import { lerProcessoSeletivoDTO } from "@/@types/processoTypes";
 
-export function useEntrevistas() {
-    const [entrevistas, setEntrevistas] = useState<EntrevistaEvento[]>([]);
-    const [tiposEntrevista, setTiposEntrevista] = useState<TipoEntrevistaApiDTO[]>([]);
-    const [carregando, setCarregando] = useState(true);
-    const [erro, setErro] = useState<string | null>(null);
+function garantirArray<T>(data: unknown): T[] {
+  if (!data) return [];
+  if (Array.isArray(data)) return data;
+  if (
+    typeof data === "object" &&
+    "$values" in data &&
+    Array.isArray((data as { $values: unknown }).$values)
+  ) {
+    return (data as { $values: T[] }).$values;
+  }
+  return [];
+}
 
-    const [dataBase, setDataBase] = useState<Date>(() => new Date());
-    const [filtroTipoId, setFiltroTipoId] = useState<string>("todas");
-    const [entrevistaSelecionada, setEntrevistaSelecionada] =
-        useState<EntrevistaEvento | null>(null);
+function extrairMensagemErro(error: any, fallback: string): string {
+  return (
+    error?.response?.data?.mensagem ||
+    error?.response?.data?.message ||
+    (typeof error?.response?.data === "string" && error.response.data) ||
+    error?.message ||
+    fallback
+  );
+}
 
-    const carregarDados = useCallback(async () => {
-        try {
-            setCarregando(true);
-            setErro(null);
+export function useEntrevistas(empresaId?: number) {
+  const [entrevistas, setEntrevistas] = useState<EntrevistaEvento[]>([]);
+  const [tiposEntrevista, setTiposEntrevista] = useState<TipoEntrevistaApiDTO[]>([]);
+  const [candidatos, setCandidatos] = useState<candidatoGET[]>([]);
+  const [processos, setProcessos] = useState<lerProcessoSeletivoDTO[]>([]);
+  const [entrevistaAtual, setEntrevistaAtual] = useState<EntrevistaApiDTO | null>(null);
 
-            const [resEntrevistas, resTipos] = await Promise.allSettled([
-                entrevistaService.listarEntrevistas_resumidas(),
-                entrevistaService.listarTiposEntrevista(),
-            ]);
+  const [loading, setLoading] = useState(true);
+  const [salvando, setSalvando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
 
-            if (resEntrevistas.status === "fulfilled") {
-                setEntrevistas(resEntrevistas.value);
-                setEntrevistaSelecionada(resEntrevistas.value[0] ?? null);
-            } else {
-                console.error("[useEntrevistas] Erro em listarEntrevistas_resumidas:", resEntrevistas.reason);
-                const err: any = resEntrevistas.reason;
-                setErro(
-                    err?.response?.data?.message ||
-                    err?.response?.data?.mensagem ||
-                    err?.message ||
-                    "Não foi possível carregar as entrevistas."
-                );
-            }
+  const [dataBase, setDataBase] = useState<Date>(() => new Date());
+  const [filtroTipoId, setFiltroTipoId] = useState<string>("todas");
+  const [entrevistaSelecionada, setEntrevistaSelecionada] =
+    useState<EntrevistaEvento | null>(null);
 
-            if (resTipos.status === "fulfilled") {
-                setTiposEntrevista(resTipos.value);
-            } else {
-                console.error("[useEntrevistas] Erro em listarTiposEntrevista:", resTipos.reason);
-            }
-        } finally {
-            setCarregando(false);
-        }
-    }, []);
+  const recarregarEntrevistas = useCallback(async () => {
+    try {
+      setErro(null);
+      const lista = await entrevistaService.listarEntrevistas_resumidas();
+      setEntrevistas(lista);
+      setEntrevistaSelecionada((atual) => atual ?? lista[0] ?? null);
+    } catch (error) {
+      setErro(extrairMensagemErro(error, "Não foi possível carregar as entrevistas."));
+    }
+  }, []);
 
-    useEffect(() => {
-        carregarDados();
-    }, [carregarDados]);
+  const carregarDados = useCallback(async () => {
+    try {
+      setLoading(true);
+      setErro(null);
 
-    const inicioSemana = useMemo(
-        () => startOfWeek(dataBase, { weekStartsOn: 1 }),
-        [dataBase]
-    );
+      const requisicaoProcessos = empresaId
+        ? processoSeletivoService.listagemProcessoSeletivoPorEmpresa(empresaId)
+        : processoSeletivoService.listagemPadrao();
 
-    const diasSemana = useMemo(
-        () => Array.from({ length: 5 }, (_, idx) => addDays(inicioSemana, idx)),
-        [inicioSemana]
-    );
+      const [
+        resEntrevistas,
+        resTipos,
+        resCandidatos,
+        resProcessos,
+      ] = await Promise.allSettled([
+        entrevistaService.listarEntrevistas_resumidas(),
+        entrevistaService.listarTiposEntrevista(),
+        usuarioService.listarCandidatos(),
+        requisicaoProcessos,
+      ]);
 
-    const entrevistasFiltradas = useMemo(() => {
-        if (filtroTipoId === "todas" || !filtroTipoId) return entrevistas;
-        return entrevistas.filter((ev) => String(ev.tipoId) === filtroTipoId);
-    }, [entrevistas, filtroTipoId]);
-    console.log(`eh teste: ${entrevistasFiltradas}`)
-    const irParaHoje = () => setDataBase(new Date());
-    const semanaAnterior = () => setDataBase((prev) => subWeeks(prev, 1));
-    const proximaSemana = () => setDataBase((prev) => addWeeks(prev, 1));
+      if (resEntrevistas.status === "fulfilled") {
+        setEntrevistas(resEntrevistas.value);
+        setEntrevistaSelecionada((atual) => atual ?? resEntrevistas.value[0] ?? null);
+      } else {
+        setErro(
+          extrairMensagemErro(
+            resEntrevistas.reason,
+            "Não foi possível carregar as entrevistas."
+          )
+        );
+      }
 
-    const selecionarEntrevista = (evento: EntrevistaEvento) => {
-        setEntrevistaSelecionada(evento);
-        setDataBase(evento.dataInicio);
-    };
+      if (resTipos.status === "fulfilled") {
+        setTiposEntrevista(resTipos.value);
+      } else {
+        console.error("[useEntrevistas] Erro em listarTiposEntrevista:", resTipos.reason);
+      }
 
-    return {
-        entrevistas: entrevistasFiltradas,
-        tiposEntrevista,
-        carregando,
-        erro,
-        recarregar: carregarDados,
-        dataBase,
-        setDataBase,
-        diasSemana,
-        filtroTipoId,
-        setFiltroTipoId,
-        entrevistaSelecionada,
-        setEntrevistaSelecionada: selecionarEntrevista,
-        irParaHoje,
-        semanaAnterior,
-        proximaSemana,
-    };
+      if (resCandidatos.status === "fulfilled") {
+        const candidatosLimpos = garantirArray<candidatoGET>(resCandidatos.value)
+          .filter((c) => c && c.statusUsuario !== false)
+          .map((c) => ({
+            candidatoId: c.candidatoId,
+            nome: c.nome,
+            email: c.email,
+            tipoUsuario: c.tipoUsuario,
+            statusUsuario: c.statusUsuario,
+          }));
+        setCandidatos(candidatosLimpos);
+      } else {
+        console.error("[useEntrevistas] Erro em listarCandidatos:", resCandidatos.reason);
+      }
+
+      if (resProcessos.status === "fulfilled") {
+        setProcessos(garantirArray<lerProcessoSeletivoDTO>(resProcessos.value));
+      } else {
+        console.error("[useEntrevistas] Erro em listarProcessos:", resProcessos.reason);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [empresaId]);
+
+  useEffect(() => {
+    carregarDados();
+  }, [carregarDados]);
+
+  const buscarEntrevistaPorId = useCallback(async (entrevistaId: number) => {
+    try {
+      setErro(null);
+      const dados = await entrevistaService.buscarEntrevistaPorId(entrevistaId);
+      setEntrevistaAtual(dados);
+      return dados;
+    } catch (error) {
+      const mensagem = extrairMensagemErro(
+        error,
+        "Erro ao buscar detalhes da entrevista."
+      );
+      setErro(mensagem);
+      toast.error(mensagem);
+      return null;
+    }
+  }, []);
+
+  const cadastrarEntrevista = useCallback(
+    async (dados: CriarEntrevistaDTO): Promise<EntrevistaApiDTO | null> => {
+      try {
+        setSalvando(true);
+        setErro(null);
+
+        const entrevistaCriada = await entrevistaService.cadastrarEntrevista(dados);
+
+        toast.success("Entrevista agendada com sucesso!");
+        await recarregarEntrevistas();
+
+        return entrevistaCriada;
+      } catch (error) {
+        const mensagem = extrairMensagemErro(error, "Erro ao agendar entrevista.");
+        setErro(mensagem);
+        toast.error(mensagem);
+        return null;
+      } finally {
+        setSalvando(false);
+      }
+    },
+    [recarregarEntrevistas]
+  );
+
+  const inicioSemana = useMemo(
+    () => startOfWeek(dataBase, { weekStartsOn: 1 }),
+    [dataBase]
+  );
+
+  const diasSemana = useMemo(
+    () => Array.from({ length: 5 }, (_, idx) => addDays(inicioSemana, idx)),
+    [inicioSemana]
+  );
+
+  const entrevistasFiltradas = useMemo(() => {
+    if (filtroTipoId === "todas" || !filtroTipoId) return entrevistas;
+    return entrevistas.filter((ev) => String(ev.tipoId) === filtroTipoId);
+  }, [entrevistas, filtroTipoId]);
+
+  const irParaHoje = useCallback(() => setDataBase(new Date()), []);
+  const semanaAnterior = useCallback(
+    () => setDataBase((atual) => subWeeks(atual, 1)),
+    []
+  );
+  const proximaSemana = useCallback(
+    () => setDataBase((atual) => addWeeks(atual, 1)),
+    []
+  );
+
+  const selecionarEntrevista = useCallback((evento: EntrevistaEvento) => {
+    setEntrevistaSelecionada(evento);
+    setDataBase(evento.dataInicio);
+  }, []);
+
+  return {
+    entrevistas: entrevistasFiltradas,
+    tiposEntrevista,
+    candidatos,
+    processos,
+    entrevistaAtual,
+    loading,
+    salvando,
+    erro,
+    recarregar: carregarDados,
+    recarregarEntrevistas,
+    buscarEntrevistaPorId,
+    cadastrarEntrevista,
+    dataBase,
+    setDataBase,
+    diasSemana,
+    filtroTipoId,
+    setFiltroTipoId,
+    entrevistaSelecionada,
+    setEntrevistaSelecionada: selecionarEntrevista,
+    irParaHoje,
+    semanaAnterior,
+    proximaSemana,
+  };
 }

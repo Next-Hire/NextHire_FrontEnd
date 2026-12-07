@@ -56,9 +56,8 @@ export default function PerfilPage() {
                                         <p className="font-(family-name:--font-jost) text-lg break-words">São Paulo</p>
                                     </div>
                                     <div className="min-w-0">
-                                        <p className="info">Formação acadêmica</p>
-                                        <p className="font-(family-name:--font-jost) text-lg break-words">Técnico em desenvolvimentos de Sistemas</p>
-                                        <p className="font-(family-name:--font-jost) text-sm text-gray-500 font-medium">2025-2026</p>
+                                        <p className="info">Idiomas</p>
+                                        <p className="font-(family-name:--font-jost) text-lg break-words">Português, inglês</p>
                                     </div>
                                 </div>
                                 <div>
@@ -66,6 +65,31 @@ export default function PerfilPage() {
                                     <p className="font-(family-name:--font-jost) text-lg">Desenvolvedor Back-end Pleno com 4 anos de experiência sólida em Java, Spring Boot e arquitetura de
                                         microserviços. Liderei a refatoração de uma API crítica, o que reduziu o tempo de resposta do servidor em 30%.
                                         Objetivo contribuir com código limpo e soluções escaláveis.</p>
+                                </div>
+                                <div className="min-w-0">
+                                    <p className="info">Formação acadêmica</p>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-5">
+                                        <div>
+                                            <p className="font-(family-name:--font-jost) text-lg break-words">Técnico em desenvolvimentos de Sistemas</p>
+                                            <p className="font-(family-name:--font-jost) text-lg text-gray-500 break-words">Senai Paulo Antonio Skaf</p>
+                                            <p className="font-(family-name:--font-jost) text-sm text-gray-500 font-medium">01/2025 - 12/2026</p>
+                                        </div>
+                                        <div>
+                                            <p className="font-(family-name:--font-jost) text-lg break-words">Técnico em desenvolvimentos de Sistemas</p>
+                                            <p className="font-(family-name:--font-jost) text-lg text-gray-500 break-words">Senai Paulo Antonio Skaf</p>
+                                            <p className="font-(family-name:--font-jost) text-sm text-gray-500 font-medium">01/2025 - 12/2026</p>
+                                        </div>
+                                        <div>
+                                            <p className="font-(family-name:--font-jost) text-lg break-words">Técnico em desenvolvimentos de Sistemas</p>
+                                            <p className="font-(family-name:--font-jost) text-lg text-gray-500 break-words">Senai Paulo Antonio Skaf</p>
+                                            <p className="font-(family-name:--font-jost) text-sm text-gray-500 font-medium">01/2025 - 12/2026</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="min-w-0">
+                                    <p className="info">Contatos</p>
+                                    <p className="font-(family-name:--font-jost) text-lg break-words">LinkedIn - www.linkedin.com/in/mayara-almeida-9b48052b8</p>
+                                    <p className="font-(family-name:--font-jost) text-lg break-words">GitHub - https://github.com/Mayara-Almeida</p>
                                 </div>
                             </div>
                             <div className="flex flex-col gap-2">

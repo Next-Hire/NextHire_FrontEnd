@@ -34,7 +34,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="pt-BR"
       className={`${geist.variable} ${instrumentSans.variable} ${jost.variable}`}
     >
-      <body className="font-sans antialiased">
+      <body className="font-sans antialiased bg-[#EDF0F7]">
         <AuthProvider>
           {children}
           <Toaster richColors position="top-right" duration={3000} />

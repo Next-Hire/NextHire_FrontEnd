@@ -1,6 +1,11 @@
 import { VagaAtualizada, VagaCadastrada, VagaFormulario, VagaRecebida } from "@/@types/vaga";
 import { api } from "./api";
 
+export interface VagaCadastroResposta {
+    mensagem: string;
+    vagaId: number;
+}
+
 export const vagaService = {
     async listarVagas(): Promise<VagaRecebida[]> {
         const response = await api.get<VagaRecebida[]>("Vaga/vagas");
@@ -33,8 +38,8 @@ export const vagaService = {
         return response.data;
     },
 
-    async cadastrarVagas(vaga: VagaCadastrada): Promise<string> {
-        const response = await api.post<string>(`Vaga`, {
+    async cadastrarVagas(vaga: VagaCadastrada): Promise<VagaCadastroResposta> {
+        const response = await api.post<VagaCadastroResposta>(`Vaga`, {
             analistaId: vaga.analistaRh,
             ...this.paraApi(vaga),
         });

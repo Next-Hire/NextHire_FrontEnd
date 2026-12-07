@@ -53,6 +53,11 @@ export interface CandidatoPATCH {
     email?: string
 }
 
+export interface trocarSenhaUsuario{
+    email: string,
+    senha: string,
+    codigoVerficacao: string
+}
 
 
 export const usuarioService = {
@@ -116,6 +121,34 @@ export const usuarioService = {
                 error.response?.data?.mensagem ||
                 `Não foi possível cadastrar o usuário ${dados.nome}`
             
+                throw new Error(message)
+        }
+    },
+
+    async enviarCodigo(email: string) {
+        try {
+            const {data} = await api.post(`Usuario/enviar-codigo/${email}`)
+            return data
+        } catch (error: any) {
+                                    const message = 
+                error.response?.data?.message ||
+                error.response?.data?.mensagem ||
+                `Não foi possível enviar o codigo para este email`
+            
+                throw new Error(message)
+        }
+    },
+
+    async atualizarSenha(dados: trocarSenhaUsuario) {
+        try {
+            const {data} = await api.put("senha/", dados)
+            return data
+        } catch (error: any) {
+                                                const message = 
+                error.response?.data?.message ||
+                error.response?.data?.mensagem ||
+                `Não foi possível enviar o codigo para este email`
+
                 throw new Error(message)
         }
     }

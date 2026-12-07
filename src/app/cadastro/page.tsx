@@ -1,4 +1,6 @@
 'use client';
+
+import { useState } from 'react';
 import GhostFibers from '@/components/reactbits/GhostFibers';
 import './cadastro.css';
 import Image from 'next/image';
@@ -19,7 +21,8 @@ export default function CadastroPage() {
     loading,
     cadastrarCandidato,
   } = useUsuario();
-
+    const [mostrarSenha, setMostrarSenha] = useState(false);
+    const [mostrarConfirmarSenha, setMostrarConfirmarSenha] = useState(false);
     return (
         <main className='cadastroPage'>
             <div className='fixed inset-0 -z-10'>
@@ -82,17 +85,18 @@ export default function CadastroPage() {
                             <label className='label' htmlFor='confirmarSenha'>Confirmar Senha:</label>
                             <input className='input' type='password' id='confirmarSenha' name='confirmarSenha' value={confirmarSenha} onChange={(e) => setConfirmarSenha(e.target.value)} placeholder='Insira novamente a senha' />
                         </div>
+
                         <div className='acoesFormulario'>
                             <button className='botaoEscuro' type='submit'>Cadastrar</button>
                             <p className='text-center font-(family-name:--font-jost) text-blue-950 mt-4'>Cadastre-se com:</p>
                             <div className='flex flex-row gap-6 justify-center'>
-                                <button className='cursor-pointer bg-white w-10 flex justify-center items-center rounded-md h-10'><Image
+                                <button type='button' className='cursor-pointer bg-white w-10 flex justify-center items-center rounded-md h-10'><Image
                                     src="https://thesvg.org/icons/google/default.svg"
                                     alt="Google"
                                     width={24}
                                     height={24}
                                 /></button>
-                                <button className='cursor-pointer bg-white w-10 flex justify-center items-center rounded-md h-10'>  <Image
+                                <button type='button' className='cursor-pointer bg-white w-10 flex justify-center items-center rounded-md h-10'>  <Image
                                     src="https://thesvg.org/icons/linkedin/default.svg"
                                     alt="LinkedIn"
                                     width={24}

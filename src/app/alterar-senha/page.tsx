@@ -1,21 +1,45 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import GhostFibers from '@/components/reactbits/GhostFibers';
 import './alterarSenha.css';
 import Reveal from '@/components/Reveal';
 import { Eye, EyeOff } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useRecuperacaoSenha } from '@/hooks/useRecuperacaoSenha';
 
 export default function AlterarSenhaPage() {
     const [mostrarNovaSenha, setMostrarNovaSenha] = useState(false);
     const [mostrarConfirmarSenha, setMostrarConfirmarSenha] = useState(false);
 
-    const router = useRouter();
+    const [email, setEmail] = useState('');
+    const [emailPreenchidoAutomaticamente, setEmailPreenchidoAutomaticamente] = useState(false);
+    const [codigo, setCodigo] = useState('');
+    const [novaSenha, setNovaSenha] = useState('');
+    const [confirmarSenha, setConfirmarSenha] = useState('');
 
-    const irPraLogin = () => {
-        router.push('/login');
-    }
+    const { redefinirSenha, loading, storageEmailKey } = useRecuperacaoSenha();
+
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const emailUrl = params.get('email');
+        const emailSalvo = sessionStorage.getItem(storageEmailKey);
+        const emailEncontrado = emailUrl || emailSalvo || '';
+
+        if (emailEncontrado) {
+            setEmail(emailEncontrado);
+            setEmailPreenchidoAutomaticamente(true);
+        }
+    }, [storageEmailKey]);
+
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        await redefinirSenha({
+            email,
+            codigoVerificacao: codigo,
+            novaSenha,
+            confirmarSenha,
+        });
+    };
 
     return (
         <main className='alterarSenhaPage'>
@@ -65,7 +89,26 @@ export default function AlterarSenhaPage() {
                         </p>
                     </div>
 
-                    <form className='formularioAlterarSenha'>
+                    <form className='formularioAlterarSenha' onSubmit={handleSubmit}>
+                        {!emailPreenchidoAutomaticamente && (
+                            <div className='campoFormulario'>
+                                <label className='label text-base sm:text-lg' htmlFor='email'>Email:</label>
+                                <div className='relative flex items-center w-full'>
+                                    <input
+                                        className='input w-full'
+                                        type='email'
+                                        id='email'
+                                        name='email'
+                                        value={email}
+                                        onChange={(e) => setEmail(e.target.value)}
+                                        placeholder='Digite o email utilizado'
+                                        disabled={loading}
+                                        required
+                                    />
+                                </div>
+                            </div>
+                        )}
+
                         <div className='campoFormulario'>
                             <label className='label text-base sm:text-lg' htmlFor='codigo'>Código:</label>
                             <div className='relative flex items-center w-full'>
@@ -74,7 +117,10 @@ export default function AlterarSenhaPage() {
                                     type='text'
                                     id='codigo'
                                     name='codigo'
+                                    value={codigo}
+                                    onChange={(e) => setCodigo(e.target.value)}
                                     placeholder='Digite o código recebido'
+                                    disabled={loading}
                                     required
                                 />
                             </div>
@@ -88,7 +134,10 @@ export default function AlterarSenhaPage() {
                                     type={mostrarNovaSenha ? 'text' : 'password'}
                                     id='novaSenha'
                                     name='novaSenha'
+                                    value={novaSenha}
+                                    onChange={(e) => setNovaSenha(e.target.value)}
                                     placeholder='Digite a nova senha'
+                                    disabled={loading}
                                     required
                                 />
                                 <button
@@ -110,7 +159,10 @@ export default function AlterarSenhaPage() {
                                     type={mostrarConfirmarSenha ? 'text' : 'password'}
                                     id='confirmarSenha'
                                     name='confirmarSenha'
+                                    value={confirmarSenha}
+                                    onChange={(e) => setConfirmarSenha(e.target.value)}
                                     placeholder='Confirme a nova senha'
+                                    disabled={loading}
                                     required
                                 />
                                 <button
@@ -125,7 +177,9 @@ export default function AlterarSenhaPage() {
                         </div>
 
                         <div className='acoesFormulario'>
-                            <button className='botaoEscuro' type='submit' onClick={irPraLogin}>Alterar senha</button>
+                            <button className='botaoEscuro' type='submit' disabled={loading}>
+                                {loading ? 'Alterando...' : 'Alterar senha'}
+                            </button>
                         </div>
                     </form>
                 </Reveal>

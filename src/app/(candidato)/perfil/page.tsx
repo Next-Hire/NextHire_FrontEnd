@@ -102,7 +102,7 @@ export default function PerfilPage() {
                             <div className="flex flex-col gap-2">
                                 <p className="info">Habilidades</p>
                                 <div className="flex flex-wrap gap-2">
-                                     {InformacaoCandidato?.habilidade.map((varAux) => 
+                                     {InformacaoCandidato?.habilidade.map((varAux: string) => 
                                     <span className="tagHabilidade">{varAux}</span>
                                 )} 
                                   

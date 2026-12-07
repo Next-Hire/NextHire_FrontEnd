@@ -141,7 +141,11 @@ export const usuarioService = {
 
     async atualizarSenha(dados: trocarSenhaUsuario) {
         try {
-            const {data} = await api.put("senha/", dados)
+            const {data} = await api.put("senha/", {
+                email: dados.email.trim(),
+      senha: dados.senha,
+      codigoVerificacao: dados.codigoVerficacao.trim(),
+            })
             return data
         } catch (error: any) {
                                                 const message = 

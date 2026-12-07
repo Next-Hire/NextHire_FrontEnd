@@ -53,6 +53,11 @@ export interface CandidatoPATCH {
     email?: string
 }
 
+export interface trocarSenhaUsuario{
+    email: string,
+    senha: string,
+    codigoVerficacao: string
+}
 
 
 export const usuarioService = {
@@ -117,6 +122,46 @@ export const usuarioService = {
                 `Não foi possível cadastrar o usuário ${dados.nome}`
             
                 throw new Error(message)
+        }
+    },
+
+async enviarCodigo(email: string) {
+        try {
+            const { data } = await api.post("Usuario/enviar-codigo", null, {
+                params: { email: email.trim() },
+            });
+            return data;
+        } catch (error: any) {
+            const responseData = error.response?.data;
+            const message =
+                (typeof responseData === "string" && responseData) ||
+                responseData?.message ||
+                responseData?.mensagem ||
+                responseData?.title ||
+                "Não foi possível enviar o código para este e-mail.";
+
+            throw new Error(message);
+        }
+    },
+
+    async atualizarSenha(dados: trocarSenhaUsuario) {
+        try {
+            const { data } = await api.put("Usuario/senha", {
+                email: dados.email.trim(),
+                senha: dados.senha,
+                codigoVerificacao: dados.codigoVerficacao.trim(),
+            });
+            return data;
+        } catch (error: any) {
+            const responseData = error.response?.data;
+            const message =
+                (typeof responseData === "string" && responseData) ||
+                responseData?.message ||
+                responseData?.mensagem ||
+                responseData?.title ||
+                "Não foi possível redefinir a senha.";
+
+            throw new Error(message);
         }
     }
 

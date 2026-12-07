@@ -1,29 +1,32 @@
 'use client';
+
+import { useState } from 'react';
 import GhostFibers from '@/components/reactbits/GhostFibers';
 import './login.css';
 import Image from 'next/image';
 import Reveal from '@/components/Reveal';
 import { useAuth } from '@/context/AuthContext';
 import Link from 'next/link';
-
+import { Eye, EyeOff } from 'lucide-react';
 
 export default function CadastroPage() {
+    const [mostrarSenha, setMostrarSenha] = useState(false);
 
     const {
-    email,
-    setEmail,
-    senha,
-    setSenha,
-    loading,
-    erro,
-    handleLogin,
-    usuario,
-  } = useAuth();
+        email,
+        setEmail,
+        senha,
+        setSenha,
+        loading,
+        erro,
+        handleLogin,
+        usuario,
+    } = useAuth();
 
-  function realizarLogin(e: React.FormEvent) {
-    e.preventDefault();
-    handleLogin();
-  }
+    function realizarLogin(e: React.FormEvent) {
+        e.preventDefault();
+        handleLogin();
+    }
 
     return (
         <main className='cadastroPage'>
@@ -70,34 +73,81 @@ export default function CadastroPage() {
                     <form className='formularioCadastro' onSubmit={realizarLogin}>
                         <div className='campoFormulario'>
                             <label className='label' htmlFor='email'>Email:</label>
-                            <input className='input' type='email' id='email' name='email' value={email} onChange={(e) => setEmail(e.target.value)} placeholder='emailfuncionario@vortex.com' />
+                            <input
+                                className='input'
+                                type='email'
+                                id='email'
+                                name='email'
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                placeholder='emailfuncionario@vortex.com'
+                            />
                         </div>
 
                         <div className='campoFormulario'>
                             <label className='label' htmlFor='senha'>Senha:</label>
-                            <input className='input' type='password' id='senha' value={senha} onChange={(e) => setSenha(e.target.value)} name='senha' placeholder='Digite a senha' />
+                            <div className='relative flex items-center w-full'>
+                                <input
+                                    className='input w-full pr-10'
+                                    type={mostrarSenha ? 'text' : 'password'}
+                                    id='senha'
+                                    name='senha'
+                                    value={senha}
+                                    onChange={(e) => setSenha(e.target.value)}
+                                    placeholder='Digite a senha'
+                                />
+                                <button
+                                    type='button'
+                                    onClick={() => setMostrarSenha((prev) => !prev)}
+                                    aria-label={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
+                                    className='absolute right-3 text-blue-950/70 hover:text-blue-950 transition-colors cursor-pointer'
+                                >
+                                    {mostrarSenha ? <EyeOff size={18} /> : <Eye size={18} />}
+                                </button>
+                            </div>
+                            <Link
+                                href='/enviar-email'
+                                className='font-(family-name:--font-jost) text-blue-950 text-base font-semibold underline'
+                            >
+                                Esqueceu sua senha?
+                            </Link>
                         </div>
+
                         <div className='acoesFormulario'>
-                            <button className='botaoEscuro' type='submit'>Entrar</button>
+                            <button className='botaoEscuro' type='submit' disabled={loading}>
+                                {loading ? 'Entrando...' : 'Entrar'}
+                            </button>
                             <p className='text-center font-(family-name:--font-jost) text-blue-950 mt-4'>Faça login com:</p>
                             <div className='flex flex-row gap-6 justify-center'>
-                                <Link className='cursor-pointer bg-white w-10 flex justify-center items-center rounded-md h-10' href={"https://localhost:7232/api/v1/Autenticacao/google"}>
-                                <Image
-                                    src="https://thesvg.org/icons/google/default.svg"
-                                    alt="Google"
-                                    width={24}
-                                    height={24}
-                                />
+                                <Link
+                                    className='cursor-pointer bg-white w-10 flex justify-center items-center rounded-md h-10'
+                                    href={"https://localhost:7232/api/v1/Autenticacao/google"}
+                                >
+                                    <Image
+                                        src="https://thesvg.org/icons/google/default.svg"
+                                        alt="Google"
+                                        width={24}
+                                        height={24}
+                                    />
                                 </Link>
-                                <Link className='cursor-pointer bg-white w-10 flex justify-center items-center rounded-md h-10' href={"https://localhost:7232/api/v1/Autenticacao/linkedin"}>  <Image
-                                    src="https://thesvg.org/icons/linkedin/default.svg"
-                                    alt="LinkedIn"
-                                    width={24}
-                                    height={24}
-                                /></Link>
+                                <Link
+                                    className='cursor-pointer bg-white w-10 flex justify-center items-center rounded-md h-10'
+                                    href={"https://localhost:7232/api/v1/Autenticacao/linkedin"}
+                                >
+                                    <Image
+                                        src="https://thesvg.org/icons/linkedin/default.svg"
+                                        alt="LinkedIn"
+                                        width={24}
+                                        height={24}
+                                    />
+                                </Link>
                             </div>
-                            <a href="/cadastro" className='text-center font-(family-name:--font-jost) text-blue-950 my-4 font-semibold underline'>Ainda não tem uma conta? Cadastre-se!</a>
-
+                            <Link
+                                href="/cadastro"
+                                className='text-center font-(family-name:--font-jost) text-blue-950 my-4 font-semibold underline'
+                            >
+                                Ainda não tem uma conta? Cadastre-se!
+                            </Link>
                         </div>
                     </form>
                 </Reveal>

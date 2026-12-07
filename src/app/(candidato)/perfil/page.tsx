@@ -88,6 +88,11 @@ export default function PerfilPage() {
                                         <p className="info">Localidade</p>
                                         <p className="font-(family-name:--font-jost) text-lg break-words">{InformacaoCandidato?.endereco}</p>
                                     </div>
+                                    <div className="min-w-0">
+                                        <p className="info">Formação acadêmica</p>
+                                        <p className="font-(family-name:--font-jost) text-lg break-words">Técnico em desenvolvimentos de Sistemas</p>
+                                        <p className="font-(family-name:--font-jost) text-sm text-gray-500 font-medium">2025-2026</p>
+                                    </div>
                                 </div>
                                 <div>
                                     <p className="info">Resumo Profissional</p>
@@ -97,7 +102,7 @@ export default function PerfilPage() {
                             <div className="flex flex-col gap-2">
                                 <p className="info">Habilidades</p>
                                 <div className="flex flex-wrap gap-2">
-                                     {InformacaoCandidato?.habilidade.map((varAux) => 
+                                     {InformacaoCandidato?.habilidade.map((varAux: string) => 
                                     <span className="tagHabilidade">{varAux}</span>
                                 )} 
                                   

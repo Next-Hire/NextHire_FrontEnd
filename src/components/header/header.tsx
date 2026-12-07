@@ -4,6 +4,11 @@ import PerfilRh from '../perfilRH/perfilrh';
 import PerfilRhTeste from '../perfilRH/perfilRHTESTE';
 import './header.module.css';
 import Link from "next/link";
+import { ArrowRight, CircleX, Logs, Undo2 } from "lucide-react";
+import "./header.css";
+
+import { useState } from 'react';
+ 
 
 export default function Header() {
     return (

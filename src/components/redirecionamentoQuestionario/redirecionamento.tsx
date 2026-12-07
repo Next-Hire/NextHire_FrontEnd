@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { ClipboardList, Clock, HelpCircle, X } from 'lucide-react';
 import './redirecionamento.css';
+import { useRouter } from "next/navigation";
 
 const emptySubscribe = () => () => { };
 
@@ -14,6 +15,13 @@ export default function RedirecionamentoQuestionario() {
         () => true,
         () => false
     );
+
+    const router = useRouter();
+
+    const irParaQuestionario = () => {
+        setAberto(false);
+        router.push("/questionario");
+    };
 
     useEffect(() => {
         if (!aberto) return;
@@ -39,7 +47,7 @@ export default function RedirecionamentoQuestionario() {
             aria-hidden={!aberto}
         >
             <div
-                className={`card conteudoModal ${aberto
+                className={`conteudoModal ${aberto
                     ? 'opacity-100 scale-100 translate-y-0'
                     : 'opacity-0 scale-95 translate-y-4'
                     }`}
@@ -85,7 +93,7 @@ export default function RedirecionamentoQuestionario() {
                 <div className='flex flex-col gap-3 pt-4 border-t border-blue-950/15'>
                     <button
                         type='button'
-                        onClick={() => setAberto(false)}
+                        onClick={irParaQuestionario}
                         className='botaoEscuro w-full! h-11! text-sm sm:text-base cursor-pointer'
                     >
                         Responder questionário
@@ -109,7 +117,7 @@ export default function RedirecionamentoQuestionario() {
                 className='botaoClaro w-full! sm:w-auto! cursor-pointer flex items-center justify-center gap-2'
                 onClick={() => setAberto(true)}
             >
-                Cadastrar-se
+                Candidatar-se
             </button>
 
             {isClient && createPortal(modal, document.body)}

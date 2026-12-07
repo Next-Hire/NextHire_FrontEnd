@@ -25,7 +25,7 @@ const jost = Jost({
 
 export const metadata: Metadata = {
   title: "NextHire",
-  description: "Plataforma de recrutamento, vagas e entrevistas",
+  description: "Plataforma de vagas e candidaturas",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

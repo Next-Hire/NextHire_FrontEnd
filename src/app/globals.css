@@ -176,3 +176,6 @@
 .label {
   @apply font-(family-name:--font-instrument-sans) text-base font-semibold text-blue-950 mb-1;
 }
+.layoutGuide {
+  @apply flex flex-col w-4/5 gap-6;
+}

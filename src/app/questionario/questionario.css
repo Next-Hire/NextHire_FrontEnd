@@ -1,0 +1,13 @@
+@reference "../globals.css";
+
+.containerQuestionarioMain{
+    @apply flex py-8 justify-center items-center min-h-[88vh];   
+}
+
+.layoutGuide{
+    @apply flex flex-col w-[92%] sm:w-4/5 gap-6 font-(family-name:--font-instrument-sans);
+}
+
+.botaoVoltar {
+    @apply flex items-center gap-1 text-base font-medium text-blue-950 hover:opacity-75 cursor-pointer;
+}

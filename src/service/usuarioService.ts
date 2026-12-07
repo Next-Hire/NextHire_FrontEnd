@@ -14,6 +14,19 @@ export interface FuncionarioPOST {
     cargo: number
 }
 
+export interface candidatoGET {
+    candidatoId: number,
+    nome: string,
+    email: string,
+    tipoUsuario: string,
+    statusUsuario: boolean,
+}
+
+export interface CandidatoPATCH {
+    nome?: string,
+    email?: string
+}
+
 export interface LoginResponse{
     token: string
 }
@@ -69,6 +82,11 @@ export const usuarioService = {
         return data
     },
 
+    async listarCandidatos(): Promise<candidatoGET[]> {
+        const {data} = await api.get<candidatoGET[]>("Usuario/candidatos/resumido")
+        return data
+    },
+
 
     async cadastrarCandidato(dados: candidatoPOST){
         try {
@@ -114,6 +132,19 @@ export const usuarioService = {
                 `Não foi possível cadastrar o usuário ${dados.nome}`
             
                 throw new Error(message)
+        }
+    },
+
+    async atualizarCandidato(candidatoId: number, dados: CandidatoPATCH) {
+        try {
+            const response = await api.patch(`Usuario/${candidatoId}`, dados)
+            return response
+        } catch (error: any) {
+            const message =
+                error.response?.data?.message ||
+                error.response?.data?.mensagem ||
+                `Não foi possível atualizar o usuário`
+            throw new Error(message)
         }
     }
 

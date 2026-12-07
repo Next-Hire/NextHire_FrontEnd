@@ -69,6 +69,12 @@ function normalizarTipoUsuario(valor?: string): string {
   }
 }
 
+function rotaInicialPorTipo(tipoUsuario?: string | null): string {
+  return normalizarTipoUsuario(tipoUsuario ?? "") === "candidato"
+    ? "/candidato"
+    : "/home"
+}
+
 export function decodificarToken(token: string) {
   try {
     const decoded = jwtDecode<UsuarioPayload>(token)
@@ -225,7 +231,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       console.log("O id da empresa é: " + usuarioEncontrado.empresaId)
       toast.success("Bem vindo ao sistema " + usuarioEncontrado.nome)
       setTimeout(() => {
-        router.replace("/home")
+        router.replace(rotaInicialPorTipo(usuarioEncontrado.tipoUsuario))
       }, 3000)
     } catch (error: any) {
       const status = error?.response?.status
@@ -262,7 +268,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       authService.salvarUsuario(usuarioEncontrado)
 
       toast.success("Bem vindo ao sistema " + usuarioEncontrado.nome)
-      router.replace("/home")
+      router.replace(rotaInicialPorTipo(usuarioEncontrado.tipoUsuario))
     } catch (error) {
       console.error("Erro ao autenticar com token:", error)
       toast.error("Falha ao processar login.")

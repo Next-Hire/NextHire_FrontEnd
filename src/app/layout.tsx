@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Instrument_Sans, Jost } from "next/font/google";
+import { Geist, Instrument_Sans, Jost } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 
 
 import { Toaster } from "sonner";
 
+
+const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
 const instrumentSans = Instrument_Sans({
   subsets: ["latin"],
@@ -28,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${instrumentSans.variable} ${jost.variable} h-full antialiased`}
+      className={`${instrumentSans.variable} ${jost.variable} ${geist.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#EDF0F7]">
         <AuthProvider> 

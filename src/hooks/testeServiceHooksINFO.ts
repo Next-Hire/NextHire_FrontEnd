@@ -35,29 +35,7 @@ export function useCurriculoB2() {
   const [erro, setErro] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
 
-  // const listarCurriculoPorCandidato = useCallback(async (candId: number, exibirToastErro = true) => {
-  //   setLoading(true);
-  //   setErro(null);
-
-  //   try {
-  //     const response = await curriculoService.buscarCurriculoPorCandidato(candId);
-  //     setCurriculoCandidato(response);
-  //     return response;
-  //   } catch (error: any) {
-  //     setCurriculoCandidato(null);
-  //     const mensagemErro =
-  //       error?.response?.data?.mensagem ||
-  //       error?.response?.data?.message ||
-  //       error?.message ||
-  //       "Não foi possível encontrar o currículo.";
-
-  //     setErro(mensagemErro);
-  //     if (exibirToastErro) toast.error(mensagemErro);
-  //     return null;
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // }, []);
+ 
 
   const listarCurriculoPorCandidatoViaInformacaoCandidato = useCallback(async (candId: number) => {
     setLoading(true);
@@ -77,7 +55,7 @@ export function useCurriculoB2() {
       setEndereco(response.endereco ?? "");
       setFormacaoAcademica(response.formacaoAcademica ?? []);
       setIdioma(response.idioma ?? []);
-      setSituacaoProfissional(response.situacaoProfissional ?? "desempregado");
+      // setSituacaoProfissional(response.situacaoProfissional ?? "desempregado");
       setHabilidades(response.habilidade ?? []);
 
       return response;
@@ -115,11 +93,11 @@ export function useCurriculoB2() {
           telefone,
           contato,
           endereco,
-          situacaoProfissional,
+          // situacaoProfissional,
           habilidade: habilidades,
         };
 
-        const response = await curriculoService.atualizarInformacaoCandidato(inforCandidatoID, payload);
+        const response = await curriculoService.atualizarInformacaoCandidato2(inforCandidatoID, payload);
         toast.success("Informações atualizadas com sucesso!");
         return response;
       } catch (error: any) {

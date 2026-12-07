@@ -1,62 +1,54 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Header from "@/components/headerCandidato/headerCandidato"
+import Header from "@/components/headerCandidato/headerCandidato";
 import './editarPerfil.css';
 import { Plus, Upload, UserRound, X } from 'lucide-react';
-
-interface Perfil {
-    nomeCompleto: string;
-    email: string;
-    telefone: string;
-    dataNascimento: string;
-    localidade: string;
-    resumoProfissional: string;
-    habilidades: string[];
-    nomeArquivoPdf: string;
-}
-
-const PERFIL_MOCK: Perfil = {
-    nomeCompleto: 'Fulano da Silva',
-    email: 'Fulano@gmail.com',
-    telefone: '(11) 99999-9999',
-    dataNascimento: '2000-01-01',
-    localidade: 'São Paulo, SP',
-    resumoProfissional:
-        'Desenvolvedor Back-end Pleno com 4 anos de experiência sólida em Java, Spring Boot e arquitetura de microserviços. Liderei a refatoração de uma API crítica, o que reduziu o tempo de resposta do servidor em 30%. Objetivo contribuir com código limpo e soluções escaláveis.',
-    habilidades: [
-        'Trabalho em equipe',
-        'C#',
-        'Sql Server',
-        'Comunicação',
-    ],
-    nomeArquivoPdf: '',
-};
+import { useAuth } from '@/context/AuthContext';
+import { useCurriculoB2 } from '@/hooks/testeServiceHooksINFO';
+import { useCurriculoB22 } from '@/hooks/testeServiceAtualizarHooksInfo';
 
 export default function EditarPerfilPage() {
     const router = useRouter();
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-    const [formData, setFormData] = useState<Perfil>(PERFIL_MOCK);
-    const [novaHabilidade, setNovaHabilidade] = useState('');
+    const { usuario, loading: authLoading } = useAuth();
+    const {
+        InformacaoCandidato,
+        listarCurriculoPorCandidatoViaInformacaoCandidato,
+        atualizarInformacaoCandidato,
+        dataNascimento,
+        setDataNascimento,
+        resumo,
+        setResumo,
+        telefone,
+        setTelefone,
+        endereco,
+        setEndereco,
+        habilidades,
+        setHabilidades,
+        loading,
+        nome,
+        setNome,
+        email,
+        setEmail,
+        atualizarUsuarioSeAlterado
+    } = useCurriculoB22();
 
-    // atualiza os campos alterados no formData
-    const atualizarCampo = (
-        e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-    ) => {
-        const { name, value } = e.target;
-        setFormData((prev) => ({
-            ...prev,
-            [name]: value,
-        }));
-    };
+    const [novaHabilidade, setNovaHabilidade] = useState('');
+    const [nomeArquivoPdf, setNomeArquivoPdf] = useState('');
+
+    useEffect(() => {
+        if (!usuario?.usuarioId) return;
+        listarCurriculoPorCandidatoViaInformacaoCandidato(usuario.usuarioId);
+    }, [usuario?.usuarioId, listarCurriculoPorCandidatoViaInformacaoCandidato]);
 
     const handleAdicionarHabilidade = () => {
         const habilidadeLimpa = novaHabilidade.trim();
         if (!habilidadeLimpa) return;
 
-        const jaExiste = formData.habilidades.some(
+        const jaExiste = habilidades.some(
             (item) => item.toLowerCase() === habilidadeLimpa.toLowerCase()
         );
         if (jaExiste) {
@@ -64,36 +56,53 @@ export default function EditarPerfilPage() {
             return;
         }
 
-        setFormData((prev) => ({
-            ...prev,
-            habilidades: [...prev.habilidades, habilidadeLimpa],
-        }));
+        setHabilidades((prev) => [...prev, habilidadeLimpa]);
         setNovaHabilidade('');
     };
 
     const handleRemoverHabilidade = (habilidadeParaRemover: string) => {
-        setFormData((prev) => ({
-            ...prev,
-            habilidades: prev.habilidades.filter(
-                (item) => item !== habilidadeParaRemover
-            ),
-        }));
+        setHabilidades((prev) =>
+            prev.filter((item) => item !== habilidadeParaRemover)
+        );
     };
 
     const handleSelecionarArquivo = (e: React.ChangeEvent<HTMLInputElement>) => {
         const arquivo = e.target.files?.[0];
         if (arquivo) {
-            setFormData((prev) => ({
-                ...prev,
-                nomeArquivoPdf: arquivo.name,
-            }));
+            setNomeArquivoPdf(arquivo.name);
         }
     };
 
-    const handleSalvar = (e: React.FormEvent) => {
+    const handleSalvar = async (e: React.FormEvent) => {
         e.preventDefault();
-        router.back();
+        if(usuario?.usuarioId == null)
+            return
+        const idParaAtualizar =
+            InformacaoCandidato?.infoCandidatoId ?? usuario?.usuarioId;
+
+        if (!idParaAtualizar) return;
+        
+        await atualizarUsuarioSeAlterado(usuario?.usuarioId);
+        const atualizado = await atualizarInformacaoCandidato(idParaAtualizar);
+        if (atualizado) {
+            router.push('/perfil');
+        }
     };
+
+    if (authLoading) {
+        return (
+            <>
+                <Header />
+                <main className="containerEditarPerfilMain">
+                    <div className="layoutGuide">
+                        <p className="font-(family-name:--font-jost) text-lg">
+                            Carregando informações...
+                        </p>
+                    </div>
+                </main>
+            </>
+        );
+    }
 
     return (
         <>
@@ -106,8 +115,8 @@ export default function EditarPerfilPage() {
                             <UserRound size={40} color="#162456" />
                         </div>
                         <div className="flex flex-col min-w-0">
-                            <h4 className="nomeUsuario">{formData.nomeCompleto}</h4>
-                            <p className="emailUsuario">{formData.email}</p>
+                            <h4 className="nomeUsuario">{usuario?.nome}</h4>
+                            <p className="emailUsuario">{usuario?.email}</p>
                         </div>
                     </section>
 
@@ -120,33 +129,34 @@ export default function EditarPerfilPage() {
                             </div>
 
                             {/* Informações */}
-                            <div className='flex flex-col gap-10'>
-                                <div className='flex flex-col gap-5'>
+                            <div className="flex flex-col gap-10">
+                                <div className="flex flex-col gap-5">
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-5">
                                         <div className="flex flex-col gap-1 min-w-0">
                                             <label htmlFor="nome" className="info">Nome</label>
                                             <input
-                                                id="nome"
-                                                name="nomeCompleto"
-                                                type="text"
-                                                value={formData.nomeCompleto}
-                                                onChange={atualizarCampo}
-                                                placeholder="Fulano da Silva"
-                                                className="inputPerfil"
-                                            />
+                  id="nome"
+                  name="nome"
+                  type="text"
+                  value={nome}
+                  onChange={(e) => setNome(e.target.value)}
+                  
+                  className="inputPerfil"
+                />
                                         </div>
 
                                         <div className="flex flex-col gap-1 min-w-0">
                                             <label htmlFor="email" className="info">Email</label>
                                             <input
-                                                id="email"
-                                                name="email"
-                                                type="email"
-                                                value={formData.email}
-                                                onChange={atualizarCampo}
-                                                placeholder="Fulano@gmail.com"
-                                                className="inputPerfil"
-                                            />
+                  id="email"
+                  name="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  
+                  className="inputPerfil"
+                  placeholder=""
+                />
                                         </div>
 
                                         <div className="flex flex-col gap-1 min-w-0">
@@ -155,9 +165,10 @@ export default function EditarPerfilPage() {
                                                 id="telefone"
                                                 name="telefone"
                                                 type="tel"
-                                                value={formData.telefone}
-                                                onChange={atualizarCampo}
+                                                value={telefone}
+                                                onChange={(e) => setTelefone(e.target.value)}
                                                 placeholder="(11) 99999-9999"
+                                                required
                                                 className="inputPerfil"
                                             />
                                         </div>
@@ -168,8 +179,9 @@ export default function EditarPerfilPage() {
                                                 id="dataNascimento"
                                                 name="dataNascimento"
                                                 type="date"
-                                                value={formData.dataNascimento}
-                                                onChange={atualizarCampo}
+                                                value={dataNascimento}
+                                                onChange={(e) => setDataNascimento(e.target.value)}
+                                                required
                                                 className="inputPerfil"
                                             />
                                         </div>
@@ -180,9 +192,9 @@ export default function EditarPerfilPage() {
                                                 id="localidade"
                                                 name="localidade"
                                                 type="text"
-                                                value={formData.localidade}
-                                                onChange={atualizarCampo}
-                                                placeholder="São Paulo, SP"
+                                                value={endereco}
+                                                onChange={(e) => setEndereco(e.target.value)}
+                                                placeholder="São Paulo - SP"
                                                 className="inputPerfil"
                                             />
                                         </div>
@@ -193,9 +205,10 @@ export default function EditarPerfilPage() {
                                         <textarea
                                             id="resumoProfissional"
                                             name="resumoProfissional"
-                                            value={formData.resumoProfissional}
-                                            onChange={atualizarCampo}
+                                            value={resumo}
+                                            onChange={(e) => setResumo(e.target.value)}
                                             placeholder="Insira seu resumo profissional, experiências anteriores ou links relevantes..."
+                                            required
                                             className="textareaAuto"
                                         />
                                     </div>
@@ -230,9 +243,9 @@ export default function EditarPerfilPage() {
                                     </div>
 
                                     <div className="flex flex-wrap gap-2 mt-1">
-                                        {formData.habilidades.map((skill) => (
+                                        {habilidades.map((skill, index) => (
                                             <span
-                                                key={skill}
+                                                key={`${skill}-${index}`}
                                                 className="tagHabilidade"
                                             >
                                                 <span>{skill}</span>
@@ -265,7 +278,9 @@ export default function EditarPerfilPage() {
                                         className="envioCurriculo"
                                     >
                                         <Upload size={18} className="shrink-0" />
-                                        <span className="truncate">{formData.nomeArquivoPdf || 'Anexar currículo em PDF'}</span>
+                                        <span className="truncate">
+                                            {nomeArquivoPdf || 'Anexar currículo em PDF'}
+                                        </span>
                                     </button>
                                 </div>
                             </div>
@@ -276,15 +291,17 @@ export default function EditarPerfilPage() {
                             <button
                                 type="button"
                                 onClick={() => router.back()}
-                                className="botaoClaro w-full sm:w-[40%] cursor-pointer"
+                                disabled={loading}
+                                className="botaoClaro w-full sm:w-[40%] cursor-pointer disabled:opacity-50"
                             >
                                 Cancelar
                             </button>
                             <button
                                 type="submit"
-                                className="botaoEscuro w-full sm:w-[60%] cursor-pointer"
+                                disabled={loading}
+                                className="botaoEscuro w-full sm:w-[60%] cursor-pointer disabled:opacity-50"
                             >
-                                Salvar
+                                {loading ? 'Salvando...' : 'Salvar'}
                             </button>
                         </div>
                     </form>

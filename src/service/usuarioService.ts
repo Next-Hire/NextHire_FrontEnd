@@ -48,6 +48,11 @@ export interface LoginRequest {
     senha: string
 }
 
+export interface CandidatoPATCH {
+    nome?: string,
+    email?: string
+}
+
 
 
 export const usuarioService = {
@@ -93,6 +98,20 @@ export const usuarioService = {
         } 
         catch (error: any) {
             const message = 
+                error.response?.data?.message ||
+                error.response?.data?.mensagem ||
+                `Não foi possível cadastrar o usuário ${dados.nome}`
+            
+                throw new Error(message)
+        }
+    },
+
+    async atualizarCandidato(candidatoId: number, dados: CandidatoPATCH) {
+        try {
+            const response = await api.patch(`Usuairo/nulo/${candidatoId}`, dados)
+            return response
+        } catch (error: any) {
+                        const message = 
                 error.response?.data?.message ||
                 error.response?.data?.mensagem ||
                 `Não foi possível cadastrar o usuário ${dados.nome}`

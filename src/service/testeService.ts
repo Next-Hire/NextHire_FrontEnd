@@ -28,12 +28,12 @@ export interface InformacaoCandidatoDTO {
   emailCandidato?: string;
   dataNascimento: string;
   formacaoAcademica: FormacaoAcademicaItemDTO[];
-  idioma: IdiomaItemDTO[];
+  idioma?: IdiomaItemDTO[];
   resumo: string;
   telefone: string;
   contato?: ContatoDTO | null;
-  endereco?: string | null;
-  situacaoProfissional: estadoProfissional;
+  endereco: string;
+  // situacaoProfissional: estadoProfissional;
   habilidade: string[];
 }
 
@@ -44,8 +44,7 @@ export interface InformacaoCandidatoPUT {
   resumo: string;
   telefone: string;
   contato?: ContatoDTO | null;
-  endereco?: string | null;
-  situacaoProfissional: estadoProfissional;
+  endereco?: string;
   habilidade?: string[];
 }
 
@@ -58,10 +57,24 @@ export const curriculoService = {
         return data
     },
 
-    async atualizarInformacaoCandidato(informID: number, dados: InformacaoCandidatoPUT) : Promise<InformacaoCandidatoPUT>{
-        const {data} = await api.put<InformacaoCandidatoPUT>(`InformacaoCandidato/${informID}`, dados)
-        return data
-    }
+    // async atualizarInformacaoCandidato(informID: number, dados: InformacaoCandidatoPUT) : Promise<Infor>{
+    //     const {data} = await api.put<InformacaoCandidatoPUT>(`InformacaoCandidato/atualizar/${informID}`, dados)
+    //     return data
+    // },
+
+    async atualizarInformacaoCandidato2(
+  informID: number,
+  dados: InformacaoCandidatoPUT
+): Promise<InformacaoCandidatoDTO> {
+  const { data } = await api.put<InformacaoCandidatoDTO>(
+    `InformacaoCandidato/atualizar/${informID}`,
+    dados
+  );
+  return data;
+}
+
+
+    
 
 
 }

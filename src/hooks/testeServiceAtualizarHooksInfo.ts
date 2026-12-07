@@ -1,14 +1,16 @@
 'use client'
 
 import {
-  curriculoService,
+  
   ContatoDTO,
   FormacaoAcademicaItemDTO,
   IdiomaItemDTO,
-  InformacaoCandidatoDTO,
+  // InformacaoCandidatoDTO,
   InformacaoCandidatoPUT,
-} from "@/service/testeService";
+} from "@/@types/infoCandidatoTypes"
+import { curriculoService, InformacaoCandidatoDTO } from "@/service/curriculoService";
 // Ajuste o caminho e o nome do service onde está o atualizarCandidato e CandidatoPATCH
+
 import { usuarioService, CandidatoPATCH } from "@/service/usuarioService";
 import { formatarDataParaInput } from "@/utils/dataUtils";
 import { useCallback, useState } from "react";

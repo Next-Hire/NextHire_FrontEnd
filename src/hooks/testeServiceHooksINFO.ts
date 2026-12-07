@@ -1,10 +1,8 @@
 'use client'
 
-import {
- curriculoService
 
-} from "@/service/testeService";
 
+import { curriculoService } from "@/service/curriculoService";
 import {
   
   ContatoDTO,
@@ -13,7 +11,7 @@ import {
   InformacaoCandidatoDTO,
   InformacaoCandidatoPUT,
 
-} from "@/service/testeService"
+} from "@/@types/infoCandidatoTypes"
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 export type estadoProfissional = 'empregado' | 'desempregado'

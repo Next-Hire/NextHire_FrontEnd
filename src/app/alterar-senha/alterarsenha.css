@@ -1,41 +1,41 @@
 @reference "../globals.css";
 
-.loginPage {
-    @apply relative isolate grid grid-cols-2 min-h-screen;
+.alterarSenhaPage {
+    @apply relative isolate flex items-center justify-center min-h-dvh w-full overflow-x-hidden px-4 py-6 sm:px-6;
 }
 
-.containerForm {
-    @apply flex flex-col justify-center items-center bg-linear-to-r from-blue-50 to-blue-500/20 h-[100vh] p-10 backdrop-blur-[6px] gap-[6%];
+.cardAlterarSenha {
+    @apply flex flex-col justify-center items-center bg-linear-to-r from-blue-50/90 to-blue-500/20 backdrop-blur-[6px] w-full max-w-xl mx-auto rounded-2xl border border-white/60 shadow-lg px-7 py-8 gap-5 sm:px-10 sm:py-10;
 }
 
-.tituloLogin {
-    @apply text-5xl font-bold text-blue-950 font-(family-name:--font-instrument-sans);
+.cabecalhoAlterarSenha {
+    @apply flex flex-col items-center gap-2 w-full;
 }
 
-.formularioLogin {
-    @apply flex flex-col justify-between gap-8;
+.subtituloAlterarSenha {
+    @apply text-center font-(family-name:--font-jost) text-blue-950/80 text-lg sm:text-xl;
 }
 
-.labelLogin {
-    @apply font-semibold text-blue-950 font-(family-name:--font-jost) text-xl;
+.formularioAlterarSenha {
+    @apply flex flex-col justify-between gap-4 sm:gap-5 w-full sm:w-[90%];
 }
 
-.botaoLogin {
-    @apply bg-blue-950 text-white h-12 w-100 rounded-md text-2xl font-medium font-display;
+.campoFormulario {
+    @apply flex flex-col gap-2;
 }
 
-.linkAdministrador {
-    @apply text-blue-950/80 font-display underline;
+.acoesFormulario {
+    @apply flex flex-col justify-center items-center gap-3 mt-4 sm:mt-5 w-full;
 }
 
-.asideLogin {
-    @apply flex flex-col justify-center items-center text-center;
+.formularioAlterarSenha .input {
+    @apply h-11 sm:h-12 text-base sm:text-lg;
 }
 
-.tituloBemVindo {
-    @apply text-blue-950 text-6xl font-bold font-(family-name:--font-instrument-sans) h-70 w-70;
+.formularioAlterarSenha .botaoEscuro {
+    @apply h-11 sm:h-12 text-base sm:text-lg w-full;
 }
 
-.subtituloBemVindo {
-    @apply text-blue-950 text-xl font-semibold font-(family-name:--font-instrument-sans) w-100;
+.voltarLogin {
+    @apply text-center font-(family-name:--font-jost) text-blue-950 text-base sm:text-lg font-semibold underline hover:text-blue-950/80 transition-colors;
 }

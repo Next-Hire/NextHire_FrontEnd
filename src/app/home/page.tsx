@@ -1,249 +1,192 @@
 'use client';
-
-import Header from "@/components/header/header";
-import { ArrowUp, CalendarCheck2, CalendarDays, Check } from 'lucide-react';
+import { useState } from 'react';
+import LightRays from '@/components/reactbits/LightRays';
 import './home.css';
-import CardAgendaHome from "@/components/cardAgendaHome/cardAgendaHome";
-import MiniCalendarioHome from "@/components/calendario/miniCalendarioHome";
-import GraficoCandidatos from "@/components/graficos/graficoCandidatos";
-import GraficoVagas, { type SetorVagasData } from "@/components/graficos/graficoVagas";
-
-import {
-	SelectRoot,
-	SelectTrigger,
-	SelectValue,
-	SelectPortal,
-	SelectPositioner,
-	SelectPopup,
-	SelectItem,
-} from '@/components/select/select';
-import { useState } from "react";
+import Header from '@/components/header/header';
+import { Rocket, SlidersHorizontal, UserRoundCheck } from 'lucide-react';
+import CardVaga from '@/components/cardVaga/cardVaga';
+import Reveal from '@/components/Reveal';
+import ListaVaga from '@/components/listaVaga/listaVaga';
 
 
-const dadosVagasPorSetor: SetorVagasData[] = [
-	{
-		setor: "TI",
-		vagasAbertas: 14,
-		processoAndamento: 9,
-		entrevistas: 6,
-	},
-	{
-		setor: "RH",
-		vagasAbertas: 8,
-		processoAndamento: 5,
-		entrevistas: 4,
-	},
-	{
-		setor: "Administração",
-		vagasAbertas: 11,
-		processoAndamento: 7,
-		entrevistas: 3,
-	},
-];
+export default function CadastroPage() {
+    const [filtrosAbertos, setFiltrosAbertos] = useState(false);
+    const [modalidade, setModalidade] = useState('');
+    const [contrato, setContrato] = useState('');
+    const [setor, setSetor] = useState('');
 
+    return (
+        <main className='flex flex-col justify-center overflow-x-hidden min-h-dvh bg-linear-to-t from-blue-700/25 to-blue-500/0'>
+            <Header />
+            <section className='relative isolate overflow-hidden flex flex-col justify-center items-center min-h-[76dvh] w-full px-4 py-12 sm:px-6 lg:px-0 lg:py-0'>
+                <div className='absolute inset-0 -z-10'>
+                    <LightRays
+                        raysOrigin="top-center"
+                        raysColor="#063ed4"
+                        raysSpeed={1}
+                        lightSpread={0.38}
+                        rayLength={3}
+                        glow={0.6}
+                        haze={0.25}
+                        followMouse
+                        mouseInfluence={0.1}
+                        rayDensity={1}
+                        tilt={0}
+                        raySharpness={0.35}
+                        atmosphere={1}
+                        intensity={1}
+                        fadeDistance={1}
+                        saturation={0.75}
+                        noiseAmount={0}
+                        distortion={0}
+                        pulsating={false}
+                        cursorShadow
+                        clickPulse
+                        intro
+                        lightMode
+                    />
+                </div>
+                <div className='flex flex-col items-center justify-center text-center gap-6 sm:gap-8 lg:gap-12 w-full max-w-6xl lg:w-[80%]'>
+                    <Reveal delay={0} className='w-full'>
+                        <h1 className='mx-auto text-center w-full max-w-2xl text-3xl sm:text-5xl lg:text-6xl leading-tight font-semibold font-(family-name:--font-instrument-sans) text-blue-950'>Encontre sua próxima vaga com o NextHire</h1>
+                    </Reveal>
+                    <Reveal delay={120} className='w-full'>
+                        <h2 className='mx-auto text-center w-full max-w-xl text-base sm:text-xl lg:text-2xl leading-relaxed font-semibold text-blue-950'>Conectamos você a sua próxima vaga na Vortex, para que seja possível continuar gerando soluções úteis e precisas para tecnologia.</h2>
+                    </Reveal>
+                    <Reveal delay={220} className='w-full sm:w-auto flex justify-center'>
+                        <button
+                            type='button'
+                            className='botaoEscuro w-full! sm:w-auto!'
+                            onClick={() => document.getElementById('vagas')?.scrollIntoView({ behavior: 'smooth' })}
+                        >
+                            Confira nossas vagas
+                        </button>
+                    </Reveal>
+                </div>
+            </section>
+            <section className='flex flex-col justify-center items-center min-h-[100dvh] w-full py-12 sm:py-16 px-4 sm:px-6 lg:px-0'>
+                <div className='flex flex-col items-center gap-8 w-full max-w-6xl lg:w-[80%]'>
+                    <Reveal delay={0} className='w-full'>
+                        <h2 className='titulo text-center w-full text-2xl! sm:text-3xl! lg:text-4xl! leading-tight'>As portas estão sempre abertas para a inovação</h2>
+                    </Reveal>
 
-export default function Home() {
+                    <div className='grid grid-cols-2 gap-3 sm:gap-6 w-full'>
+                        <Reveal delay={80} className='h-full'>
+                            <div className='card h-full flex flex-col justify-between gap-2.5 sm:gap-4 my-0! p-3.5! sm:p-8! border border-blue-950/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg'>
+                                <div className='flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4'>
+                                    <div className='flex items-center justify-center p-2.5 sm:p-3.5 bg-linear-to-b from-[#0A39B8] to-indigo-500 rounded-full shadow-md shrink-0'>
+                                        <Rocket className='text-white h-5 w-5 sm:h-8 sm:w-8' />
+                                    </div>
+                                    <h3 className='text-blue-950 font-(family-name:--font-instrument-sans) font-bold text-base sm:text-2xl leading-tight'>Vagas atualizadas</h3>
+                                </div>
+                                <p className='text-blue-950/80 font-(family-name:--font-jost) font-medium text-xs sm:text-lg leading-snug sm:leading-relaxed'>
+                                    Novas oportunidades publicadas a todo momento
+                                </p>
+                            </div>
+                        </Reveal>
 
-	const [setoresSelecionados, setSetoresSelecionados] = useState<string[]>(['Geral']);
+                        <Reveal delay={160} className='h-full'>
+                            <div className='card h-full flex flex-col justify-between gap-2.5 sm:gap-4 my-0! p-3.5! sm:p-8! border border-blue-950/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg'>
+                                <div className='flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4'>
+                                    <div className='flex items-center justify-center p-2.5 sm:p-3.5 bg-linear-to-b from-[#0A39B8] to-indigo-500 rounded-full shadow-md shrink-0'>
+                                        <UserRoundCheck className='text-white h-5 w-5 sm:h-8 sm:w-8' />
+                                    </div>
+                                    <h3 className='text-blue-950 font-(family-name:--font-instrument-sans) font-bold text-base sm:text-2xl leading-tight'>Candidatura rígida</h3>
+                                </div>
+                                <p className='text-blue-950/80 font-(family-name:--font-jost) font-medium text-xs sm:text-lg leading-snug sm:leading-relaxed'>
+                                    Candidate-se e acompanhe tudo de um só lugar
+                                </p>
+                            </div>
+                        </Reveal>
 
-	const dadoGeral: SetorVagasData = {
-		setor: 'Geral',
-		vagasAbertas: dadosVagasPorSetor.reduce((acc, item) => acc + item.vagasAbertas, 0),
-		processoAndamento: dadosVagasPorSetor.reduce((acc, item) => acc + item.processoAndamento, 0),
-		entrevistas: dadosVagasPorSetor.reduce((acc, item) => acc + item.entrevistas, 0),
-	};
+                        <Reveal delay={240} className='col-span-2'>
+                            <div className='card flex flex-col items-center gap-4 sm:gap-8 my-0! p-4! sm:p-10! border border-blue-950/10'>
+                                <img src='/imgs/imgHome.png' alt='NextHire Candidato' className='w-24 h-24 sm:w-32 sm:h-32 rounded-full shadow-md' />
+                                <div className='grid grid-cols-3 gap-2 sm:gap-4 w-full pt-2 sm:pt-6'>
+                                    <div className='flex flex-col items-center justify-start text-center gap-0.5 sm:gap-1 px-1 sm:px-4'>
+                                        <span className='text-2xl sm:text-5xl font-bold font-(family-name:--font-instrument-sans) bg-linear-to-b from-[#0A39B8] to-indigo-500 bg-clip-text text-transparent'>00</span>
+                                        <p className='text-blue-950 font-(family-name:--font-jost) font-semibold text-[11px] sm:text-lg leading-tight'>Vagas abertas</p>
+                                    </div>
+                                    <div className='flex flex-col items-center justify-start text-center gap-0.5 sm:gap-1 px-1 sm:px-4'>
+                                        <span className='text-2xl sm:text-5xl font-bold font-(family-name:--font-instrument-sans) bg-linear-to-b from-[#0A39B8] to-indigo-500 bg-clip-text text-transparent'>00</span>
+                                        <p className='text-blue-950 font-(family-name:--font-jost) font-semibold text-[11px] sm:text-lg leading-tight'>Setores para contratação</p>
+                                    </div>
+                                    <div className='flex flex-col items-center justify-start text-center gap-0.5 sm:gap-1 px-1 sm:px-4'>
+                                        <span className='text-2xl sm:text-5xl font-bold font-(family-name:--font-instrument-sans) bg-linear-to-b from-[#0A39B8] to-indigo-500 bg-clip-text text-transparent'>00</span>
+                                        <p className='text-blue-950 font-(family-name:--font-jost) font-semibold text-[11px] sm:text-lg leading-tight'>Candidatos cadastrados</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </Reveal>
+                    </div>
+                </div>
+            </section>
+            <section id='vagas' className='h-auto w-full max-w-6xl lg:w-[80%] self-center flex flex-col gap-4 py-12 px-4 sm:px-6 lg:px-0'>
+                <Reveal delay={0} className='flex flex-col items-center text-center gap-4 w-full'>
+                    <h2 className='titulo text-center w-full text-2xl! sm:text-3xl! lg:text-4xl! leading-tight'>Vagas para seu perfil</h2>
+                    <p className='font-(family-name:--font-jost) text-blue-950 text-base sm:text-lg lg:text-xl'>Separamos as vagas ideais com base no seu currículo, cadastre-se agora!</p>
+                </Reveal>
+                <Reveal delay={100} className='w-full'>
+                    <div className='flex flex-row flex-wrap justify-between items-center gap-4 w-full mt-4 sm:mt-6'>
+                        <div className='flex flex-row justify-between items-center gap-3 sm:gap-4 w-full'>
+                            <input className='input min-w-0 flex-1' placeholder='Buscar vagas...' />
+                            <button
+                                type='button'
+                                className={`${filtrosAbertos ? 'botaoEscuro' : 'botaoClaro'} cursor-pointer shrink-0`}
+                                onClick={() => setFiltrosAbertos((prev) => !prev)}
+                                aria-expanded={filtrosAbertos}
+                                aria-label='Filtrar vagas'
+                            >
+                                <SlidersHorizontal />
+                            </button>
+                        </div>
 
-	const todasAsOpcoes: SetorVagasData[] = [dadoGeral, ...dadosVagasPorSetor];
+                        {filtrosAbertos && (
+                            <div className='grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 w-full animate-in fade-in slide-in-from-top-2 duration-200'>
+                                <select
+                                    className='input cursor-pointer'
+                                    value={modalidade}
+                                    onChange={(e) => setModalidade(e.target.value)}
+                                    aria-label='Filtrar por modalidade'
+                                >
+                                    <option value=''>Modalidade (Todas)</option>
+                                    <option value='presencial'>Presencial</option>
+                                    <option value='hibrido'>Híbrido</option>
+                                    <option value='remoto'>Remoto</option>
+                                </select>
 
-	const handleMudarSetores = (novosValores: string[]) => {
-		if (novosValores.length === 0) {
-			setSetoresSelecionados(['Geral']);
-			return;
-		}
+                                <select
+                                    className='input cursor-pointer'
+                                    value={contrato}
+                                    onChange={(e) => setContrato(e.target.value)}
+                                    aria-label='Filtrar por tipo de contrato'
+                                >
+                                    <option value=''>Contrato (Todos)</option>
+                                    <option value='clt'>CLT</option>
+                                    <option value='pj'>PJ</option>
+                                    <option value='estagio'>Estágio</option>
+                                    <option value='temporario'>Temporário</option>
+                                </select>
 
-		const clicouEmGeral = !setoresSelecionados.includes('Geral') && novosValores.includes('Geral');
-
-		if (clicouEmGeral) {
-			setSetoresSelecionados(['Geral']);
-		} else {
-			setSetoresSelecionados(novosValores.filter((v) => v !== 'Geral'));
-		}
-	};
-
-	const dadosFiltrados = todasAsOpcoes.filter((item) =>
-		setoresSelecionados.includes(item.setor)
-	);
-
-	return (
-		<>
-			<Header />
-			<main className='containerMain'>
-				<div className='layoutGuide'>
-
-					<section className='saudacao card'>
-						<div className='flex items-end gap-[1%]'>
-							<h1>Olá!</h1>
-							<p>Aqui está sua visão operacional completa para hoje.</p>
-						</div>
-						<div className='flex flex-col'>
-							<SelectRoot defaultValue='Último mês'>
-								<SelectTrigger>
-									<SelectValue placeholder='Data' />
-								</SelectTrigger>
-
-								<SelectPortal>
-									<SelectPositioner>
-										<SelectPopup>
-											<SelectItem value='Último mês'>Último mês</SelectItem>
-											<SelectItem value='Últimos 3 meses'>Últimos 3 meses</SelectItem>
-											<SelectItem value='Últimos 6 meses'>Últimos 6 meses</SelectItem>
-											<SelectItem value='Último ano'>Último ano</SelectItem>
-										</SelectPopup>
-									</SelectPositioner>
-								</SelectPortal>
-							</SelectRoot>
-						</div>
-					</section>
-
-					{/* Seção 1 - Gráfico candidatos e agenda entrevistas*/}
-					<section className='graficoCandidatosAgenda '>
-						<article className='card'>
-							<h3>Visão geral de candidatos</h3>
-							<GraficoCandidatos
-								emAnalise={105}
-								entrevistaMarcada={55}
-								dispensados={30}
-							/>
-						</article>
-
-
-						<article className='card h-min'>
-							<div className='topoAgenda'>
-								<div>
-									<CalendarDays size={28} />
-								</div>
-								<div className='flex gap-1'>
-									<h3>Entrevistas -</h3>
-									<h3>Hoje</h3>
-								</div>
-							</div>
-							<CardAgendaHome />
-							<CardAgendaHome />
-							<CardAgendaHome />
-						</article>
-					</section>
-
-
-					{/* Seção 2 - Gráfico vagas e kpi*/}
-					<section className='vagasKpi flex gap-[4%]'>
-						<article className='card flex-1 flex flex-col gap-4;'>
-							<div className='relative flex items-center justify-center w-full px-4 min-h-10'>
-								<h3>Visão Geral de vagas</h3>
-
-								<div className='absolute right-4'>
-									<SelectRoot
-										multiple
-										value={setoresSelecionados}
-										onValueChange={handleMudarSetores}
-									>
-										<SelectTrigger>
-											<SelectValue placeholder='Setores'>
-												{(valores: string[]) => {
-													if (!valores || valores.length === 0 || valores.includes('Geral')) {
-														return 'Geral';
-													}
-													if (valores.length === dadosVagasPorSetor.length) {
-														return 'Todos os setores';
-													}
-													return valores.join(', ');
-												}}
-											</SelectValue>
-										</SelectTrigger>
-
-										<SelectPortal>
-											<SelectPositioner>
-												<SelectPopup className='flex flex-col gap-1'>
-													{todasAsOpcoes.map((item) => (
-														<SelectItem key={item.setor} value={item.setor}>
-															{item.setor}
-														</SelectItem>
-													))}
-												</SelectPopup>
-											</SelectPositioner>
-										</SelectPortal>
-									</SelectRoot>
-								</div>
-							</div>
-
-							<GraficoVagas dados={dadosFiltrados} />
-						</article>
-
-
-						{/* Kpis */}
-						<div className='estatisticas flex flex-col gap-[6%]'>
-							<article className='card flex items-center justify-center'>
-								<div>
-									<h2>99</h2>
-								</div>
-								<div className='textosCardEstatisticas'>
-									<h3>Vagas abertas</h3>
-									<div className='comparacao'>
-										<div className='destaqueComparacao'>
-											<ArrowUp size={18} />
-											<p>+3</p>
-										</div>
-										<p>vs. mês passado</p>
-									</div>
-								</div>
-							</article>
-
-
-							<article className='card flex items-center justify-center'>
-								<div>
-									<h2>99</h2>
-								</div>
-								<div className='textosCardEstatisticas'>
-									<h3>Processos em andamento</h3>
-									<div className='comparacao'>
-										<div className='destaqueComparacao'>
-											<ArrowUp size={18} />
-											<p>+3</p>
-										</div>
-										<p>concluídos nesse mês</p>
-									</div>
-								</div>
-							</article>
-
-
-							<article className='card flex items-center justify-center'>
-								<div>
-									<h2>55</h2>
-								</div>
-								<div className='textosCardEstatisticas'>
-									<h3>Entrevistas marcadas</h3>
-									<div className='comparacao'>
-										<div className='destaqueComparacao gap-1'>
-											<CalendarCheck2 size={18} />
-											<p>3</p>
-										</div>
-										<p>marcadas hoje</p>
-									</div>
-								</div>
-							</article>
-						</div>
-					</section>
-
-					{/* Seção 3 - Calendário*/}
-					<section className='calendario'>
-						<article className='card flex flex-col'>
-							<h3>Calendário de entrevistas</h3>
-							<MiniCalendarioHome />
-						</article>
-					</section>
-
-
-				</div>
-			</main>
-		</>
-	);
+                                <select
+                                    className='input cursor-pointer'
+                                    value={setor}
+                                    onChange={(e) => setSetor(e.target.value)}
+                                    aria-label='Filtrar por setor'
+                                >
+                                    <option value=''>Setor (Todos)</option>
+                                    <option value='tecnologia'>Tecnologia</option>
+                                    <option value='produto'>Produto</option>
+                                    <option value='design'>Design</option>
+                                    <option value='rh'>Recursos Humanos</option>
+                                    <option value='comercial'>Comercial</option>
+                                </select>
+                            </div>
+                        )}
+                    </div>
+                </Reveal>
+                <ListaVaga />
+            </section>
+        </main>
+    );
 }

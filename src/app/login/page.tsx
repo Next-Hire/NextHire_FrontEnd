@@ -85,6 +85,9 @@ export default function CadastroPage() {
                                     {mostrarSenha ? <EyeOff size={18} /> : <Eye size={18} />}
                                 </button>
                             </div>
+                            <a href='/enviar-email' className='font-(family-name:--font-jost) text-blue-950 text-base font-semibold underline'>
+                                Esqueceu sua senha?
+                            </a>
                         </div>
                         <div className='acoesFormulario'>
                             <button className='botaoEscuro' type='submit'>Entrar</button>

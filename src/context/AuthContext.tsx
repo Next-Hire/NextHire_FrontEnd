@@ -139,7 +139,9 @@ function montarUsuario(
     email: dadosAPI?.email || decodificado?.email || emailFallback,
     primeiroAcesso: dadosAPI?.primeiroAcesso ?? false,
     statusUsuario: dadosAPI?.statusUsuario ?? true,
-    tipoUsuario: dadosAPI?.tipoUsuario || decodificado?.tipoUsuario || "",
+    tipoUsuario: normalizarTipoUsuario(
+      dadosAPI?.tipoUsuario || decodificado?.tipoUsuario || ""
+    ),
     empresaId: dadosAPI?.empresaId ?? decodificado?.empresaId ?? null,
   }
 }

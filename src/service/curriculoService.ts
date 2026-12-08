@@ -78,7 +78,7 @@ export interface InformacaoCandidatoPUT {
 }
 
 export const curriculoService = {
-    async buscarCurriculoPorCandidato(candId: number) : Promise<CurriculoCandidatoDTO> {
+    async buscarCurriculoPorCandidato(candId: number) : Promise<CurriculoCandidatoDTO | null> {
         const {data} = await api.get<CurriculoCandidatoDTO>(`Curriculo/buscarPorCandidatoId/${candId}`)
         return data
     },

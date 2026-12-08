@@ -24,8 +24,9 @@ export interface NovaQuestao {
     alternativas: { textoAlternativa: string; alternativaCorreta: boolean }[];
 }
 
-// A geração é feita pelo Next Agent (LM Studio) e pode levar alguns minutos.
-const TIMEOUT_GERACAO = 300_000;
+// A geração é feita pelo Next Agent (LM Studio) e pode levar vários minutos:
+// um lote levou ~2 min nos testes; os 3 lotes do /gerar podem passar de 5 min.
+const TIMEOUT_GERACAO = 900_000;
 
 export const questaoService = {
     async listarPorVaga(vagaId: number): Promise<Questao[]> {

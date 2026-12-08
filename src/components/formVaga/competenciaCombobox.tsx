@@ -138,7 +138,7 @@ export default function CompetenciaCombobox({
             <div className='relative'>
                 <input
                     type='text'
-                    className='input pr-10'
+                    className='input w-full pr-10'
                     value={query}
                     placeholder={placeholder}
                     disabled={desabilitado}

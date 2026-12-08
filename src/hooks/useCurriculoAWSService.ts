@@ -44,7 +44,8 @@ export function usePerfilAWS() {
       }
 
       if (resCurriculo.status === "fulfilled") {
-        setCurriculo(resCurriculo.value);
+        // 204/"" (sem currículo) e null são tratados como "sem currículo"
+        setCurriculo(resCurriculo.value || null);
       } else {
         setCurriculo(null);
       }

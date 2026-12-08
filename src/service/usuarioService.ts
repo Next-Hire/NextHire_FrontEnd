@@ -147,13 +147,17 @@ export const usuarioService = {
 
     async enviarCodigo(email: string) {
         try {
-            // Confira no UsuarioController.cs se a rota é "Usuario/enviar-codigo"
-            const { data } = await api.post("Usuario/enviar-codigo", { email });
+            // O endpoint espera o e-mail como query string: /Usuario/enviar-codigo?email=...
+            const { data } = await api.post("Usuario/enviar-codigo", null, {
+                params: { email },
+            });
             return data;
         } catch (error: any) {
+            const corpo = error.response?.data;
             const message =
-                error.response?.data?.message ||
-                error.response?.data?.mensagem ||
+                (typeof corpo === "string" && corpo) ||
+                corpo?.message ||
+                corpo?.mensagem ||
                 "Não foi possível enviar o código de verificação.";
             throw new Error(message);
         }

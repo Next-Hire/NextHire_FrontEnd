@@ -10,7 +10,6 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
-    "@react-native-async-storage/async-storage": "^3.1.1",
     "@thesvg/react": "^4.0.20",
     "axios": "^1.21.1",
     "class-variance-authority": "^0.7.1",

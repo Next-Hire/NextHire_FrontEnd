@@ -16,12 +16,36 @@ interface RotaPrivadaProps {
   validarEmpresa?: boolean;
 }
 
+/**
+ * O backend devolve o perfil do analista como "analista_rh" (enum AnalistaRh),
+ * enquanto as rotas do front usam "analista". Também aceita variações de
+ * caixa/separador ("AnalistaRh", "analista-rh").
+ */
+function normalizarCargo(valor?: string | null): TipoCargo | '' {
+  const cargo = (valor ?? '').trim().toLowerCase().replace(/[\s_-]/g, '');
+
+  if (cargo === 'analistarh' || cargo === 'analista') return 'analista';
+  if (cargo === 'gestor') return 'gestor';
+  if (cargo === 'candidato') return 'candidato';
+  if (cargo === 'adm' || cargo === 'admin' || cargo === 'administrador') {
+    return 'adm';
+  }
+
+  return (valor ?? '').trim().toLowerCase() as TipoCargo;
+}
+
 function obterRotaInicialPorCargo(cargo: string): string {
-  if (cargo === 'gestor' || cargo === 'analista' || cargo === 'adm') {
+  const cargoNormalizado = normalizarCargo(cargo);
+
+  if (
+    cargoNormalizado === 'gestor' ||
+    cargoNormalizado === 'analista' ||
+    cargoNormalizado === 'adm'
+  ) {
     return '/homeFuncionario';
   }
-  if (cargo === 'candidato') {
-    return '/home';
+  if (cargoNormalizado === 'candidato') {
+    return '/candidato';
   }
   return '/login';
 }
@@ -38,9 +62,9 @@ export function RotaPrivada({
 
   const [urlValidada, setUrlValidada] = useState<string | null>(null);
 
-  const cargoUsuario = (usuario?.tipoUsuario?.toLowerCase() ?? '') as TipoCargo;
+  const cargoUsuario = normalizarCargo(usuario?.tipoUsuario);
   const temPermissaoCargo = cargosPermitidos
-    .map((c) => c.toLowerCase())
+    .map((c) => normalizarCargo(c))
     .includes(cargoUsuario);
 
   const processoSeletivoId = params?.processoSeletivoId

@@ -20,7 +20,7 @@ export interface LerCurriculoCandidatoDTO {
 }
 
 export const curriculoService = {
-  async buscarPorCandidatoId(candidatoId: number): Promise<LerCurriculoCandidatoDTO> {
+  async buscarPorCandidatoId(candidatoId: number): Promise<LerCurriculoCandidatoDTO | null> {
     const { data } = await api.get<LerCurriculoCandidatoDTO>(
       `/Curriculo/buscarPorCandidatoId/${candidatoId}`
     );

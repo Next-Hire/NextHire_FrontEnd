@@ -2,7 +2,8 @@
 
 import { Video } from 'lucide-react';
 import type { EntrevistaEvento } from '@/@types/entrevistaTypes';
-import { calcularEstiloDuracao, ESTILO_TIPO } from '@/utils/entrevistaUtils';
+import { calcularEstiloDuracao } from '@/utils/entrevistaUtils';
+import './gradeSemanalEntrevistas.css';
 
 interface CardEventoGradeProps {
     evento: EntrevistaEvento;
@@ -10,21 +11,38 @@ interface CardEventoGradeProps {
     onSelecionar: (evento: EntrevistaEvento) => void;
 }
 
+function obterClasseTipoEntrevista(evento: EntrevistaEvento): string {
+    const tipoBruto =
+        (evento as EntrevistaEvento & { tipoNome?: string }).tipoNome ??
+        evento.tipo ??
+        '';
+
+    const tipoNormalizado = String(tipoBruto)
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+
+    if (tipoNormalizado.includes('gestor')) {
+        return 'eventoGestor';
+    }
+
+    // Triagem / RH / Técnica
+    return 'eventoRhTecnica';
+}
+
 export default function CardEventoGrade({
     evento,
     ativo,
     onSelecionar,
 }: CardEventoGradeProps) {
-    const classeTipo =
-        ESTILO_TIPO[evento.tipo]?.classe ??
-        'bg-blue-950 text-blue-100 border-l-4 border-blue-100';
+    const classeTipo = obterClasseTipoEntrevista(evento);
 
     return (
         <button
             type='button'
             style={calcularEstiloDuracao(evento.horarioInicio, evento.horarioFim)}
             onClick={() => onSelecionar(evento)}
-            className={`absolute left-1.5 right-1.5 z-10 flex flex-col justify-start overflow-hidden rounded-md p-2 text-left cursor-pointer shadow-md transition-transform font-(family-name:--font-jost) ${classeTipo} ${
+            className={`cardEventoGrade ${classeTipo} ${
                 ativo ? 'ring-2 ring-blue-950 ring-offset-1 z-20' : ''
             }`}
         >

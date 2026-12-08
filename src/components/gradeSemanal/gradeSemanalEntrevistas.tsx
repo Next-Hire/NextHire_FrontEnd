@@ -5,6 +5,7 @@ import { ptBR } from 'date-fns/locale';
 import type { EntrevistaEvento } from '@/@types/entrevistaTypes';
 import { HORARIOS_GRADE } from '@/utils/entrevistaUtils';
 import CardEventoGrade from './cardEventoGrade';
+import './gradeSemanalEntrevistas.css';
 
 interface GradeSemanalEntrevistasProps {
     diasSemana: Date[];
@@ -26,8 +27,9 @@ export default function GradeSemanalEntrevistas({
     onSelecionarEntrevista,
 }: GradeSemanalEntrevistasProps) {
     return (
-        <div className='bg-white rounded-lg shadow-md overflow-hidden border border-blue-950/15'>
-            <div className='grid grid-cols-[72px_repeat(5,minmax(0,1fr))] border-b-2 border-blue-950/15 bg-blue-50/40'>
+        <div className='gradeSemanaCard'>
+            {/* Cabeçalho dos dias da semana */}
+            <div className='cabecalhoGradeSemana'>
                 <div className='flex items-center justify-center' />
                 {diasSemana.map((dia) => {
                     const ehHoje = isSameDay(dia, hoje);
@@ -37,16 +39,16 @@ export default function GradeSemanalEntrevistas({
                         <div
                             key={dia.toISOString()}
                             onClick={() => onSelecionarDia(dia)}
-                            className='flex flex-col items-center justify-center py-3 border-l border-blue-950/10 font-(family-name:--font-instrument-sans) cursor-pointer hover:bg-blue-100/40 transition-colors'
+                            className='celulaDiaCabecalho cursor-pointer hover:bg-blue-100/40 transition-colors'
                         >
                             <span className='text-sm font-semibold uppercase tracking-wider text-blue-950'>
                                 {format(dia, 'EEE', { locale: ptBR })}
                             </span>
                             <span
-                                className={`flex items-center justify-center w-9 h-9 rounded-full text-lg font-bold mt-1 transition-colors ${
+                                className={`numeroDiaCabecalho ${
                                     ehHoje || ehSelecionado
-                                        ? 'bg-blue-950 text-white shadow-sm'
-                                        : 'text-blue-950'
+                                        ? 'numeroDiaAtivo'
+                                        : ''
                                 }`}
                             >
                                 {format(dia, 'dd')}
@@ -56,18 +58,14 @@ export default function GradeSemanalEntrevistas({
                 })}
             </div>
 
-            <div className='flex flex-col divide-y divide-blue-950/10'>
+            {/* Linhas de horários (08:00 às 17:00) */}
+            <div className='corpoGradeHorarios'>
                 {HORARIOS_GRADE.map((horario) => {
                     const horaLinha = horario.split(':')[0];
 
                     return (
-                        <div
-                            key={horario}
-                            className='grid grid-cols-[72px_repeat(5,minmax(0,1fr))] h-[88px]'
-                        >
-                            <div className='flex items-start justify-center pt-2 text-xs font-semibold text-blue-950/70 font-(family-name:--font-jost) bg-blue-50/20'>
-                                {horario}
-                            </div>
+                        <div key={horario} className='linhaHorario'>
+                            <div className='colunaHoraLabel'>{horario}</div>
 
                             {diasSemana.map((dia) => {
                                 const eventosDoSlot = entrevistas.filter(
@@ -80,7 +78,7 @@ export default function GradeSemanalEntrevistas({
                                 return (
                                     <div
                                         key={`${dia.toISOString()}-${horario}`}
-                                        className='relative border-l border-blue-950/10 transition-colors hover:bg-blue-50/30 overflow-visible'
+                                        className='celulaSlotHorario'
                                     >
                                         {eventosDoSlot.map((evento) => (
                                             <CardEventoGrade

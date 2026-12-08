@@ -19,7 +19,6 @@ const prioridades = [
   { prioridade: "Prioridade Baixa" },
 ];
 
-//props para componentizar na lista
 interface FiltroProcessoSeletivoProps {
   busca: string;
   onChangeBusca: (valor: string) => void;
@@ -30,6 +29,26 @@ interface FiltroProcessoSeletivoProps {
   mudarPrioridades: (valores: string[]) => void;
   totalCandidatos: number;
   totalProcessos: number;
+}
+
+function formatarTextoFiltro(
+  valores: string[] | undefined,
+  textoTodos: string,
+  totalDisponivel: number,
+): { texto: string; tooltip: string } {
+  if (
+    !valores ||
+    valores.length === 0 ||
+    (totalDisponivel > 0 && valores.length === totalDisponivel) ||
+    valores.includes(textoTodos)
+  ) {
+    return { texto: textoTodos, tooltip: textoTodos };
+  }
+
+  const tooltip = valores.join(", ");
+  const texto = valores.length > 1 ? `${valores[0]}...` : valores[0];
+
+  return { texto, tooltip };
 }
 
 export default function FiltroProcessoSeletivo({
@@ -73,19 +92,19 @@ export default function FiltroProcessoSeletivo({
       <article className="card flex flex-col gap-6">
         <h1 className="titulo">Processos Seletivos em Andamento</h1>
 
-        <div className="filtros flex flex-wrap items-center gap-8">
-          <div className="relative">
-            <Search className="absolute inset-y-0 left-3 my-auto h-4 w-4" />
+        <div className="filtros flex flex-wrap items-center gap-5">
+          <div className="relative w-full sm:w-[320px]">
+            <Search className="absolute inset-y-0 left-3 my-auto h-4 w-4 pointer-events-none" />
             <input
               type="text"
               value={busca}
               onChange={(e) => onChangeBusca(e.target.value)}
               placeholder="Pesquisar por processo, vaga, gestor..."
-              className="inputFiltro pl-[32px]!"
+              className="inputFiltro w-full pl-[32px]!"
             />
           </div>
 
-          <div className="flex flex-col">
+          <div className="flex flex-col w-full sm:w-[270px]">
             <SelectRoot
               multiple
               open={selectSetoresAberto}
@@ -93,17 +112,23 @@ export default function FiltroProcessoSeletivo({
               value={setoresSelecionados}
               onValueChange={handleSelectSetores}
             >
-              <SelectTrigger>
-                <SelectValue placeholder="Todos os setores">
+              <SelectTrigger className="w-full overflow-hidden">
+                <SelectValue
+                  placeholder="Todos os setores"
+                  className="min-w-0 flex-1 truncate text-left"
+                >
                   {(valores: string[]) => {
-                    if (!valores || valores.length === 0 || 
-                      (setoresDisponiveis.length > 0 && valores.length === setoresDisponiveis.length) ||
-                      valores.includes("Todos os setores")
-                       ){
-                      return "Todos os setores";
-                        }
+                    const { texto, tooltip } = formatarTextoFiltro(
+                      valores,
+                      "Todos os setores",
+                      setoresDisponiveis.length,
+                    );
 
-                    return valores.join(", ");
+                    return (
+                      <span className="block truncate" title={tooltip}>
+                        {texto}
+                      </span>
+                    );
                   }}
                 </SelectValue>
               </SelectTrigger>
@@ -129,7 +154,7 @@ export default function FiltroProcessoSeletivo({
             </SelectRoot>
           </div>
 
-          <div className="flex flex-col">
+          <div className="flex flex-col w-full sm:w-[270px]">
             <SelectRoot
               multiple
               open={selectPrioridadeAberta}
@@ -137,16 +162,23 @@ export default function FiltroProcessoSeletivo({
               value={prioridadesSelecionadas}
               onValueChange={handleSelectPrioridades}
             >
-              <SelectTrigger>
-                <SelectValue placeholder="Todas as prioridades">
+              <SelectTrigger className="w-full overflow-hidden">
+                <SelectValue
+                  placeholder="Todas as prioridades"
+                  className="min-w-0 flex-1 truncate text-left"
+                >
                   {(valores: string[]) => {
-                    if ( !valores || valores.length === 0 || valores.length === prioridades.length || 
-                      valores.includes("Todas as prioridades")
-                       ){
-                          return "Todas as prioridades";
-                        }
-                        
-                    return valores.join(", ");
+                    const { texto, tooltip } = formatarTextoFiltro(
+                      valores,
+                      "Todas as prioridades",
+                      prioridades.length,
+                    );
+
+                    return (
+                      <span className="block truncate" title={tooltip}>
+                        {texto}
+                      </span>
+                    );
                   }}
                 </SelectValue>
               </SelectTrigger>

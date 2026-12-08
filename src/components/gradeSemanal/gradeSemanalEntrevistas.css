@@ -40,10 +40,13 @@
     @apply absolute left-1.5 right-1.5 z-10 flex flex-col justify-start overflow-hidden rounded-md p-2 text-left cursor-pointer shadow-md transition-transform font-(family-name:--font-jost);
 }
 
-.eventoTriagem {
+/* Gestor -> Azul mais claro */
+.eventoGestor {
     @apply bg-blue-100 text-blue-950 border-l-4 border-blue-950;
 }
 
-.eventoGestor {
+/* RH e Técnica -> Azul mais escuro */
+.eventoTriagem,
+.eventoRhTecnica {
     @apply bg-blue-950 text-blue-100 border-l-4 border-blue-100;
 }

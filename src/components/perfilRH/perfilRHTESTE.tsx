@@ -66,7 +66,7 @@ export default function PerfilRhTeste({ isCandidato }: propsPerfil) {
             {!ehCandidato && (
               <div>
                 <h2 className="font-(family-name:--font-instrument-sans) text-2xl font-bold text-blue-950">
-                  Setor:
+                  Cargo:
                 </h2>
                 <p className="font-(family-name:--font-jost) text-xl font-medium">
                   {usuario?.tipoUsuario === "analista_rh"

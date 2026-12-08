@@ -1,4 +1,4 @@
-import { VagaAtualizada, VagaCadastrada, VagaFormulario, VagaRecebida } from "@/@types/vaga";
+import { VagaAtualizada, VagaCadastrada, VagaFormulario, VagaHomeDTO, VagaRecebida } from "@/@types/vaga";
 import { api } from "./api";
 
 export interface VagaCadastroResposta {
@@ -7,6 +7,21 @@ export interface VagaCadastroResposta {
 }
 
 export const vagaService = {
+
+        async listarVagasAbertas(): Promise<VagaHomeDTO[]> {
+        try {
+            const { data } = await api.get<VagaHomeDTO[]>("Vaga/status", {
+                params: { status: true },
+            });
+
+            return Array.isArray(data) ? data : [];
+        } catch (error: any) {
+            // O back-end responde 404 quando ainda não existem vagas abertas.
+            if (error?.response?.status === 404) return [];
+            throw error;
+        }
+    },
+
     async listarVagas(): Promise<VagaRecebida[]> {
         const response = await api.get<VagaRecebida[]>("Vaga/vagas");
         console.log(response.data)

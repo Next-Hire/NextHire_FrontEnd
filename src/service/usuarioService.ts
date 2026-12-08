@@ -76,6 +76,15 @@ export const usuarioService = {
         return data
     },
 
+
+    async buscarQuantidadeCandidatos(): Promise<number> {
+        const { data } = await api.get<{ totalCandidatos: number }>(
+            "Usuario/estatisticas/candidatos"
+        );
+        return Number(data?.totalCandidatos ?? 0);
+    },
+
+
     async buscarUsuarioPorEmail(email: string): Promise<UsuarioGET>{
         const {data} = await api.get<UsuarioGET>(`Usuario/email/${email}`)
         return data

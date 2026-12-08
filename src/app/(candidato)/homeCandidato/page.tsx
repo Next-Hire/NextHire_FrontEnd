@@ -1,269 +1,162 @@
-'use client';
+"use client";
+import LightRays from "@/components/reactbits/LightRays";
+import Header from "@/components/header/header";
+import CardVaga from "@/components/cardVaga/cardVagaCandidato";
+import { Rocket, UserRoundCheck } from "lucide-react";
+import "./home.css";
+import { useHomeCandidato } from "@/hooks/useHomeCandidato";
 
-import { useState } from "react";
-import Header from "@/components/headerCandidato/headerCandidato";
-import { ArrowUp, CalendarCheck2, CalendarDays } from 'lucide-react';
-import './home.css';
-import CardAgendaHome from "@/components/cardAgendaHome/cardAgendaHome";
-import MiniCalendarioHome from "@/components/calendario/miniCalendarioHome";
-import GraficoCandidatos from "@/components/graficos/graficoCandidatos";
-import GraficoVagas from "@/components/graficos/graficoVagas";
-import { useHome, ID_GERAL, OPCOES_PERIODO } from "@/hooks/useHome";
+export default function HomeCandidatoPage() {
 
-import {
-	SelectRoot,
-	SelectTrigger,
-	SelectValue,
-	SelectPortal,
-	SelectPositioner,
-	SelectPopup,
-	SelectItem,
-} from '@/components/select/select';
+    const {
+        vagasExibidas,
+        quantidadeVagas,
+        quantidadeSetores,
+        quantidadeCandidatos,
+        carregandoVagas,
+        falhaVagas
+    } = useHomeCandidato();
 
-export default function Home() {
-	const {
-		entrevistasHoje,
-		entrevistasCalendario,
-		dadosGraficoCandidatos,
-		erroCandidatos,
-		setor,
-		dadosGraficoVagas,
-		periodo,
-		setPeriodo,
-		totalVagas,
-		totalProcessos,
-		totalEntrevistas,
-		totalEntrevistasHoje,
-		loading,
-	} = useHome();
+    const formatarNumero = (valor: number | null) =>
+        valor === null
+            ? "—"
+            : new Intl.NumberFormat("pt-BR").format(valor);
 
-	const [setoresSelecionados, setSetoresSelecionados] = useState<string[]>([ID_GERAL]);
+    return (
+        <main className="flex flex-col">
+            <Header />
 
-	const opcoesSetores = [
-		{ value: ID_GERAL, label: 'Geral' },
-		...setor.map((item) => ({
-			value: String(item.setorOcupacaoId),
-			label: item.nomeSetor,
-		})),
-	];
+            <div className="fixed inset-0 -z-10" aria-hidden="true">
+                <LightRays
+                    raysOrigin="top-center"
+                    raysColor="#063ed4"
+                    raysSpeed={1}
+                    lightSpread={0.38}
+                    rayLength={3}
+                    glow={0.6}
+                    haze={0.25}
+                    followMouse
+                    mouseInfluence={0.1}
+                    rayDensity={1}
+                    tilt={0}
+                    raySharpness={0.35}
+                    atmosphere={1}
+                    intensity={1}
+                    fadeDistance={1}
+                    saturation={0.75}
+                    noiseAmount={0}
+                    distortion={0}
+                    pulsating={false}
+                    cursorShadow
+                    clickPulse
+                    intro
+                    lightMode
+                />
+            </div>
 
-	const handleMudarSetores = (novosValores: string[]) => {
-		if (novosValores.length === 0) {
-			setSetoresSelecionados([ID_GERAL]);
-			return;
-		}
+            <section className="flex min-h-[90vh] flex-col items-center justify-center">
+                <div className="flex w-[85%] flex-col items-start gap-8">
+                    <h1 className="w-full max-w-3xl text-5xl font-semibold text-blue-950 sm:text-6xl font-(family-name:--font-instrument-sans)">
+                        Encontre sua próxima vaga com o NextHire
+                    </h1>
+                    <h2 className="w-full max-w-2xl text-xl font-semibold text-blue-950 sm:text-2xl">
+                        Conectamos você a oportunidades para continuar desenvolvendo seu potencial.
+                    </h2>
+                    <button
+                        type="button"
+                        className="botaoEscuro"
+                        onClick={() => document.getElementById("vagas-recomendadas")?.scrollIntoView({ behavior: "smooth" })}
+                    >
+                        Confira nossas vagas
+                    </button>
+                </div>
+            </section>
 
-		const clicouEmGeral = !setoresSelecionados.includes(ID_GERAL) && novosValores.includes(ID_GERAL);
+            <section className="flex min-h-[100vh] w-full flex-col items-center justify-center px-4 py-14 sm:px-6">
+                <div className="flex w-full max-w-6xl flex-col items-start gap-8 lg:w-[85%]">
+                    <h2 className="titulo text-3xl">As portas estão sempre abertas para a inovação</h2>
 
-		setSetoresSelecionados(
-			clicouEmGeral ? [ID_GERAL] : novosValores.filter((v) => v !== ID_GERAL)
-		);
-	};
+                    <div className="grid w-full grid-cols-1 gap-6 md:grid-cols-2">
+                        <div className="card my-0! flex flex-col justify-between gap-4 border border-blue-950/10 p-6! transition-all duration-300 hover:-translate-y-1 hover:shadow-lg sm:p-8!">
+                            <div className="flex items-center gap-4">
+                                <div className="flex shrink-0 items-center justify-center rounded-full bg-linear-to-b from-[#0A39B8] to-indigo-500 p-3.5 shadow-md">
+                                    <Rocket className="h-8 w-8 text-white" />
+                                </div>
+                                <h3 className="text-xl font-bold text-blue-950 sm:text-2xl font-(family-name:--font-instrument-sans)">
+                                    Vagas atualizadas
+                                </h3>
+                            </div>
+                            <p className="text-base font-medium leading-relaxed text-blue-950/80 sm:text-lg font-(family-name:--font-jost)">
+                                Consulte oportunidades abertas e acompanhe as novas possibilidades.
+                            </p>
+                        </div>
 
-	const dadosFiltrados = dadosGraficoVagas.filter((linha) =>
-		setoresSelecionados.includes(linha.id)
-	);
+                        <div className="card my-0! flex flex-col justify-between gap-4 border border-blue-950/10 p-6! transition-all duration-300 hover:-translate-y-1 hover:shadow-lg sm:p-8!">
+                            <div className="flex items-center gap-4">
+                                <div className="flex shrink-0 items-center justify-center rounded-full bg-linear-to-b from-[#0A39B8] to-indigo-500 p-3.5 shadow-md">
+                                    <UserRoundCheck className="h-8 w-8 text-white" />
+                                </div>
+                                <h3 className="text-xl font-bold text-blue-950 sm:text-2xl font-(family-name:--font-instrument-sans)">
+                                    Acompanhe suas candidaturas
+                                </h3>
+                            </div>
+                            <p className="text-base font-medium leading-relaxed text-blue-950/80 sm:text-lg font-(family-name:--font-jost)">
+                                Encontre oportunidades e acompanhe seu processo seletivo em um só lugar.
+                            </p>
+                        </div>
+                    </div>
 
-	const rotuloSetores = (valores: string[]) => {
-		if (!valores || valores.length === 0 || valores.includes(ID_GERAL)) {
-			return 'Geral';
-		}
-		if (valores.length === setor.length) {
-			return 'Todos os setores';
-		}
-		return valores
-			.map((id) => opcoesSetores.find((opcao) => opcao.value === id)?.label)
-			.filter(Boolean)
-			.join(', ');
-	};
+                    <div className="homeStatsCard">
+                        <img
+                            src="/imgs/imgHome.png"
+                            alt="Pessoas em uma entrevista de emprego"
+                            className="h-32 w-32 rounded-full object-cover shadow-md"
+                        />
+                        <div className="homeStatsGrid">
+                            <div className="homeStatItem">
+                                <span className="homeStatValue">{carregandoVagas || falhaVagas ? "—" : formatarNumero(quantidadeVagas)}</span>
+                                <p className="homeStatLabel">Vagas abertas</p>
+                            </div>
+                            <div className="homeStatItem">
+                                <span className="homeStatValue">{carregandoVagas || falhaVagas ? "—" : formatarNumero(quantidadeSetores)}</span>
+                                <p className="homeStatLabel">Setores para contratação</p>
+                            </div>
+                            <div className="homeStatItem">
+                                <span className="homeStatValue">{formatarNumero(quantidadeCandidatos)}</span>
+                                <p className="homeStatLabel">Candidatos cadastrados</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-	return (
-		<>
-			<Header />
-			<main className='containerMain'>
-				<div className='layoutGuide'>
+            <section
+                id="vagas-recomendadas"
+                className="mx-auto min-h-[70vh] w-[90%] max-w-6xl self-center pb-20 pt-10"
+            >
+                <h2 className="titulo text-3xl">Vagas para seu perfil</h2>
+                <p className="mt-1 text-lg text-blue-950 sm:text-xl font-(family-name:--font-jost)">
+                    Confira as oportunidades abertas e encontre a que combina com seu perfil.
+                </p>
 
-					<div className='saudacao card'>
-						<div className='flex items-end gap-[1%]'>
-							<h1>Olá!</h1>
-							<p>Aqui está sua visão operacional completa para hoje.</p>
-						</div>
-						<div className='flex flex-col'>
-							{/* Filtro de periodo */}
-							<SelectRoot
-								value={periodo}
-								onValueChange={(valor) => {
-									if (valor) setPeriodo(valor);
-								}}
-							>
-								<SelectTrigger>
-									<SelectValue placeholder='Data'>
-										{(valor: string | null) =>
-											OPCOES_PERIODO.find((opcao) => opcao.value === valor)?.label ?? 'Data'
-										}
-									</SelectValue>
-								</SelectTrigger>
-
-								<SelectPortal>
-									<SelectPositioner>
-										<SelectPopup>
-											{OPCOES_PERIODO.map((opcao) => (
-												<SelectItem key={opcao.value} value={opcao.value}>
-													{opcao.label}
-												</SelectItem>
-											))}
-										</SelectPopup>
-									</SelectPositioner>
-								</SelectPortal>
-							</SelectRoot>
-						</div>
-					</div>
-
-					{/* Grafico candidatos e agenda entrevistas */}
-					<section className='graficoCandidatosAgenda'>
-						<article className='card'>
-							<h3>Visão geral de candidaturas</h3>
-							<GraficoCandidatos
-								dados={dadosGraficoCandidatos}
-								loading={loading}
-								erro={erroCandidatos}
-							/>
-						</article>
-
-						<article className='card h-min'>
-							<div className='topoAgenda'>
-								<div>
-									<CalendarDays size={28} />
-								</div>
-								<div className='flex gap-1'>
-									<h3>Entrevistas -</h3>
-									<h3>Hoje</h3>
-								</div>
-							</div>
-
-							{loading ? (
-								<p className='text-sm text-gray-500 py-4'>Carregando agenda...</p>
-							) : entrevistasHoje.length === 0 ? (
-								<p className='text-sm text-gray-500 py-4'>Nenhuma entrevista marcada para hoje.</p>
-							) : (
-								entrevistasHoje.map((entrevista) => (
-									<CardAgendaHome
-										key={entrevista.entrevistaId}
-										entrevista={entrevista}
-									/>
-								))
-							)}
-						</article>
-					</section>
-
-					{/* Grafico vagas e kpi */}
-					<section className='vagasKpi flex gap-[4%]'>
-						<article className='card flex-1 flex flex-col gap-4'>
-							<div className='relative flex items-center justify-center w-full px-4 min-h-10'>
-								<h3>Visão Geral de vagas</h3>
-
-								<div className='absolute right-4'>
-									<SelectRoot
-										multiple
-										value={setoresSelecionados}
-										onValueChange={handleMudarSetores}
-									>
-										<SelectTrigger>
-											<SelectValue placeholder='Setores'>
-												{rotuloSetores}
-											</SelectValue>
-										</SelectTrigger>
-
-										<SelectPortal>
-											<SelectPositioner>
-												<SelectPopup className='max-h-72 overflow-y-auto'>
-													{loading ? (
-														<SelectItem value="carregando" disabled>
-															Carregando setores...
-														</SelectItem>
-													) : setor.length === 0 ? (
-														<SelectItem value="vazio" disabled>
-															Nenhum setor encontrado
-														</SelectItem>
-													) : (
-														opcoesSetores.map((item) => (
-															<SelectItem key={item.value} value={item.value}>
-																{item.label}
-															</SelectItem>
-														))
-													)}
-												</SelectPopup>
-											</SelectPositioner>
-										</SelectPortal>
-									</SelectRoot>
-								</div>
-							</div>
-
-							<GraficoVagas dados={dadosFiltrados} />
-						</article>
-
-						{/* Kpis */}
-						<div className='estatisticas flex flex-col gap-[6%]'>
-							<article className='card flex items-center justify-center'>
-								<div>
-									<h2>{loading ? "..." : totalVagas}</h2>
-								</div>
-								<div className='textosCardEstatisticas'>
-									<h3>Vagas abertas</h3>
-									<div className='comparacao'>
-										<div className='destaqueComparacao'>
-											<ArrowUp size={18} />
-											<p>+3</p>
-										</div>
-										<p>vs. mês passado</p>
-									</div>
-								</div>
-							</article>
-
-							<article className='card flex items-center justify-center'>
-								<div>
-									<h2>{loading ? "..." : totalProcessos}</h2>
-								</div>
-								<div className='textosCardEstatisticas'>
-									<h3>Processos em andamento</h3>
-									<div className='comparacao'>
-										<div className='destaqueComparacao'>
-											<ArrowUp size={18} />
-											<p>+3</p>
-										</div>
-										<p>concluídos nesse mês</p>
-									</div>
-								</div>
-							</article>
-
-							<article className='card flex items-center justify-center'>
-								<div>
-									<h2>{loading ? "..." : totalEntrevistas}</h2>
-								</div>
-								<div className='textosCardEstatisticas'>
-									<h3>Entrevistas marcadas</h3>
-									<div className='comparacao'>
-										<div className='destaqueComparacao gap-1'>
-											<CalendarCheck2 size={18} />
-											<p>{loading ? "..." : totalEntrevistasHoje}</p>
-										</div>
-										<p>marcadas hoje</p>
-									</div>
-								</div>
-							</article>
-						</div>
-					</section>
-
-					{/* Calendário */}
-					<section className='calendario'>
-						<article className='card flex flex-col'>
-							<h3>Calendário de entrevistas</h3>
-							<MiniCalendarioHome entrevistas={entrevistasCalendario} loading={loading} />
-						</article>
-					</section>
-
-				</div>
-			</main>
-		</>
-	);
+                {carregandoVagas ? (
+                    <p className="mt-8 text-blue-950/70">Carregando vagas abertas...</p>
+                ) : falhaVagas ? (
+                    <div className="mt-6 rounded-xl border border-blue-950/10 bg-white p-6 text-blue-950 shadow-sm">
+                        Não foi possível carregar as vagas. Verifique a conexão com o servidor e atualize a página.
+                    </div>
+                ) : vagasExibidas.length > 0 ? (
+                    <div className="mt-6 grid w-full grid-cols-1 gap-6 md:grid-cols-2">
+                        {vagasExibidas.map((vaga) => (
+                            <CardVaga key={vaga.vagaId} vaga={vaga} />
+                        ))}
+                    </div>
+                ) : (
+                    <div className="mt-6 rounded-xl border border-blue-950/10 bg-white p-6 text-blue-950 shadow-sm">
+                        Nenhuma vaga aberta foi encontrada no momento.
+                    </div>
+                )}
+            </section>
+        </main>
+    );
 }

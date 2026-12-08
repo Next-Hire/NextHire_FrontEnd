@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
-import { usuarioService } from '@/service/usuarioService'
+import { UsuarioGET, usuarioService } from '@/service/usuarioService'
 import { useRouter } from 'next/navigation'
 
 
@@ -11,6 +11,9 @@ export function useUsuario() {
   const [email, setEmail] = useState<string>('')
   const [senha, setSenha] = useState<string>('')
   const [cargo, setCargo] = useState<number>(0)
+  const [funcionarios, setFuncionarios] = useState<UsuarioGET[]>([])
+
+  const [gestores, setGestores] = useState<UsuarioGET[]>([])
 
   const [confirmarSenha, setConfirmarSenha] = useState<string>('')
   const [erro, setErro] = useState<string | null>(null)
@@ -55,6 +58,34 @@ export function useUsuario() {
     } finally {
       setLoading(false)
     }
+  }
+
+  const listarFuncionarios = useCallback(async (empresaId: number) => {
+    try {
+      setLoading(true)
+      const funcionarios = await usuarioService.listarFuncionarios(empresaId)
+      setFuncionarios(funcionarios)
+      setGestores(funcionarios.filter(usuario => usuario.tipoUsuario === 'gestor'))
+      console.log("Os gestores aquiiiiiiiii: ")
+      console.log(gestores)
+
+      return funcionarios
+    } catch (error: any) {
+      if (error?.response?.status === 404) {
+        setFuncionarios([])
+        setGestores([])
+        return []
+      }
+      const msg = error.message || 'Erro ao listar funcionários.'
+      setErro(msg)
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  const obterGestores = (usuarios: UsuarioGET[]): UsuarioGET[] => {
+    const gestores = usuarios.filter(usuario => usuario.tipoUsuario === 'gestor')
+    return gestores
   }
 
   const cadastrarFuncionario = async (e: React.FormEvent, empresaId: number) => {
@@ -109,5 +140,7 @@ export function useUsuario() {
     erro,
     loading,
     cadastrarCandidato,
+    gestores,
+    listarFuncionarios, 
   }
 }

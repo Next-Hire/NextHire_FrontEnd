@@ -2,9 +2,12 @@ import { AreaAtualizada, AreaCadastrada, AreaRecebida } from "@/@types/areaOcupa
 import { api } from "./api"
 
 export const areaOcupacaoService = {
-    async ListarAreaOcupacao() {
+    async ListarAreaOcupacao(): Promise<AreaRecebida[]> {
         const response = await api.get(`AreaOcupacao`);
-        return response.data;
+        return response.data.map((area: AreaRecebida) => ({
+            ...area,
+            vagasPorArea: area.vagasPorArea ?? 0,
+        }));
     },
 
     async buscarAreaOcupacaoPorId(areaId: number): Promise<AreaRecebida> {
@@ -13,8 +16,8 @@ export const areaOcupacaoService = {
     },
 
     async buscarAreaOcupacaoPorEmpresaId(empresaId: number): Promise<AreaRecebida[]> {
-        const respose = await api.get(`AreaOcupacao/empresa/${empresaId}`)
-        return respose.data;
+        const response = await api.get(`AreaOcupacao/empresa/${empresaId}`);
+        return response.data;
     },
 
     async buscarAreaOcupacaoPorNome(nomeArea: string): Promise<AreaRecebida[]> {

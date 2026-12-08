@@ -16,7 +16,7 @@ import { useCallback, useState } from "react";
 import { toast } from "sonner";
 export type estadoProfissional = 'empregado' | 'desempregado'
 
-export function useCurriculoB2() {
+export function UsePerfilCandidato() {
   // const [curriculoCandidato, setCurriculoCandidato] = useState<CurriculoCandidatoDTO | null>(null);
   const [InformacaoCandidato, setInformacaoCandidato] = useState<InformacaoCandidatoDTO | null>(null);
 

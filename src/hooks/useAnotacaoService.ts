@@ -25,7 +25,7 @@ export function useAnotacao() {
         error?.message ||
         "Não foi possível cadastrar a anotação";
         if(error?.response.status === 403)
-          mensagemErro = "Proibido ne"
+          mensagemErro = `Você não possuí permissão para adicionar anotações neste ranking`
 
       setErroAnotacao(mensagemErro);
       toast.error(mensagemErro);

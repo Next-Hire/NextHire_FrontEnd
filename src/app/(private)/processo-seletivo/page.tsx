@@ -19,13 +19,61 @@ import { useProcessoSeletivo } from "@/hooks/useProcessoSeletivoService";
 import ListaProcesso from "@/components/listaProcessoSeletivo/listaProcesso";
 
 export default function ProcessoSeletivoPage() {
-
+  const [lerProcesso, setLerProcesso] = useState<lerProcessoSeletivoDTO[]>([])
+  const { listagemProcesso, processoSeletivoGET } = useProcessoSeletivo();
+  useEffect(() => {
+    listagemProcesso();
+  }, []);
+  const [setoresSelecionados, setSetoresSelecionados] = useState<string[]>([
+    "Todos os setores",
+  ]);
+  const [selectSetoresAberto, setSelectSetoresAberto] = useState(false);
+  const handleMudarSetores = (novosValores: string[]) => {
+    if (novosValores.length === 0) {
+      setSetoresSelecionados(["Todos os setores"]);
+      return;
+    }
+    const clicouEmTodos =
+      !setoresSelecionados.includes("Todos os setores") &&
+      novosValores.includes("Todos os setores");
+    if (clicouEmTodos) {
+      setSetoresSelecionados(["Todos os setores"]);
+      setSelectSetoresAberto(false);
+      return;
+    }
+    const semTodos = novosValores.filter((v) => v !== "Todos os setores");
+    setSetoresSelecionados(
+      semTodos.length > 0 ? semTodos : ["Todos os setores"],
+    );
+  };
+  const [prioridadesSelecionadas, setPrioridadesSelecionadas] = useState<
+    string[]
+  >(["Todas as prioridades"]);
+  const [selectPrioridadeAberta, setSelectPrioridadeAberta] = useState(false);
+  const handleMudarPrioridades = (novosValores: string[]) => {
+    if (novosValores.length === 0) {
+      setPrioridadesSelecionadas(["Todas as prioridades"]);
+      return;
+    }
+    const clicouEmTodas =
+      !prioridadesSelecionadas.includes("Todas as prioridades") &&
+      novosValores.includes("Todas as prioridades");
+    if (clicouEmTodas) {
+      setPrioridadesSelecionadas(["Todas as prioridades"]);
+      setSelectPrioridadeAberta(false);
+      return;
+    }
+    const semTodas = novosValores.filter((v) => v !== "Todas as prioridades");
+    setPrioridadesSelecionadas(
+      semTodas.length > 0 ? semTodas : ["Todas as prioridades"],
+    );
+  };
   return (
     <>
       <Header />
       <main className="containerMainProcessoSeletivo flex justify-center min-h-[88vh] py-8">
         <div className="layoutGuide flex flex-col w-4/5 gap-[3vw]">
-        <ListaProcesso/>
+          <ListaProcesso />
         </div>
       </main>
     </>

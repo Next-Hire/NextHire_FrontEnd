@@ -31,3 +31,5 @@ export interface PainelProcessoSeletivoDTO {
   totalCandidatos: number;
   candidatos: ItemCandidatoPainelDTO[];
 }
+
+

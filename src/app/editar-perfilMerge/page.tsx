@@ -1,103 +1,53 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import Header from '@/components/header/header';
+import { useRef } from 'react';
+import Header from '@/components/headerCandidato/headerCandidato';
 import './editarPerfil.css';
 import { Plus, Upload, UserRound, X } from 'lucide-react';
+import { useEditarPerfil } from '@/hooks/useInfoCandidatoEditarPerfil';
 
-interface Perfil {
-    nomeCompleto: string;
-    email: string;
-    telefone: string;
-    dataNascimento: string;
-    localidade: string;
-    formacaoAcademica: string;
-    periodoFormacao: string;
-    resumoProfissional: string;
-    habilidades: string[];
-    nomeArquivoPdf: string;
+function formatarMesAno(dataIso: string) {
+    if (!dataIso) return '';
+    const partes = dataIso.split('-');
+    if (partes.length < 2) return dataIso;
+    const [ano, mes] = partes;
+    return `${mes}/${ano}`;
 }
 
-const PERFIL_MOCK: Perfil = {
-    nomeCompleto: 'Fulano da Silva',
-    email: 'Fulano@gmail.com',
-    telefone: '(11) 99999-9999',
-    dataNascimento: '2000-01-01',
-    localidade: 'São Paulo, SP',
-    formacaoAcademica: 'Técnico em Desenvolvimento de Sistemas',
-    periodoFormacao: '2025-2026',
-    resumoProfissional:
-        'Desenvolvedor Back-end Pleno com 4 anos de experiência sólida em Java, Spring Boot e arquitetura de microserviços. Liderei a refatoração de uma API crítica, o que reduziu o tempo de resposta do servidor em 30%. Objetivo contribuir com código limpo e soluções escaláveis.',
-    habilidades: [
-        'Trabalho em equipe',
-        'C#',
-        'Sql Server',
-        'Comunicação',
-    ],
-    nomeArquivoPdf: '',
-};
-
 export default function EditarPerfilPage() {
-    const router = useRouter();
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-    const [formData, setFormData] = useState<Perfil>(PERFIL_MOCK);
-    const [novaHabilidade, setNovaHabilidade] = useState('');
+    const {
+        formData,
+        novaFormacao,
+        novaHabilidade,
+        setNovaHabilidade,
+        carregandoDados,
+        salvando,
+        atualizarCampo,
+        atualizarCampoFormacao,
+        handleAdicionarFormacao,
+        handleRemoverFormacao,
+        handleAdicionarHabilidade,
+        handleRemoverHabilidade,
+        handleSelecionarArquivo,
+        handleSalvar,
+        usuario,
+        voltar,
+    } = useEditarPerfil();
 
-    // atualiza os campos alterados no formData
-    const atualizarCampo = (
-        e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-    ) => {
-        const { name, value } = e.target;
-        setFormData((prev) => ({
-            ...prev,
-            [name]: value,
-        }));
-    };
-
-    const handleAdicionarHabilidade = () => {
-        const habilidadeLimpa = novaHabilidade.trim();
-        if (!habilidadeLimpa) return;
-
-        const jaExiste = formData.habilidades.some(
-            (item) => item.toLowerCase() === habilidadeLimpa.toLowerCase()
+    if (carregandoDados) {
+        return (
+            <>
+                <Header />
+                <main className="containerEditarPerfilMain">
+                    <div className="layoutGuide">
+                        <p>Carregando dados do perfil...</p>
+                    </div>
+                </main>
+            </>
         );
-        if (jaExiste) {
-            setNovaHabilidade('');
-            return;
-        }
-
-        setFormData((prev) => ({
-            ...prev,
-            habilidades: [...prev.habilidades, habilidadeLimpa],
-        }));
-        setNovaHabilidade('');
-    };
-
-    const handleRemoverHabilidade = (habilidadeParaRemover: string) => {
-        setFormData((prev) => ({
-            ...prev,
-            habilidades: prev.habilidades.filter(
-                (item) => item !== habilidadeParaRemover
-            ),
-        }));
-    };
-
-    const handleSelecionarArquivo = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const arquivo = e.target.files?.[0];
-        if (arquivo) {
-            setFormData((prev) => ({
-                ...prev,
-                nomeArquivoPdf: arquivo.name,
-            }));
-        }
-    };
-
-    const handleSalvar = (e: React.FormEvent) => {
-        e.preventDefault();
-        router.back();
-    };
+    }
 
     return (
         <>
@@ -123,10 +73,9 @@ export default function EditarPerfilPage() {
                                 <hr />
                             </div>
 
-                            {/* Informações */}
-                            <div className='flex flex-col gap-10'>
-                                <div className='flex flex-col gap-5'>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-5">
+                            <div className="flex flex-col gap-10">
+                                <div className="flex flex-col gap-5">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
                                         <div className="flex flex-col gap-1 min-w-0">
                                             <label htmlFor="nome" className="info">Nome</label>
                                             <input
@@ -135,7 +84,7 @@ export default function EditarPerfilPage() {
                                                 type="text"
                                                 value={formData.nomeCompleto}
                                                 onChange={atualizarCampo}
-                                                placeholder="Fulano da Silva"
+                                                placeholder={usuario?.nome || "Fulano Sincrano Beltrano"}
                                                 className="inputPerfil"
                                             />
                                         </div>
@@ -148,7 +97,7 @@ export default function EditarPerfilPage() {
                                                 type="email"
                                                 value={formData.email}
                                                 onChange={atualizarCampo}
-                                                placeholder="Fulano@gmail.com"
+                                                placeholder={usuario?.email || "email@email.com"}
                                                 className="inputPerfil"
                                             />
                                         </div>
@@ -192,27 +141,28 @@ export default function EditarPerfilPage() {
                                         </div>
 
                                         <div className="flex flex-col gap-1 min-w-0">
-                                            <label htmlFor="formacaoAcademica" className="info">Formação acadêmica</label>
-                                            <input
-                                                id="formacaoAcademica"
-                                                name="formacaoAcademica"
-                                                type="text"
-                                                value={formData.formacaoAcademica}
+                                            <label htmlFor="situacaoProfissional" className="info">Situação Profissional</label>
+                                            <select
+                                                id="situacaoProfissional"
+                                                name="situacaoProfissional"
+                                                value={formData.situacaoProfissional}
                                                 onChange={atualizarCampo}
-                                                placeholder="Técnico em Desenvolvimento de Sistemas"
                                                 className="inputPerfil"
-                                            />
+                                            >
+                                                <option value="empregado">Empregado</option>
+                                                <option value="desempregado">Desempregado</option>
+                                            </select>
                                         </div>
 
-                                        <div className="flex flex-col gap-1 min-w-0">
-                                            <label htmlFor="periodoFormacao" className="info">Período da formação</label>
+                                        <div className="flex flex-col gap-1 min-w-0 sm:col-span-2">
+                                            <label htmlFor="idioma" className="info">Idiomas</label>
                                             <input
-                                                id="periodoFormacao"
-                                                name="periodoFormacao"
+                                                id="idioma"
+                                                name="idioma"
                                                 type="text"
-                                                value={formData.periodoFormacao}
+                                                value={formData.idioma}
                                                 onChange={atualizarCampo}
-                                                placeholder="2025-2026"
+                                                placeholder="Português (Nativo), English (B1)"
                                                 className="inputPerfil"
                                             />
                                         </div>
@@ -226,6 +176,141 @@ export default function EditarPerfilPage() {
                                             value={formData.resumoProfissional}
                                             onChange={atualizarCampo}
                                             placeholder="Insira seu resumo profissional, experiências anteriores ou links relevantes..."
+                                            className="textareaAuto"
+                                        />
+                                    </div>
+
+                                    {/* Formação acadêmica */}
+                                    <div className="flex flex-col gap-4">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
+                                            <div className="flex flex-col gap-4 min-w-0">
+                                                <div className="flex flex-col gap-1 min-w-0">
+                                                    <label htmlFor="formacaoAcademica" className="info">
+                                                        Formação acadêmica
+                                                    </label>
+                                                    <input
+                                                        id="formacaoAcademica"
+                                                        name="curso"
+                                                        type="text"
+                                                        value={novaFormacao.curso}
+                                                        onChange={atualizarCampoFormacao}
+                                                        placeholder="Técnico em Desenvolvimento de Sistemas"
+                                                        className="inputPerfil"
+                                                    />
+                                                </div>
+
+                                                <div className="flex flex-col gap-1 min-w-0">
+                                                    <label htmlFor="dataInicioFormacao" className="info">
+                                                        Data de início
+                                                    </label>
+                                                    <input
+                                                        id="dataInicioFormacao"
+                                                        name="dataInicio"
+                                                        type="date"
+                                                        value={novaFormacao.dataInicio}
+                                                        onChange={atualizarCampoFormacao}
+                                                        className="inputPerfil"
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            <div className="flex flex-col gap-4 min-w-0">
+                                                <div className="flex flex-col gap-1 min-w-0">
+                                                    <label htmlFor="instituicaoFormacao" className="info">
+                                                        Instituição de ensino
+                                                    </label>
+                                                    <input
+                                                        id="instituicaoFormacao"
+                                                        name="instituicao"
+                                                        type="text"
+                                                        value={novaFormacao.instituicao}
+                                                        onChange={atualizarCampoFormacao}
+                                                        placeholder="Senai Paulo Antonio Skaf"
+                                                        className="inputPerfil"
+                                                    />
+                                                </div>
+
+                                                <div className="flex flex-col gap-1 min-w-0">
+                                                    <label htmlFor="dataFimFormacao" className="info">
+                                                        Data de fim
+                                                    </label>
+                                                    <input
+                                                        id="dataFimFormacao"
+                                                        name="dataFim"
+                                                        type="date"
+                                                        value={novaFormacao.dataFim}
+                                                        onChange={atualizarCampoFormacao}
+                                                        className="inputPerfil"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="flex flex-col gap-3">
+                                            <div>
+                                                <button
+                                                    type="button"
+                                                    onClick={handleAdicionarFormacao}
+                                                    className="botaoAdicionar h-10 cursor-pointer"
+                                                >
+                                                    <Plus size={18} />
+                                                    <span>Adicionar formação</span>
+                                                </button>
+                                            </div>
+
+                                            {formData.formacoes.length > 0 && (
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
+                                                    {formData.formacoes.map((item) => {
+                                                        const inicioFmt = formatarMesAno(item.dataInicio);
+                                                        const fimFmt = formatarMesAno(item.dataFim);
+                                                        const periodo =
+                                                            inicioFmt && fimFmt
+                                                                ? `${inicioFmt} - ${fimFmt}`
+                                                                : inicioFmt || fimFmt;
+
+                                                        return (
+                                                            <div
+                                                                key={item.id}
+                                                                className="flex items-start gap-4 min-w-0"
+                                                            >
+                                                                <div className="flex flex-col min-w-0">
+                                                                    <span className="font-(family-name:--font-jost) text-lg font-medium break-words">
+                                                                        {item.curso}
+                                                                    </span>
+                                                                    <span className="font-(family-name:--font-jost) text-base text-gray-500 break-words">
+                                                                        {item.instituicao}
+                                                                    </span>
+                                                                    {periodo && (
+                                                                        <span className="font-(family-name:--font-jost) text-sm text-gray-500">
+                                                                            {periodo}
+                                                                        </span>
+                                                                    )}
+                                                                </div>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => handleRemoverFormacao(item.id)}
+                                                                    aria-label={`Remover ${item.curso}`}
+                                                                    className="hover:opacity-75 transition-opacity cursor-pointer shrink-0 mt-1"
+                                                                >
+                                                                    <X size={16} />
+                                                                </button>
+                                                            </div>
+                                                        );
+                                                    })}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    <div className="flex flex-col gap-1">
+                                        <label htmlFor="contato" className="info">Contatos</label>
+                                        <textarea
+                                            id="contato"
+                                            name="contato"
+                                            rows={3}
+                                            value={formData.contato}
+                                            onChange={atualizarCampo}
+                                            placeholder={"LinkedIn - www.linkedin.com/in/...\nGitHub - https://github.com/..."}
                                             className="textareaAuto"
                                         />
                                     </div>
@@ -261,10 +346,7 @@ export default function EditarPerfilPage() {
 
                                     <div className="flex flex-wrap gap-2 mt-1">
                                         {formData.habilidades.map((skill) => (
-                                            <span
-                                                key={skill}
-                                                className="tagHabilidade"
-                                            >
+                                            <span key={skill} className="tagHabilidade">
                                                 <span>{skill}</span>
                                                 <button
                                                     type="button"
@@ -305,16 +387,18 @@ export default function EditarPerfilPage() {
                         <div className="flex flex-col sm:flex-row justify-end self-end gap-4 w-full sm:w-[45%]">
                             <button
                                 type="button"
-                                onClick={() => router.back()}
+                                onClick={voltar}
+                                disabled={salvando}
                                 className="botaoClaro w-full sm:w-[40%] cursor-pointer"
                             >
                                 Cancelar
                             </button>
                             <button
                                 type="submit"
+                                disabled={salvando}
                                 className="botaoEscuro w-full sm:w-[60%] cursor-pointer"
                             >
-                                Salvar
+                                {salvando ? 'Salvando...' : 'Salvar'}
                             </button>
                         </div>
                     </form>

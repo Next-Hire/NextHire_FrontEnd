@@ -56,7 +56,7 @@ export default function FiltroVagas(props: filtroVagasProps) {
         <main className='mainFiltroVaga flex gap-6'>
             <div className='flex items-center content-center self-center justify-between w-[94%]'>
                 <h1 className='tituloFiltroVaga'>Vagas em andamento</h1>
-                <button className='botaoEscuro' onClick={() => window.location.href = '/criar-vaga'}>+ Abrir nova vaga</button>
+                <button className='botaoEscuro' onClick={() => window.location.href = '/formulario-vaga'}>+ Abrir nova vaga</button>
             </div>
             <div className='flex self-center gap-10 w-[94%]'>
                 <div className='relative'>

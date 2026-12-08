@@ -4,13 +4,19 @@ import AnotacoesCandidato from "./AnotacoesCandidato";
 import ScoreRing from "./ScoreRing";
 import { CandidatoComPosicao, obterInicial } from "./rankingUtils";
 
-type DetalhesCandidatoProps = {
+interface DetalhesCandidatoProps {
   candidato: CandidatoComPosicao | null;
   carregandoAnotacao: boolean;
   onSalvarAnotacao: (conteudo: string) => Promise<boolean>;
-};
+  onAbrirModal?: () => void;
+}
 
-export default function DetalhesCandidato({  candidato,   carregandoAnotacao,   onSalvarAnotacao, }: DetalhesCandidatoProps) {
+export default function DetalhesCandidato({
+  candidato,
+  carregandoAnotacao,
+  onSalvarAnotacao,
+  onAbrirModal,
+}: DetalhesCandidatoProps) {
   if (!candidato) {
     return (
       <section className="card flex items-center justify-center">
@@ -23,12 +29,12 @@ export default function DetalhesCandidato({  candidato,   carregandoAnotacao,   
 
   return (
     <section className="card flex flex-col gap-6">
-      <div className="flex items-center justify-between font-(family-name:--font-instrument-sans)">
-        <div className="flex items-center gap-4">
-          <div className="flex items-center justify-center w-14 h-14 bg-blue-950 rounded-full text-2xl text-white font-semibold">
+      <div className="flex items-center justify-between gap-4 font-(family-name:--font-instrument-sans)">
+        <div className="flex items-center gap-4 min-w-0">
+          <div className="flex items-center justify-center w-14 h-14 bg-blue-950 rounded-full text-2xl text-white font-semibold shrink-0">
             <p>{obterInicial(candidato.nome)}</p>
           </div>
-          <div>
+          <div className="min-w-0">
             <h2 className="text-2xl font-medium text-blue-950">
               {candidato.nome}
             </h2>
@@ -37,6 +43,14 @@ export default function DetalhesCandidato({  candidato,   carregandoAnotacao,   
             </p>
           </div>
         </div>
+
+        <button
+          type="button"
+          onClick={onAbrirModal}
+          className="botaoClaro shrink-0 cursor-pointer"
+        >
+          Mais informações
+        </button>
       </div>
 
       {/* Gráficos de pontuação */}

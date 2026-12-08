@@ -35,6 +35,7 @@ export interface UsuarioPayload {
 
 export interface AuthContextData {
   usuario: UsuarioGET | null
+  empresaId: number | null
   token: string | null
   email: string
   setEmail: (email: string) => void
@@ -108,8 +109,10 @@ export function decodificarToken(token: string) {
 async function buscarDadosComplementares(emailUsuario: string) {
   try {
     return await authService.getUsuario(emailUsuario)
-  } catch (error) {
-    console.warn("getUsuario indisponível para este perfil, usando dados do token:", error)
+  } catch (error: any) {
+    if (error?.response?.status !== 404) {
+      console.warn("getUsuario indisponível para este perfil, usando dados do token:", error)
+    }
     return null
   }
 }
@@ -288,6 +291,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider
       value={{
         usuario,
+        empresaId: usuario?.empresaId ?? null,
         token,
         email,
         setEmail,
@@ -307,7 +311,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 }
 
 export function useAuth() {
-  const context = useContext(AuthContext)
+
+    const context = useContext(AuthContext)
 
   if (!context) {
     throw new Error("useAuth deve ser usado dentro de um AuthProvider")

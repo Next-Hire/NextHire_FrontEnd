@@ -1,11 +1,11 @@
 "use client";
 
 import Header from "@/components/headerCandidato/headerCandidato";
-import "./perfil.css";
+import "./perfil.css"
 import { ArrowDownToLine, FileText, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { useCurriculoB2 } from "@/hooks/testeServiceHooksINFO";
+import { UsePerfilCandidato } from "@/hooks/usePerfilCandidatoService";
 import { useAuth } from "@/context/AuthContext";
 import {
   ContatoDTO,
@@ -19,7 +19,7 @@ export default function PerfilPage() {
   const {
     InformacaoCandidato,
     listarCurriculoPorCandidatoViaInformacaoCandidato,
-  } = useCurriculoB2();
+  } = UsePerfilCandidato();
 
   const usuarioId = 11;
 

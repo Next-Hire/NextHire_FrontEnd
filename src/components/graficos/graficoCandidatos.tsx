@@ -17,7 +17,6 @@ interface GraficoCandidatosProps {
   erro?: boolean;
 }
 
-
 const chartConfig = {
   quantidade: {
     label: "Candidaturas",
@@ -36,33 +35,67 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
-export default function GraficoCandidatos({ dados, loading = false, erro = false }: GraficoCandidatosProps) {
+export default function GraficoCandidatos({
+  dados,
+  loading = false,
+  erro = false,
+}: GraficoCandidatosProps) {
   if (loading) {
-    return <div className="flex min-h-[300px] items-center justify-center text-sm text-slate-500">Carregando dados de candidatos...</div>;
+    return (
+      <div className="flex min-h-[300px] items-center justify-center text-sm text-slate-500">
+        Carregando dados de candidatos...
+      </div>
+    );
   }
 
   if (erro) {
-    return <div className="flex min-h-[300px] items-center justify-center text-sm text-red-600">Não foi possível carregar os dados de candidatos.</div>;
+    return (
+      <div className="flex min-h-[300px] items-center justify-center text-sm text-red-600">
+        Não foi possível carregar os dados de candidatos.
+      </div>
+    );
   }
 
   if (dados.total === 0) {
-    return <div className="flex min-h-[300px] flex-col items-center justify-center gap-2 text-sm text-slate-500">
-      <span>Nenhuma candidatura encontrada.</span>
-      <span className="text-xs">Os dados aparecerão quando houver candidatos vinculados a processos seletivos.</span>
-    </div>;
+    return (
+      <div className="flex min-h-[300px] flex-col items-center justify-center gap-2 text-sm text-slate-500">
+        <span>Nenhuma candidatura encontrada.</span>
+        <span className="text-xs">
+          Os dados aparecerão quando houver candidatos vinculados a processos
+          seletivos.
+        </span>
+      </div>
+    );
   }
 
   const chartData = [
-    { status: "analise", quantidade: dados.emAnalise, fill: "var(--color-analise)" },
-    { status: "avancaram", quantidade: dados.avancaram, fill: "var(--color-avancaram)" },
-    { status: "naoAvancaram", quantidade: dados.naoAvancaram, fill: "var(--color-naoAvancaram)" },
+    {
+      status: "analise",
+      quantidade: dados.emAnalise,
+      fill: "var(--color-analise)",
+    },
+    {
+      status: "avancaram",
+      quantidade: dados.avancaram,
+      fill: "var(--color-avancaram)",
+    },
+    {
+      status: "naoAvancaram",
+      quantidade: dados.naoAvancaram,
+      fill: "var(--color-naoAvancaram)",
+    },
   ].filter((item) => item.quantidade > 0);
 
   return (
     <div className="w-full">
-      <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-[340px] w-full">
+      <ChartContainer
+        config={chartConfig}
+        className="mx-auto aspect-square max-h-[340px] w-full"
+      >
         <PieChart>
-          <ChartTooltip content={<ChartTooltipContent nameKey="status" hideLabel />} />
+          <ChartTooltip
+            content={<ChartTooltipContent nameKey="status" hideLabel />}
+          />
           <Pie
             data={chartData}
             dataKey="quantidade"
@@ -93,12 +126,18 @@ export default function GraficoCandidatos({ dados, loading = false, erro = false
             }}
           />
           <ChartLegend
-            content={<ChartLegendContent nameKey="status" />}
-            className="pt-2 flex-wrap gap-4 justify-center text-sm"
+            content={
+              <ChartLegendContent
+                nameKey="status"
+                className="pt-2 flex-wrap gap-4 justify-center text-sm"
+              />
+            }
           />
         </PieChart>
       </ChartContainer>
-      <p className="-mt-2 text-center text-xs text-slate-500">Contagem de vínculos candidato/processo seletivo</p>
+      <p className="-mt-2 text-center text-xs text-slate-500">
+        Contagem de vínculos candidato/processo seletivo
+      </p>
     </div>
   );
 }

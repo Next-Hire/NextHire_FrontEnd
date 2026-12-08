@@ -22,6 +22,8 @@ function iniciais(nome: string): string {
 }
 
 export default function CardAgendaHome({ entrevista }: CardAgendaHomeProps) {
+    if (!entrevista) return null;
+
     const candidatos = entrevista.listaCandidatos ?? [];
     const nomePrincipal = candidatos[0]?.nomeCandidato ?? 'Sem candidato';
     const outros = candidatos.length > 1 ? ` +${candidatos.length - 1}` : '';

@@ -1,0 +1,41 @@
+@reference "../globals.css";
+
+.alterarSenhaPage {
+    @apply relative isolate flex items-center justify-center min-h-dvh w-full overflow-x-hidden px-4 py-6 sm:px-6;
+}
+
+.cardAlterarSenha {
+    @apply flex flex-col justify-center items-center bg-linear-to-r from-blue-50/90 to-blue-500/20 backdrop-blur-[6px] w-full max-w-xl mx-auto rounded-2xl border border-white/60 shadow-lg px-7 py-8 gap-5 sm:px-10 sm:py-10;
+}
+
+.cabecalhoAlterarSenha {
+    @apply flex flex-col items-center gap-2 w-full;
+}
+
+.subtituloAlterarSenha {
+    @apply text-center font-(family-name:--font-jost) text-blue-950/80 text-lg sm:text-xl;
+}
+
+.formularioAlterarSenha {
+    @apply flex flex-col justify-between gap-4 sm:gap-5 w-full sm:w-[90%];
+}
+
+.campoFormulario {
+    @apply flex flex-col gap-2;
+}
+
+.acoesFormulario {
+    @apply flex flex-col justify-center items-center gap-3 mt-4 sm:mt-5 w-full;
+}
+
+.formularioAlterarSenha .input {
+    @apply h-11 sm:h-12 text-base sm:text-lg;
+}
+
+.formularioAlterarSenha .botaoEscuro {
+    @apply h-11 sm:h-12 text-base sm:text-lg w-full;
+}
+
+.voltarLogin {
+    @apply text-center font-(family-name:--font-jost) text-blue-950 text-base sm:text-lg font-semibold underline hover:text-blue-950/80 transition-colors;
+}

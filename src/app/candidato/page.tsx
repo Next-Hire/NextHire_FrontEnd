@@ -1,7 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
 import LightRays from '@/components/reactbits/LightRays';
-import HeaderCandidato from '@/components/header/headerCandidato';
+import HeaderCandidato from '@/components/headerCandidato/headerCandidato';
 import { Rocket, SlidersHorizontal, UserRoundCheck } from 'lucide-react';
 import Reveal from '@/components/Reveal';
 import ListaVagaCandidato from '@/components/listaVaga/listaVagaCandidato';

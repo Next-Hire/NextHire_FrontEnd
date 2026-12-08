@@ -120,8 +120,10 @@ export function decodificarToken(token: string) {
 async function buscarDadosComplementares(emailUsuario: string) {
   try {
     return await authService.getUsuario(emailUsuario)
-  } catch (error) {
-    console.warn("getUsuario indisponível para este perfil, usando dados do token:", error)
+  } catch (error: any) {
+    if (error?.response?.status !== 404) {
+      console.warn("getUsuario indisponível para este perfil, usando dados do token:", error)
+    }
     return null
   }
 }

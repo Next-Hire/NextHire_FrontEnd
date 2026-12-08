@@ -1,4 +1,4 @@
-@reference "../globals.css";
+@reference "../../globals.css";
 
 .scrollFiltros {
     @apply w-full overflow-x-auto pb-2.5 my-4 sm:my-5;

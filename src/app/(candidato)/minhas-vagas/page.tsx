@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import HeaderCandidato from '@/components/header/headerCandidato';
+import HeaderCandidato from '@/components/headerCandidato/headerCandidato';
 import ListaVagaCandidato from '@/components/listaVaga/listaVagaCandidato';
 import Reveal from '@/components/Reveal';
 import { useAuth } from '@/context/AuthContext';

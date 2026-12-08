@@ -78,7 +78,6 @@ export const usuarioService = {
 
     async buscarUsuarioPorEmail(email: string): Promise<UsuarioGET>{
         const {data} = await api.get<UsuarioGET>(`Usuario/email/${email}`)
-        console.log("oi")
         return data
     },
 

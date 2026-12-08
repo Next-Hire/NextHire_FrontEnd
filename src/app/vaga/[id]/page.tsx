@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Check, Users } from 'lucide-react';
-import HeaderCandidato from '@/components/header/headerCandidato';
+import HeaderCandidato from '@/components/headerCandidato/headerCandidato';
 import InformacoesVaga from '@/components/detalhesVaga/informacoesVaga';
 import { useAuth } from '@/context/AuthContext';
 import { useCandidatoVagas } from '@/hooks/useCandidatoVagas';

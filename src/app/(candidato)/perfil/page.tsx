@@ -1,6 +1,6 @@
 "use client";
 
-import HeaderCandidato from "@/components/header/headerCandidato";
+import HeaderCandidato from "@/components/headerCandidato/headerCandidato";
 import './perfil.css';
 import { ArrowDownToLine, FileText, UserRound } from 'lucide-react';
 import { useRouter } from "next/navigation";
@@ -20,9 +20,15 @@ export default function PerfilPage() {
     const nome = usuario?.nome ?? 'Candidato';
     const email = usuario?.email ?? '';
     const idiomas = informacaoCandidato?.idioma?.map((item) => item.idioma).join(', ');
-    const contatos = informacaoCandidato?.contato ?? [];
-    const formacoes = informacaoCandidato?.formacaoAcademica ?? [];
-    const habilidades = informacaoCandidato?.habilidade ?? [];
+    const contatoBruto = informacaoCandidato?.contato as unknown;
+    const contatos = Array.isArray(contatoBruto)
+        ? contatoBruto
+        : contatoBruto && typeof contatoBruto === 'object'
+            ? Object.entries(contatoBruto).map(([tipo, valor]) => ({ tipo, valor: String(valor) }))
+            : [];
+    const formacoes = (informacaoCandidato?.formacaoAcademica ?? []) as Array<Record<string, any>>;
+    const habilidadeBruta = informacaoCandidato?.habilidade as unknown;
+    const habilidades = Array.isArray(habilidadeBruta) ? habilidadeBruta : [];
 
     return (
         <>
@@ -88,13 +94,22 @@ export default function PerfilPage() {
                                             <p className="font-(family-name:--font-jost) text-lg text-gray-500">Não informado</p>
                                         ) : (
                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-5">
-                                                {formacoes.map((formacao, index) => (
-                                                    <div key={`${formacao.nomeDaEscolaridade}-${index}`}>
-                                                        <p className="font-(family-name:--font-jost) text-lg break-words">{formacao.nomeDaEscolaridade}</p>
-                                                        <p className="font-(family-name:--font-jost) text-lg text-gray-500 break-words">{formacao.instituicao}</p>
-                                                        <p className="font-(family-name:--font-jost) text-sm text-gray-500 font-medium">{formacao.dataInicio} - {formacao.dataEncerramento}</p>
-                                                    </div>
-                                                ))}
+                                                {formacoes.map((formacao, index) => {
+                                                    const tituloFormacao = formacao.nomeDaEscolaridade ?? formacao.curso ?? formacao.nivel ?? 'Formação';
+                                                    const periodo = formacao.dataInicio || formacao.dataEncerramento
+                                                        ? `${formacao.dataInicio ?? ''} - ${formacao.dataEncerramento ?? ''}`
+                                                        : formacao.ano_conclusao
+                                                            ? `Conclusão: ${formacao.ano_conclusao}`
+                                                            : '';
+
+                                                    return (
+                                                        <div key={`${tituloFormacao}-${index}`}>
+                                                            <p className="font-(family-name:--font-jost) text-lg break-words">{tituloFormacao}</p>
+                                                            <p className="font-(family-name:--font-jost) text-lg text-gray-500 break-words">{formacao.instituicao}</p>
+                                                            {periodo && <p className="font-(family-name:--font-jost) text-sm text-gray-500 font-medium">{periodo}</p>}
+                                                        </div>
+                                                    );
+                                                })}
                                             </div>
                                         )}
                                     </div>

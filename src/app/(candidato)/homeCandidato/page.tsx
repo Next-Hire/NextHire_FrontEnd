@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from "react";
-import Header from "@/components/header/header";
+import Header from "@/components/headerCandidato/headerCandidato";
 import { ArrowUp, CalendarCheck2, CalendarDays } from 'lucide-react';
 import './home.css';
 import CardAgendaHome from "@/components/cardAgendaHome/cardAgendaHome";

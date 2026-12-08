@@ -100,7 +100,7 @@ export default function CardVagaCandidato({
                             <button
                                 type="button"
                                 onClick={irParaQuestionario}
-                                className="flex items-center gap-1.5 text-sm sm:text-base font-medium text-blue-950 underline underline-offset-4 hover:opacity-75 cursor-pointer font-(family-name:--font-jost) w-fit"
+                                className="botaoClaro"
                             >
                                 <span>Responder questionário</span>
                                 <MoveRight className="w-4 h-4 shrink-0" />

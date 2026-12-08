@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
-import Header from '@/components/header/headerCandidato';
+import Header from '@/components/headerCandidato/headerCandidato';
 import './editarPerfil.css';
 import { Plus, Upload, UserRound, X } from 'lucide-react';
 import { useEditarPerfil } from '@/hooks/useInfoCandidatoEditarPerfil';

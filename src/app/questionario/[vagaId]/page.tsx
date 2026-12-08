@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, ClipboardList, Loader2 } from 'lucide-react';
-import HeaderCandidato from '@/components/header/headerCandidato';
+import HeaderCandidato from '@/components/headerCandidato/headerCandidato';
 import { useAuth } from '@/context/AuthContext';
 import { useCandidatoQuestao, normalizarTipoQuestao } from '@/hooks/useCandidatoQuestao';
 import { useCandidatoVagas } from '@/hooks/useCandidatoVagas';

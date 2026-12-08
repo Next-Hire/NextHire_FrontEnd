@@ -14,6 +14,7 @@ export function useProcessoSeletivo() {
         try {
             const dados = await processoSeletivoService.listagemPadrao()
             setProcessoSeletivoGET(dados)
+            console.log("Erro")
         }
         catch (error: any) {
             const mensagemErro =

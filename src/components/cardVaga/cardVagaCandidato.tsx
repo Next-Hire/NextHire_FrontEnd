@@ -12,7 +12,7 @@ import {
     X,
 } from "lucide-react";
 import type { VagaHomeDTO } from "@/@types/vaga";
-import "./cardVaga.css";
+import "./cardVagaCandidato.css";
 
 interface CardVagaProps {
     vaga: VagaHomeDTO;

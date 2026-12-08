@@ -18,7 +18,7 @@ export default function HeaderCandidato() {
                     className="Logo w-15"
                     src="/imgs/logo.svg"
                     alt="Logo NextHire"
-                    onClick={() => (window.location.href = "/home")}
+                    onClick={() => (window.location.href = "/candidato")}
                 />
                 <h1 className="text-white text-2xl font-semibold font-(family-name:--font-instrument-sans)">
                     Início
@@ -52,7 +52,7 @@ export default function HeaderCandidato() {
                         <div className="flex flex-col justify-around h-70">
                             <Link
                                 className="font-(family-name:--font-instrument-sans) text-2xl font-bold text-blue-950"
-                                href="/homeCandidato"
+                                href="/candidato"
                                 onClick={() => setAberto(false)}
                             >
                                 Início

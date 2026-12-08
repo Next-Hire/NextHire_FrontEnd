@@ -13,6 +13,19 @@ export const vagaService = {
         return response.data;
     },
 
+    async listarVagasSalvas(candidatoId: number) {
+    try {
+        const { data } = await api.get(`VagaSalva/candidato/${candidatoId}`);
+        return data;
+    } catch (error: any) {
+        if (error?.response?.status === 404) {
+            return [];
+        }
+        console.error("Erro ao carregar vagas salvas do candidato", error);
+        return [];
+    }
+},
+
     async listarVagasPorEmpresa(empresaId: number): Promise<VagaRecebida[]> {
         const response = await api.get<VagaRecebida[]>(`Vaga/empresa/${empresaId}`);
         return response.data;

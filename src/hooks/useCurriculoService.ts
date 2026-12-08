@@ -1,6 +1,7 @@
 'use client'
 
-import { CurriculoCandidatoDTO, curriculoService, estadoProfissional, InformacaoCandidatoDTO, InformacaoCandidatoPUT } from "@/service/curriculoService"
+import { CurriculoCandidatoDTO, curriculoService} from "@/service/curriculoService"
+import {estadoProfissional, InformacaoCandidatoDTO, InformacaoCandidatoPUT, FormacaoAcademicaDTO, IdiomaItemDTO, ContatoDTO} from "@/@types/infoCandidatoTypes"
 import { usuarioService } from "@/service/usuarioService"
 import { useRouter } from "next/navigation"
 import { use, useCallback, useState } from "react"
@@ -16,10 +17,10 @@ export function useCurriculo()
     const[dataNascimento, setDataNascimento] = useState<Date>()
     const[resumo, setResumo] = useState<string>("")
     const[telefone, setTelefone] = useState<string>("")
-    const[contato, setContato] = useState<string[]>([""])
+    const[contato, setContato] = useState<ContatoDTO[]>([])
     const [endereco, setEndereco] = useState<string>("")
-    const [formacaoAcademica, setFormacaoAcademica] = useState<string>("");
-    const [idioma, setIdioma] = useState<string[]>([]);
+    const [formacaoAcademica, setFormacaoAcademica] = useState<FormacaoAcademicaDTO[] | undefined>();
+    const [idioma, setIdioma] = useState<IdiomaItemDTO[]>([]);
     const [situacaoProfissional, setSituacaoProfissional] = useState<estadoProfissional>("desempregado");
     // const[habilidades, setHabilidades] = useState
     const[erro, setErro] = useState<string | null>(null)
@@ -48,6 +49,8 @@ export function useCurriculo()
 )
 
     const atualizarInformacaoCandidato = useCallback( async (inforCandidatoID: number) => {
+        if(formacaoAcademica == undefined)
+            return;
         try {
             const dataFormatada = dataNascimento
             ? dataNascimento.toISOString().split("T")[0]

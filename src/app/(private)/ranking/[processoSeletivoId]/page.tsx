@@ -7,15 +7,14 @@ import { toast } from "sonner";
 import { ArrowLeft, Briefcase, Clock } from "lucide-react";
 import Header from "@/components/header/header";
 import { useAuth } from "@/context/AuthContext";
-
 import {
   curriculoService,
   type CurriculoCandidatoDTO,
-  // type InformacaoCandidatoDTO,
 } from "@/service/curriculoService";
-import {InformacaoCandidatoDTO} from "@/@types/infoCandidatoTypes"
+import type { InformacaoCandidatoDTO } from "@/@types/infoCandidatoTypes";
 import { useProcessoSeletivo } from "@/hooks/useProcessoSeletivoService";
 import { useAnotacao } from "@/hooks/useAnotacaoService";
+import { useRespostasCandidato } from "@/hooks/useRespostasCandidato";
 import DetalhesCandidato from "@/components/rankingComp/DetalhesCandidato";
 import PainelRanking from "@/components/rankingComp/PainelRanking";
 import ModalDetalhesCandidato, {
@@ -27,6 +26,133 @@ import {
   normalizarTexto,
   obterNotaPorFiltro,
 } from "@/components/rankingComp/rankingUtils";
+
+function calcularIdade(dataNascimento?: string | null): number | undefined {
+  if (!dataNascimento) return undefined;
+
+  const data = new Date(
+    dataNascimento.includes("T") ? dataNascimento : `${dataNascimento}T00:00:00`,
+  );
+  if (Number.isNaN(data.getTime())) return undefined;
+
+  const hoje = new Date();
+  let idade = hoje.getFullYear() - data.getFullYear();
+  const mesDiff = hoje.getMonth() - data.getMonth();
+
+  if (mesDiff < 0 || (mesDiff === 0 && hoje.getDate() < data.getDate())) {
+    idade -= 1;
+  }
+
+  return idade >= 0 ? idade : undefined;
+}
+
+function normalizarUrl(valor: string): string {
+  const limpo = valor.trim();
+  if (/^(https?:\/\/|mailto:|tel:)/i.test(limpo)) return limpo;
+  return `https://${limpo}`;
+}
+
+function inferirNomeRede(url: string, fallback: string): string {
+  const lower = url.toLowerCase();
+  if (lower.includes("linkedin")) return "LinkedIn";
+  if (lower.includes("github")) return "GitHub";
+  if (lower.includes("instagram")) return "Instagram";
+  if (lower.includes("youtube") || lower.includes("youtu.be")) return "YouTube";
+  if (lower.includes("twitter") || lower.includes("x.com")) return "X";
+
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return fallback;
+  }
+}
+
+function normalizarRedesSociais(
+  contato: unknown,
+): { nome: string; url: string }[] {
+  const lista = Array.isArray(contato) ? contato : contato ? [contato] : [];
+
+  return lista
+    .map((item) => {
+      if (item && typeof item === "object") {
+        // Formato ContatoDTO: { tipo, valor }
+        if ("tipo" in item && "valor" in item) {
+          const { tipo, valor } = item as { tipo?: string; valor?: string };
+          if (valor?.trim()) {
+            const url = normalizarUrl(valor);
+            const nome = tipo?.trim() || inferirNomeRede(url, valor.trim());
+            return { nome, url };
+          }
+        }
+
+        // Formato RedeSocialCandidato: { nome, url }
+        if ("nome" in item && "url" in item) {
+          const { nome, url } = item as { nome?: string; url?: string };
+          if (nome?.trim() && url?.trim()) {
+            return { nome: nome.trim(), url: normalizarUrl(url) };
+          }
+        }
+      }
+
+      if (typeof item === "string" && item.trim()) {
+        const url = normalizarUrl(item);
+        return { nome: inferirNomeRede(url, item.trim()), url };
+      }
+
+      return null;
+    })
+    .filter((x): x is { nome: string; url: string } => x !== null);
+}
+
+function formatarExperiencias(experiencias: unknown): string | undefined {
+  if (!experiencias) return undefined;
+
+  if (typeof experiencias === "string") {
+    return experiencias.trim() || undefined;
+  }
+
+  if (Array.isArray(experiencias)) {
+    const linhas = experiencias
+      .map((exp) => {
+        if (typeof exp === "string") return exp.trim();
+        if (exp && typeof exp === "object") {
+          const e = exp as Record<string, unknown>;
+
+          const inicio =
+            typeof e.dataInicio === "string" ? e.dataInicio.trim() : "";
+          const fim = e.atualmenteTrabalhando
+            ? "Atual"
+            : typeof e.dataEncerramento === "string"
+              ? e.dataEncerramento.trim()
+              : "";
+
+          const periodo =
+            typeof e.periodo === "string" && e.periodo.trim()
+              ? e.periodo.trim()
+              : [inicio, fim].filter(Boolean).join(" - ");
+
+          const cabecalho = [e.cargo, e.empresa, periodo]
+            .filter(
+              (v): v is string => typeof v === "string" && v.trim().length > 0,
+            )
+            .join(" · ");
+
+          const descricao =
+            typeof e.descricao === "string" && e.descricao.trim()
+              ? e.descricao.trim()
+              : "";
+
+          return [cabecalho, descricao].filter(Boolean).join("\n");
+        }
+        return "";
+      })
+      .filter(Boolean);
+
+    return linhas.length > 0 ? linhas.join("\n\n") : undefined;
+  }
+
+  return undefined;
+}
 
 export default function RankingProcessoPage() {
   const params = useParams<{ processoSeletivoId: string }>();
@@ -42,20 +168,10 @@ export default function RankingProcessoPage() {
   const [filter, setFilter] = useState<TipoFiltro>("Geral");
   const [modalAberto, setModalAberto] = useState(false);
 
-  
-
-
-
-const [infoCandidato, setInfoCandidato] =
+  const [infoCandidato, setInfoCandidato] =
     useState<InformacaoCandidatoDTO | null>(null);
   const [curriculoCandidato, setCurriculoCandidato] =
     useState<CurriculoCandidatoDTO | null>(null);
-  const [carregandoModal, setCarregandoModal] = useState(false);
-
-
-
-
-
 
   useEffect(() => {
     if (!processoSeletivoId || Number.isNaN(processoSeletivoId)) {
@@ -116,17 +232,28 @@ const [infoCandidato, setInfoCandidato] =
     );
   }, [candidatosOrdenados, candidatosFiltrados, selectedId]);
 
+  const candidatoSelecionadoId = candidatoSelecionado?.candidatoId;
 
+  const processoIdValido =
+    processoSeletivoID?.processoSeletivoId ??
+    (Number.isFinite(processoSeletivoId) && processoSeletivoId > 0
+      ? processoSeletivoId
+      : null);
 
-
-
-    const candidatoSelecionadoId = candidatoSelecionado?.candidatoId;
+  const {
+    grupos: gruposQuestionario,
+    classificacoesRespondidas,
+    loadingRespostas,
+    erroRespostas,
+  } = useRespostasCandidato({
+    processoSeletivoId: modalAberto ? processoIdValido : null,
+    candidatoId: modalAberto ? (candidatoSelecionadoId ?? null) : null,
+  });
 
   useEffect(() => {
     if (!modalAberto || !candidatoSelecionadoId) return;
 
     let ativo = true;
-    setCarregandoModal(true);
     setInfoCandidato(null);
     setCurriculoCandidato(null);
 
@@ -140,7 +267,6 @@ const [infoCandidato, setInfoCandidato] =
       setCurriculoCandidato(
         curriculoRes.status === "fulfilled" ? curriculoRes.value : null,
       );
-      setCarregandoModal(false);
     });
 
     return () => {
@@ -148,66 +274,87 @@ const [infoCandidato, setInfoCandidato] =
     };
   }, [modalAberto, candidatoSelecionadoId]);
 
- const candidatoModal: CandidatoDetalhesModal | null = useMemo(() => {
+  const candidatoModal = useMemo<CandidatoDetalhesModal | null>(() => {
     if (!candidatoSelecionado) return null;
 
-    const c = candidatoSelecionado as any;
-    const conv = curriculoCandidato?.curriculoConvertido as any;
-    const info = infoCandidato as any;
+    const conv = curriculoCandidato?.curriculoConvertido;
+    const info = infoCandidato;
 
-    const anotacoesMapeadas = Array.isArray(c.anotacoesEntrevistas)
-      ? c.anotacoesEntrevistas
-      : Array.isArray(c.anotacoes)
-        ? c.anotacoes.map((a: any, idx: number) => ({
-            id: String(a.anotacaoId ?? a.id ?? idx),
-            autor: a.nomeGestor ?? a.autor ?? "Gestor",
-            texto: a.conteudo ?? a.texto ?? "",
-          }))
-        : undefined;
+    const anotacoesMapeadas = (candidatoSelecionado.anotacoes ?? []).map(
+      (a, idx) => ({
+        id: String(a.anotacaoId ?? idx),
+        autor: a.nomeGestor || "Gestor",
+        texto: a.conteudo || "",
+      }),
+    );
+
+    const comentariosMapeados = [
+      ...(candidatoSelecionado.comentarioRespostas
+        ? [
+            {
+              id: "aval-questionario",
+              autor: "Avaliação do questionário - Sistema",
+              texto: candidatoSelecionado.comentarioRespostas,
+            },
+          ]
+        : []),
+      ...(candidatoSelecionado.comentarioCurriculo
+        ? [
+            {
+              id: "aval-curriculo",
+              autor: "Avaliação do currículo - Sistema",
+              texto: candidatoSelecionado.comentarioCurriculo,
+            },
+          ]
+        : []),
+    ];
 
     const formacaoPrincipal =
       info?.formacaoAcademica?.[0] ?? conv?.escolaridade?.[0];
 
-    const habilidades =
+    const habilidadesBrutas: unknown[] =
       Array.isArray(info?.habilidade) && info.habilidade.length > 0
         ? info.habilidade
         : Array.isArray(conv?.habilidades)
           ? conv.habilidades
           : [];
 
-    const redesSociais = Array.isArray(info?.contato)
-      ? info.contato
-      : info?.contato
-        ? [info.contato]
-        : c.redesSociais;
+    const habilidades: string[] = Array.from(
+      new Set(
+        habilidadesBrutas
+          .filter((h): h is string => typeof h === "string")
+          .map((h) => h.trim())
+          .filter(Boolean),
+      ),
+    );
+
+    const redesSociais = normalizarRedesSociais(info?.contato);
 
     return {
-      nome: c.nome ?? "Candidato",
-      email: c.email,
-      telefone: info?.telefone ?? conv?.telefone ?? c.telefone,
-      sobre: info?.resumo ?? conv?.resumoProfissional ?? c.sobre ?? c.resumo,
+      nome: candidatoSelecionado.nome || "Candidato",
+      email:
+        candidatoSelecionado.email ||
+        info?.emailCandidato ||
+        conv?.email ||
+        undefined,
+      telefone: info?.telefone || conv?.telefone || undefined,
+      sobre: info?.resumo || conv?.resumoProfissional || undefined,
       redesSociais,
-      cargo: c.cargo ?? processoSeletivoID?.tituloProcesso,
-      nota: c.nota ?? c.notaGeralPercentual,
-      idade: c.idade,
-      localidade: info?.endereco ?? c.localidade ?? c.endereco,
-      formacaoCurso:
-        formacaoPrincipal?.nomeDaEscolaridade ??
-        formacaoPrincipal?.curso ??
-        c.formacaoCurso,
-      formacaoInstituicao:
-        formacaoPrincipal?.instituicao ?? c.formacaoInstituicao,
-      experiencias: conv?.experiencias ?? c.experiencias,
+      cargo: processoSeletivoID?.tituloProcesso,
+      nota: candidatoSelecionado.notaGeralPercentual ?? undefined,
+      idade: calcularIdade(info?.dataNascimento),
+      localidade: info?.endereco || undefined,
+      formacaoCurso: formacaoPrincipal?.nomeDaEscolaridade || undefined,
+      formacaoInstituicao: formacaoPrincipal?.instituicao || undefined,
+      experiencias: formatarExperiencias(conv?.experiencias),
       habilidades,
       anotacoesEntrevistas: anotacoesMapeadas,
-      comentarios: c.comentarios,
+      comentarios: comentariosMapeados,
       avaliacaoQuestionario:
-        c.comentarioRespostas ??
-        c.avaliacaoQuestionario ??
+        candidatoSelecionado.comentarioRespostas ??
         "Avaliação do questionário não disponível.",
       avaliacaoCurriculo:
-        c.comentarioCurriculo ??
-        c.avaliacaoCurriculo ??
+        candidatoSelecionado.comentarioCurriculo ??
         "Avaliação do currículo não disponível.",
     };
   }, [
@@ -342,6 +489,10 @@ const [infoCandidato, setInfoCandidato] =
             aberto={modalAberto}
             onClose={() => setModalAberto(false)}
             candidato={candidatoModal}
+            questionarioGrupos={gruposQuestionario}
+            classificacoesRespondidas={classificacoesRespondidas}
+            loadingQuestionario={loadingRespostas}
+            erroQuestionario={erroRespostas}
           />
         </div>
       </main>

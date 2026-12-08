@@ -8,7 +8,6 @@ import {
     SecaoSobreId,
     obterInicial,
 } from '@/@types/typesModalDetalhesCandidato';
-import { ANOTACOES_MOCK, COMENTARIOS_MOCK, REDES_SOCIAIS_MOCK } from './mocks';
 
 interface AbaSobreCandidatoProps {
     candidato: CandidatoDetalhesModal;
@@ -18,10 +17,12 @@ function ListaFeedback({
     titulo,
     subtitulo,
     itens,
+    mensagemVazia,
 }: {
     titulo: string;
     subtitulo: string;
     itens: ItemFeedbackCandidato[];
+    mensagemVazia: string;
 }) {
     return (
         <>
@@ -34,29 +35,35 @@ function ListaFeedback({
                 </p>
             </div>
 
-            <div className="flex flex-col gap-3.5">
-                {itens.map((item) => (
-                    <div
-                        key={item.id}
-                        className="border border-blue-950/15 rounded-xl p-4 flex flex-col gap-2.5"
-                    >
-                        <div className="flex items-center gap-2.5">
-                            <span className="flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-950 text-xs font-bold font-(family-name:--font-instrument-sans)">
-                                {obterInicial(item.autor)}
-                            </span>
-                            <span className="text-sm font-bold font-(family-name:--font-instrument-sans)">
-                                {item.autor}
-                            </span>
-                        </div>
+            {itens.length === 0 ? (
+                <p className="text-sm text-blue-950/70 font-(family-name:--font-jost)">
+                    {mensagemVazia}
+                </p>
+            ) : (
+                <div className="flex flex-col gap-3.5">
+                    {itens.map((item) => (
+                        <div
+                            key={item.id}
+                            className="border border-blue-950/15 rounded-xl p-4 flex flex-col gap-2.5"
+                        >
+                            <div className="flex items-center gap-2.5">
+                                <span className="flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-950 text-xs font-bold font-(family-name:--font-instrument-sans)">
+                                    {obterInicial(item.autor)}
+                                </span>
+                                <span className="text-sm font-bold font-(family-name:--font-instrument-sans)">
+                                    {item.autor}
+                                </span>
+                            </div>
 
-                        <div className="bg-blue-50/70 rounded-lg p-3">
-                            <p className="text-xs sm:text-sm leading-relaxed text-blue-950/90 font-(family-name:--font-jost)">
-                                {item.texto}
-                            </p>
+                            <div className="bg-blue-50/70 rounded-lg p-3">
+                                <p className="text-xs sm:text-sm leading-relaxed text-blue-950/90 font-(family-name:--font-jost)">
+                                    {item.texto}
+                                </p>
+                            </div>
                         </div>
-                    </div>
-                ))}
-            </div>
+                    ))}
+                </div>
+            )}
         </>
     );
 }
@@ -64,17 +71,9 @@ function ListaFeedback({
 export default function AbaSobreCandidato({ candidato }: AbaSobreCandidatoProps) {
     const [secaoSobre, setSecaoSobre] = useState<SecaoSobreId>('info_gerais');
 
-    const anotacoes = candidato.anotacoesEntrevistas?.length
-        ? candidato.anotacoesEntrevistas
-        : ANOTACOES_MOCK;
-
-    const comentarios = candidato.comentarios?.length
-        ? candidato.comentarios
-        : COMENTARIOS_MOCK;
-
-    const redesSociais = candidato.redesSociais?.length
-        ? candidato.redesSociais
-        : REDES_SOCIAIS_MOCK;
+    const anotacoes = candidato.anotacoesEntrevistas ?? [];
+    const comentarios = candidato.comentarios ?? [];
+    const redesSociais = candidato.redesSociais ?? [];
 
     const itensMenu: {
         id: SecaoSobreId;
@@ -164,7 +163,7 @@ export default function AbaSobreCandidato({ candidato }: AbaSobreCandidatoProps)
                                 Sobre
                             </h4>
                             <p className="text-sm leading-relaxed text-blue-950/85 font-(family-name:--font-jost)">
-                                {candidato.sobre ?? candidato.avaliacaoCurriculo}
+                                {candidato.sobre ?? 'Resumo profissional não informado.'}
                             </p>
                         </div>
 
@@ -172,19 +171,25 @@ export default function AbaSobreCandidato({ candidato }: AbaSobreCandidatoProps)
                             <h4 className="text-sm font-bold font-(family-name:--font-instrument-sans) text-blue-950">
                                 Redes sociais
                             </h4>
-                            <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-(family-name:--font-jost)">
-                                {redesSociais.map((rede) => (
-                                    <a
-                                        key={rede.nome}
-                                        href={rede.url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="text-blue-800 no-underline hover:opacity-80"
-                                    >
-                                        {rede.nome}
-                                    </a>
-                                ))}
-                            </div>
+                            {redesSociais.length === 0 ? (
+                                <p className="text-sm text-blue-950/70 font-(family-name:--font-jost)">
+                                    Nenhuma rede social informada.
+                                </p>
+                            ) : (
+                                <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-(family-name:--font-jost)">
+                                    {redesSociais.map((rede, index) => (
+                                        <a
+                                            key={`${rede.nome}-${rede.url}-${index}`}
+                                            href={rede.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-blue-800 no-underline hover:opacity-80"
+                                        >
+                                            {rede.nome}
+                                        </a>
+                                    ))}
+                                </div>
+                            )}
                         </div>
 
                         <div className="flex flex-col gap-1.5">
@@ -195,13 +200,13 @@ export default function AbaSobreCandidato({ candidato }: AbaSobreCandidatoProps)
                                 <div>
                                     <p className="font-semibold text-blue-950">Email:</p>
                                     <p className="text-blue-950/85">
-                                        {candidato.email ?? 'candidato@email.com'}
+                                        {candidato.email ?? 'Não informado'}
                                     </p>
                                 </div>
                                 <div>
                                     <p className="font-semibold text-blue-950">Telefone:</p>
                                     <p className="text-blue-950/85">
-                                        {candidato.telefone ?? '(11) 99999-9999'}
+                                        {candidato.telefone ?? 'Não informado'}
                                     </p>
                                 </div>
                             </div>
@@ -214,16 +219,22 @@ export default function AbaSobreCandidato({ candidato }: AbaSobreCandidatoProps)
                         <h3 className="text-lg font-bold font-(family-name:--font-instrument-sans) text-blue-950">
                             Habilidades
                         </h3>
-                        <div className="flex flex-wrap gap-2">
-                            {candidato.habilidades.map((skill) => (
-                                <span
-                                    key={skill}
-                                    className="bg-blue-950 text-white px-3 py-1 rounded-md font-(family-name:--font-jost) text-sm"
-                                >
-                                    {skill}
-                                </span>
-                            ))}
-                        </div>
+                        {candidato.habilidades.length === 0 ? (
+                            <p className="text-sm text-blue-950/70 font-(family-name:--font-jost)">
+                                Nenhuma habilidade informada.
+                            </p>
+                        ) : (
+                            <div className="flex flex-wrap gap-2">
+                                {candidato.habilidades.map((skill) => (
+                                    <span
+                                        key={skill}
+                                        className="bg-blue-950 text-white px-3 py-1 rounded-md font-(family-name:--font-jost) text-sm"
+                                    >
+                                        {skill}
+                                    </span>
+                                ))}
+                            </div>
+                        )}
                     </>
                 )}
 
@@ -244,7 +255,7 @@ export default function AbaSobreCandidato({ candidato }: AbaSobreCandidatoProps)
                             <h4 className="text-sm font-semibold font-(family-name:--font-instrument-sans)">
                                 Experiências
                             </h4>
-                            <p className="text-sm text-blue-950/85 font-(family-name:--font-jost)">
+                            <p className="text-sm text-blue-950/85 font-(family-name:--font-jost) whitespace-pre-line">
                                 {candidato.experiencias ?? 'Experiências não informadas'}
                             </p>
                         </div>
@@ -268,6 +279,7 @@ export default function AbaSobreCandidato({ candidato }: AbaSobreCandidatoProps)
                         titulo="Anotações"
                         subtitulo={`${anotacoes.length} ${anotacoes.length === 1 ? 'anotação' : 'anotações'} sobre o candidato`}
                         itens={anotacoes}
+                        mensagemVazia="Nenhuma anotação registrada para este candidato."
                     />
                 )}
 
@@ -276,6 +288,7 @@ export default function AbaSobreCandidato({ candidato }: AbaSobreCandidatoProps)
                         titulo="Comentários gerais sobre o candidato"
                         subtitulo={`${comentarios.length} ${comentarios.length === 1 ? 'comentário' : 'comentários'} sobre o candidato`}
                         itens={comentarios}
+                        mensagemVazia="Nenhum comentário disponível para este candidato."
                     />
                 )}
             </div>

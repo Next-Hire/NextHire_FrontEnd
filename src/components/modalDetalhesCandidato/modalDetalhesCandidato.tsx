@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ModalDetalhesCandidatoProps } from '@/@types/typesModalDetalhesCandidato';
-import { QUESTIONARIOS_MOCK } from './mocks';
+import {
+    ModalDetalhesCandidatoProps,
+    mapearGruposParaBlocos,
+} from '@/@types/typesModalDetalhesCandidato';
 import CabecalhoModalCandidato from './cabecalhoModalCandidato';
 import AbaQuestionario from './abaQuestionario';
 import AbaSobreCandidato from './abaSobreCandidato';
@@ -14,6 +16,9 @@ export default function ModalDetalhesCandidato({
     aberto,
     onClose,
     candidato,
+    questionarioGrupos,
+    loadingQuestionario = false,
+    erroQuestionario = null,
 }: ModalDetalhesCandidatoProps) {
     const [abaAtiva, setAbaAtiva] = useState<'questionario' | 'sobre'>('questionario');
 
@@ -30,9 +35,10 @@ export default function ModalDetalhesCandidato({
 
     if (!aberto || !candidato || typeof document === 'undefined') return null;
 
-    const blocos = candidato.questionarios?.length
-        ? candidato.questionarios
-        : QUESTIONARIOS_MOCK;
+    const blocos =
+        questionarioGrupos !== undefined
+            ? mapearGruposParaBlocos(questionarioGrupos)
+            : (candidato.questionarios ?? []);
 
     const classeAba = (ativa: boolean) =>
         `px-4 py-2 rounded-lg text-sm font-semibold font-(family-name:--font-instrument-sans) transition-colors cursor-pointer ${
@@ -73,7 +79,17 @@ export default function ModalDetalhesCandidato({
                 </div>
 
                 {abaAtiva === 'questionario' ? (
-                    <AbaQuestionario blocos={blocos} />
+                    loadingQuestionario ? (
+                        <p className="text-sm text-blue-950/70 py-6 font-(family-name:--font-jost)">
+                            Carregando respostas do questionário...
+                        </p>
+                    ) : erroQuestionario ? (
+                        <p className="text-sm text-red-600 py-6 font-(family-name:--font-jost)">
+                            {erroQuestionario}
+                        </p>
+                    ) : (
+                        <AbaQuestionario blocos={blocos} />
+                    )
                 ) : (
                     <AbaSobreCandidato candidato={candidato} />
                 )}

@@ -1,3 +1,6 @@
+import { ClassificacaoQuestaoFiltro, RespostasCandidatoProcessoDTO } from "@/@types/consumoModalCandidato";
+import { api } from "./api";
+
 export interface AnotacaoPainelDTO {
   anotacaoId: number;
   gestorId: number;
@@ -33,4 +36,21 @@ export interface PainelProcessoSeletivoDTO {
 }
 
 
-// fazer a requisicao dps
+export const candidatoProcessoSeletivoService = {
+  async buscarRespostasPorProcessoSeletivoECandidato(candId: number, processoId: number, options?: {
+    classificacao?: ClassificacaoQuestaoFiltro
+    signal?: AbortSignal
+  }, ) : Promise<RespostasCandidatoProcessoDTO>
+  {
+    const { data } = await api.get<RespostasCandidatoProcessoDTO>(
+      `/RespostasCandidato/candidato/${candId}/processoSeletivo/${processoId}`,
+      {
+        params: options?.classificacao
+          ? { classificacao: options.classificacao }
+          : undefined,
+        signal: options?.signal,
+      },)
+      return data
+
+    }
+}

@@ -1,0 +1,12 @@
+{
+  "web": {
+    "client_id": "301746888890-vondee4rlckafmpg3jie87hcugl85uk2.apps.googleusercontent.com", //CLIENT_ID => GOOGLE_URL_ID_CLIENT_Calendario
+    "project_id": "protean-unity-481021-j5",
+    "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+    "token_uri": "https://oauth2.googleapis.com/token",
+    "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+    "client_secret": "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", // CLIENT_SECRET_ID => GOOGLE_URL_CLIENT_SECRET_Calendario
+    "redirect_uris": ["https://developers.google.com/oauthplayground"],
+    "refresh_token" : "1//04_IRH_OphAeDCgYIARAAGAQSSQF-L9IrEK9PCa35myNUxiz_yP6AY-xrEqTxu_QAMVv1IGUXQaVizWxlLGIvXEPCsnpB6xeHDo7hVn65GX_4rrhGE3-On-jTyOo" // gerado pelo google playground fazer quando chegar no senai.
+  }
+}

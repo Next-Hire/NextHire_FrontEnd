@@ -16,7 +16,15 @@ export default function AbaQuestionario({ blocos }: AbaQuestionarioProps) {
     const blocoAtual =
         blocos.find((bloco) => bloco.id === blocoSelecionadoId) ?? blocos[0];
 
-    if (!blocoAtual) return null;
+    if (!blocoAtual) {
+        return (
+            <div className="border border-blue-950/20 rounded-xl p-6 bg-white">
+                <p className="text-sm text-blue-950/70 font-(family-name:--font-jost)">
+                    Este candidato ainda não respondeu ao questionário desta vaga.
+                </p>
+            </div>
+        );
+    }
 
     return (
         <div className="grid grid-cols-1 md:grid-cols-[270px_1fr] gap-4 items-start">

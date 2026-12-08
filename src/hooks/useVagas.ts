@@ -1,5 +1,7 @@
 import { VagaCadastrada, VagaRecebida } from "@/@types/vaga";
+import { useAuth } from "@/context/AuthContext";
 import { vagaService } from "@/service/vagaService";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 /**
@@ -43,12 +45,19 @@ export function useVagas() {
     const [mensagemEnvio, setMensagemEnvio] = useState<string | null>(null);
     const [baixandoVaga, setBaixandoVaga] = useState(false);
 
-    async function carregarVagas() {
+    const router = useRouter();
+
+    const {
+        usuario
+    } = useAuth();
+
+
+    async function carregarVagasEmpresaId() {
         try {
             setCarregando(true);
             setErro(null);
 
-            const data = await vagaService.listarVagasPorEmpresa(1);
+            const data = await vagaService.listarVagasPorEmpresa(usuario?.empresaId ?? 0);
 
             if (!Array.isArray(data))
                 setVagas([]);
@@ -62,7 +71,29 @@ export function useVagas() {
             setCarregando(false);
         }
     };
-    
+
+
+
+    async function listarVagas() {
+        try {
+            setCarregando(true);
+            setErro(null);
+
+            const data = await vagaService.listarVagas();
+
+            if (!Array.isArray(data))
+                setVagas([]);
+
+            setNumeroVagas(data.length);
+            setVagas(data);
+        } catch (error: any) {
+            setErro(error.response?.data);
+            console.error("Erro ao carregar vagas", error);
+        } finally {
+            setCarregando(false);
+        }
+    };
+
     async function obterVagaPorId(vagaId: number) {
         try {
             setCarregando(true);
@@ -89,7 +120,7 @@ export function useVagas() {
         })
     };
 
-    async function cadastrarVagas(vagaAdiciona: VagaCadastrada){
+    async function cadastrarVagas(vagaAdiciona: VagaCadastrada) {
         try {
             setCarregando(true);
             setErro(null);
@@ -139,8 +170,17 @@ export function useVagas() {
     };
 
     useEffect(() => {
-        carregarVagas();
-        filtrarVagas();
+        if (usuario?.empresaId) {
+            carregarVagasEmpresaId();
+            filtrarVagas();
+        }
+    }, [usuario?.empresaId]);
+    
+    useEffect(() => {
+        if(!usuario?.empresaId) {
+            listarVagas();
+            filtrarVagas();
+        }
     }, []);
 
     return {

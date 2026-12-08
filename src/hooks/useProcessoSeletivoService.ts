@@ -18,7 +18,7 @@ export function useProcessoSeletivo() {
         catch (error: any) {
             const mensagemErro =
                 error?.response?.data?.mensagem ||
-                error?.response?.data?.message || //testando tudo que é possivel
+                error?.response?.data?.message ||
                 error?.message ||
                 "Não foi possível encontrar os processos seletivos";
 
@@ -29,44 +29,22 @@ export function useProcessoSeletivo() {
         }
     }
 
-    async function listarProcessoSeletivoPorEmpresa(empresaId: number)
-    {
+    async function listarProcessoSeletivoPorEmpresa(empresaId: number) {
         try {
             const response = await processoSeletivoService.listagemProcessoSeletivoPorEmpresa(empresaId)
             setProcessoSeletivoGET(response)
         } catch (error: any) {
-                        const mensagemErro =
+            const mensagemErro =
                 error?.response?.data?.mensagem ||
-                error?.response?.data?.message || //testando tudo que é possivel
+                error?.response?.data?.message ||
                 error?.message ||
                 "Não foi possível encontrar os processos seletivos desta empresa";
 
-            setErro(mensagemErro) 
+            setErro(mensagemErro)
             toast.error(mensagemErro)
             return false;
         }
     }
-
-    // async function BuscarPorId(id: number) {
-    //     try {
-    //         const dados = await processoSeletivoService.BuscarPorId(id)
-    //         setProcessoSeletivoID(dados)
-    //         return dados
-    //     }
-    //     catch (error: any) {
-    //         const mensagemErro =
-    //             error?.response?.data?.mensagem ||
-    //             error?.response?.data?.message ||
-    //             "Não foi possivel encontrar o processo seletivo selecionado"
-
-    //         setErro(mensagemErro)
-    //         console.log(`xi ${mensagemErro}`)
-    //         toast.error(mensagemErro)
-    //         return undefined
-    //     }
-
-    // }
-
 
     const buscarPorId = useCallback(async (id: number) => {
         try {
@@ -81,19 +59,15 @@ export function useProcessoSeletivo() {
                 "Não foi possivel encontrar o processo seletivo selecionado"
 
             setErro(mensagemErro)
-            
             toast.error(mensagemErro)
             return undefined
         }
-
     }, [])
-
-
 
     return {
         processoSeletivoGET,
         listagemProcesso,
-        // BuscarPorId,
+        listarProcessoSeletivoPorEmpresa,
         buscarPorId,
         processoSeletivoID,
     }

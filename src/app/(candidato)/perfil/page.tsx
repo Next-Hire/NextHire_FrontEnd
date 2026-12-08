@@ -1,59 +1,47 @@
 "use client";
 
-import Header from "@/components/headerCandidato/headerCandidato";
+import HeaderCandidato from "@/components/headerCandidato/headerCandidato";
 import './perfil.css';
 import { ArrowDownToLine, FileText, UserRound } from 'lucide-react';
 import { useRouter } from "next/navigation";
-// import { useCurriculo } from "@/hooks/useCurriculoService"useCurriculoB2
-import { useEffect } from "react";
-import { useCurriculoB2 } from "@/hooks/testeServiceHooksINFO";
-import { useAuth } from "@/context/AuthContext"
+import { usePerfilCandidato } from "@/hooks/usePerfilCandidato";
+
+function formatarData(data?: string) {
+    if (!data) return 'Não informado';
+    const date = new Date(data);
+    if (Number.isNaN(date.getTime())) return data;
+    return date.toLocaleDateString('pt-BR', { timeZone: 'UTC' });
+}
+
 export default function PerfilPage() {
-
     const router = useRouter();
-    const {
-        usuario
-    } = useAuth()
-    const 
-    {   
- 
-            setErro,
-             InformacaoCandidato,
-              listarCurriculoPorCandidatoViaInformacaoCandidato,
- 
-            } = useCurriculoB2()
+    const { usuario, informacaoCandidato, possuiCurriculo, carregando, erro } = usePerfilCandidato();
 
-            let usuarioId = 11
-            useEffect(() => {
+    const nome = usuario?.nome ?? 'Candidato';
+    const email = usuario?.email ?? '';
+    const idiomas = informacaoCandidato?.idioma?.map((item) => item.idioma).join(', ');
+    const contatoBruto = informacaoCandidato?.contato as unknown;
+    const contatos = Array.isArray(contatoBruto)
+        ? contatoBruto
+        : contatoBruto && typeof contatoBruto === 'object'
+            ? Object.entries(contatoBruto).map(([tipo, valor]) => ({ tipo, valor: String(valor) }))
+            : [];
+    const formacoes = (informacaoCandidato?.formacaoAcademica ?? []) as Array<Record<string, any>>;
+    const habilidadeBruta = informacaoCandidato?.habilidade as unknown;
+    const habilidades = Array.isArray(habilidadeBruta) ? habilidadeBruta : [];
 
-                listarCurriculoPorCandidatoViaInformacaoCandidato(usuarioId)
-            }, [])
-            useEffect(() => {
-                setTimeout(() => {
-                    console.log(`testeCandID: ${InformacaoCandidato?.emailCandidato}`)
-                    console.log(`testeCandID: ${InformacaoCandidato?.nomeCandidato}`)
-                    
-                }, 5000);
-            })
-
-
-            
     return (
         <>
-            <Header />
+            <HeaderCandidato />
             <main className="containerPerfilMain">
                 <div className="layoutGuide">
-                    {/* Seção de usuario */}
                     <section className="card secaoUsuario">
                         <div className="userCircle">
                             <UserRound size={40} color="#162456" />
                         </div>
                         <div className="flex flex-col min-w-0">
-                        <h4 className="nomeUsuario">{usuario?.nome}</h4>
-                        <p className="emailUsuario">{usuario?.email}</p> 
-
-                            {/* <h4 className="nomeUsuario">Fulano</h4>
-                            <p className="emailUsuario">Fulano@gmail.com</p> */}
+                            <h4 className="nomeUsuario">{nome}</h4>
+                            <p className="emailUsuario">{email}</p>
                         </div>
                     </section>
 
@@ -63,64 +51,113 @@ export default function PerfilPage() {
                             <hr />
                         </div>
 
-                        {/* Seção de informações */}
-                        <div className="flex flex-col gap-10">
-                            <div className='flex flex-col gap-5'>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-5">
-                                    <div className="flex flex-col min-w-0">
-                                        <p className="info">Nome</p>
-                                        <p className="font-(family-name:--font-jost) text-lg break-words">{usuario?.nome}</p>
+                        {carregando ? (
+                            <p className="font-(family-name:--font-jost) text-lg">Carregando perfil...</p>
+                        ) : erro ? (
+                            <p className="font-(family-name:--font-jost) text-lg text-red-600">{erro}</p>
+                        ) : (
+                            <div className="flex flex-col gap-10">
+                                <div className='flex flex-col gap-5'>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-5">
+                                        <div className="flex flex-col min-w-0">
+                                            <p className="info">Nome</p>
+                                            <p className="font-(family-name:--font-jost) text-lg break-words">{nome}</p>
+                                        </div>
+                                        <div className="min-w-0">
+                                            <p className="info">Email</p>
+                                            <p className="font-(family-name:--font-jost) text-lg break-all sm:break-normal">{email}</p>
+                                        </div>
+                                        <div className="min-w-0">
+                                            <p className="info">Telefone</p>
+                                            <p className="font-(family-name:--font-jost) text-lg">{informacaoCandidato?.telefone || 'Não informado'}</p>
+                                        </div>
+                                        <div className="min-w-0">
+                                            <p className="info">Data de Nascimento</p>
+                                            <p className="font-(family-name:--font-jost) text-lg">{formatarData(informacaoCandidato?.dataNascimento)}</p>
+                                        </div>
+                                        <div className="min-w-0">
+                                            <p className="info">Localidade</p>
+                                            <p className="font-(family-name:--font-jost) text-lg break-words">{informacaoCandidato?.endereco || 'Não informado'}</p>
+                                        </div>
+                                        <div className="min-w-0">
+                                            <p className="info">Idiomas</p>
+                                            <p className="font-(family-name:--font-jost) text-lg break-words">{idiomas || 'Não informado'}</p>
+                                        </div>
                                     </div>
-                                    <div className="min-w-0">
-                                        <p className="info">Email</p>
-                                        <p className="font-(family-name:--font-jost) text-lg break-all sm:break-normal">{usuario?.email}</p>
-                                    </div>
-                                    <div className="min-w-0">
-                                        <p className="info">Telefone</p>
-                                        <p className="font-(family-name:--font-jost) text-lg">{InformacaoCandidato?.telefone}</p>
-                                    </div>
-                                    <div className="min-w-0">
-                                        <p className="info">Data de Nascimento</p>
-                                        <p className="font-(family-name:--font-jost) text-lg">{InformacaoCandidato?.telefone}</p> 
-                                        {/* e */}
-                                    </div>
-                                    <div className="min-w-0">
-                                        <p className="info">Localidade</p>
-                                        <p className="font-(family-name:--font-jost) text-lg break-words">{InformacaoCandidato?.endereco}</p>
+                                    <div>
+                                        <p className="info">Resumo Profissional</p>
+                                        <p className="font-(family-name:--font-jost) text-lg">{informacaoCandidato?.resumo || 'Não informado'}</p>
                                     </div>
                                     <div className="min-w-0">
                                         <p className="info">Formação acadêmica</p>
-                                        <p className="font-(family-name:--font-jost) text-lg break-words">Técnico em desenvolvimentos de Sistemas</p>
-                                        <p className="font-(family-name:--font-jost) text-sm text-gray-500 font-medium">2025-2026</p>
+                                        {formacoes.length === 0 ? (
+                                            <p className="font-(family-name:--font-jost) text-lg text-gray-500">Não informado</p>
+                                        ) : (
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-5">
+                                                {formacoes.map((formacao, index) => {
+                                                    const tituloFormacao = formacao.nomeDaEscolaridade ?? formacao.curso ?? formacao.nivel ?? 'Formação';
+                                                    const periodo = formacao.dataInicio || formacao.dataEncerramento
+                                                        ? `${formacao.dataInicio ?? ''} - ${formacao.dataEncerramento ?? ''}`
+                                                        : formacao.ano_conclusao
+                                                            ? `Conclusão: ${formacao.ano_conclusao}`
+                                                            : '';
+
+                                                    return (
+                                                        <div key={`${tituloFormacao}-${index}`}>
+                                                            <p className="font-(family-name:--font-jost) text-lg break-words">{tituloFormacao}</p>
+                                                            <p className="font-(family-name:--font-jost) text-lg text-gray-500 break-words">{formacao.instituicao}</p>
+                                                            {periodo && <p className="font-(family-name:--font-jost) text-sm text-gray-500 font-medium">{periodo}</p>}
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                        )}
+                                    </div>
+                                    <div className="min-w-0">
+                                        <p className="info">Contatos</p>
+                                        {contatos.length === 0 ? (
+                                            <p className="font-(family-name:--font-jost) text-lg text-gray-500">Não informado</p>
+                                        ) : (
+                                            contatos.map((contato, index) => (
+                                                <p key={`${contato.tipo}-${index}`} className="font-(family-name:--font-jost) text-lg break-words">
+                                                    {contato.tipo} - {contato.valor}
+                                                </p>
+                                            ))
+                                        )}
                                     </div>
                                 </div>
-                                <div>
-                                    <p className="info">Resumo Profissional</p>
-                                    <p className="font-(family-name:--font-jost) text-lg">{InformacaoCandidato?.resumo}</p>
+                                <div className="flex flex-col gap-2">
+                                    <p className="info">Habilidades</p>
+                                    <div className="flex flex-wrap gap-2">
+                                        {habilidades.length === 0 ? (
+                                            <p className="font-(family-name:--font-jost) text-lg text-gray-500">Não informado</p>
+                                        ) : (
+                                            habilidades.map((habilidade, index) => (
+                                                <span key={`${habilidade}-${index}`} className="tagHabilidade">
+                                                    {habilidade}
+                                                </span>
+                                            ))
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                            <div className="flex flex-col gap-2">
-                                <p className="info">Habilidades</p>
-                                <div className="flex flex-wrap gap-2">
-                                     {InformacaoCandidato?.habilidade.map((varAux: string) => 
-                                    <span className="tagHabilidade">{varAux}</span>
-                                )} 
-                                  
-                                </div>
-                            </div>
-                            <div className="flex flex-col gap-2">
-                                <p className="info">Currículo</p>
-                                <div className="uploadCurriculo">
-                                    <div className="flex items-center gap-3 min-w-0">
-                                        <div className="bordaIcon">
-                                            <FileText color="#ffffff" size={22} />
+                                <div className="flex flex-col gap-2">
+                                    <p className="info">Currículo</p>
+                                    {possuiCurriculo ? (
+                                        <div className="uploadCurriculo">
+                                            <div className="flex items-center gap-3 min-w-0">
+                                                <div className="bordaIcon">
+                                                    <FileText color="#ffffff" size={22} />
+                                                </div>
+                                                <p className="truncate">Currículo cadastrado</p>
+                                            </div>
+                                            <ArrowDownToLine color="#162456" size={20} className="shrink-0" />
                                         </div>
-                                        <p className="truncate">Curriculo.PDF</p>
-                                    </div>
-                                    <ArrowDownToLine color="#162456" size={20} className="shrink-0" />
+                                    ) : (
+                                        <p className="font-(family-name:--font-jost) text-lg text-gray-500">Nenhum currículo enviado</p>
+                                    )}
                                 </div>
                             </div>
-                        </div>
+                        )}
                     </section>
 
                     <div className="flex justify-end">
@@ -132,7 +169,6 @@ export default function PerfilPage() {
                             Editar
                         </button>
                     </div>
-
                 </div>
             </main>
         </>

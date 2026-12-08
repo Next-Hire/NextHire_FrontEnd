@@ -9,7 +9,7 @@ import { useAuth } from '@/context/AuthContext';
 import Link from 'next/link';
 import { Eye, EyeOff } from 'lucide-react';
 
-export default function CadastroPage() {
+export default function LoginPage() {
     const [mostrarSenha, setMostrarSenha] = useState(false);
 
     const {

@@ -3,6 +3,7 @@ import { useState, useCallback } from "react";
 import { setorOcupacaoService2 } from "@/service/setorOcupacaoService";
 import { setorOcupacaoGET } from "@/@types/setorOcupacaoTypes";
 import { toast } from "sonner";
+import { useAuth } from "@/context/AuthContext";
 
 export function useSetorOcupacao() {
     const [setores, setSetores] = useState<setorOcupacaoGET[]>([]);

@@ -7,18 +7,13 @@ export const processoSeletivoService = {
         return data
     },
 
-    async listagemProcessoSeletivoPorEmpresa(empresaId: number) : Promise<lerProcessoSeletivoDTO[]>
-    {
-      const {data} = await api.get<lerProcessoSeletivoDTO[]>(`ProcessoSeletivo/Empresa/${empresaId}`)
-      return data
+    async listagemProcessoSeletivoPorEmpresa(empresaId: number) : Promise<lerProcessoSeletivoDTO[]> {
+        const {data} = await api.get<lerProcessoSeletivoDTO[]>(`ProcessoSeletivo/Empresa/${empresaId}`)
+        return data
     },
 
-    async BuscarPorId(id: number) : Promise<PainelProcessoSeletivoDTO>{
-        const {data} = await api.get<PainelProcessoSeletivoDTO>(`CandidatoProcessoSeletivo/processoV2/${id}/painel`) //https://localhost:7232/api/v1/
-       return data
-    },
-
-
-
-    
+    async BuscarPorId(id: number) : Promise<PainelProcessoSeletivoDTO> {
+        const {data} = await api.get<PainelProcessoSeletivoDTO>(`CandidatoProcessoSeletivo/processoV2/${id}/painel`)
+        return data
+    }
 }

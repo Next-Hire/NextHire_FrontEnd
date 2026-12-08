@@ -1,5 +1,6 @@
 import { curriculoVagaRecebido } from "@/@types/curriculoVaga";
 import { VagaRecebida } from "@/@types/vaga";
+import { useAuth } from "@/context/AuthContext";
 import { curriculoVagaService } from "@/service/curriculoVagaService";
 import { useEffect, useState } from "react";
 
@@ -10,6 +11,8 @@ export function useCurriculoVaga() {
     const [carregando, setCarregado] = useState(false);
     const [totalVagas, setTotalVagas] = useState(0);
     const [totalCandidatos, setTotalCandidatos] = useState(0);
+
+    const { usuario } = useAuth(); 
 
     async function listarCandidaturasPorEmpresa(empresaId: number) {
         try {
@@ -123,7 +126,7 @@ export function useCurriculoVaga() {
     };
 
     useEffect(() => {
-        listarCandidaturasPorEmpresa(1);
+        listarCandidaturasPorEmpresa(usuario?.empresaId || 0);
         listarCuriculosPorVagaId(1);
         listarVagasPorCandidatoId(1);
     }, []);

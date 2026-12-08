@@ -35,6 +35,7 @@ export interface UsuarioPayload {
 
 export interface AuthContextData {
   usuario: UsuarioGET | null
+  empresaId: number | null
   token: string | null
   email: string
   setEmail: (email: string) => void
@@ -49,6 +50,31 @@ export interface AuthContextData {
 }
 
 const AuthContext = createContext<AuthContextData>({} as AuthContextData)
+
+function normalizarTipoUsuario(valor?: string): string {
+  if (!valor) return ""
+
+  const tipo = valor.toLowerCase().replace(/[\s_-]/g, "")
+
+  switch (tipo) {
+    case "analistarh":
+      return "analista_rh"
+    case "gestor":
+      return "gestor"
+    case "candidato":
+      return "candidato"
+    case "adm":
+      return "adm"
+    default:
+      return valor.toLowerCase()
+  }
+}
+
+function rotaInicialPorTipo(tipoUsuario?: string | null): string {
+  return normalizarTipoUsuario(tipoUsuario ?? "") === "candidato"
+    ? "/candidato"
+    : "/home"
+}
 
 export function decodificarToken(token: string) {
   try {
@@ -81,7 +107,7 @@ export function decodificarToken(token: string) {
       usuarioId: Number(rawId) || 0,
       nome,
       email,
-      tipoUsuario: role.toLowerCase(),
+      tipoUsuario: normalizarTipoUsuario(role),
       empresaId,
       exp: decoded.exp,
     }
@@ -94,13 +120,13 @@ export function decodificarToken(token: string) {
 async function buscarDadosComplementares(emailUsuario: string) {
   try {
     return await authService.getUsuario(emailUsuario)
-  } catch (error) {
-    console.warn("getUsuario indisponível para este perfil, usando dados do token:", error)
+  } catch (error: any) {
+    if (error?.response?.status !== 404) {
+      console.warn("getUsuario indisponível para este perfil, usando dados do token:", error)
+    }
     return null
   }
 }
-
-
 
 function montarUsuario(
   decodificado: ReturnType<typeof decodificarToken>,
@@ -113,8 +139,8 @@ function montarUsuario(
     email: dadosAPI?.email || decodificado?.email || emailFallback,
     primeiroAcesso: dadosAPI?.primeiroAcesso ?? false,
     statusUsuario: dadosAPI?.statusUsuario ?? true,
-    tipoUsuario: (dadosAPI?.tipoUsuario || decodificado?.tipoUsuario || "").toLowerCase(),
-    empresaId: decodificado?.empresaId ?? null,
+    tipoUsuario: dadosAPI?.tipoUsuario || decodificado?.tipoUsuario || "",
+    empresaId: dadosAPI?.empresaId ?? decodificado?.empresaId ?? null,
   }
 }
 
@@ -204,10 +230,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setEmail("")
       setSenha("")
-      console.log(`èh?: ${usuarioEncontrado.empresaId}`)
+
+      console.log("O id da empresa é: " + usuarioEncontrado.empresaId)
       toast.success("Bem vindo ao sistema " + usuarioEncontrado.nome)
       setTimeout(() => {
-        router.replace("/home")
+        router.replace(rotaInicialPorTipo(usuarioEncontrado.tipoUsuario))
       }, 3000)
     } catch (error: any) {
       const status = error?.response?.status
@@ -243,10 +270,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUsuario(usuarioEncontrado)
       authService.salvarUsuario(usuarioEncontrado)
 
-      console.log(usuarioEncontrado.empresaId)
-
       toast.success("Bem vindo ao sistema " + usuarioEncontrado.nome)
-      router.replace("/home")
+      router.replace(rotaInicialPorTipo(usuarioEncontrado.tipoUsuario))
     } catch (error) {
       console.error("Erro ao autenticar com token:", error)
       toast.error("Falha ao processar login.")
@@ -255,8 +280,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false)
     }
   }
-
- 
 
   function logout() {
     authService.logout()
@@ -278,6 +301,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider
       value={{
         usuario,
+        empresaId: usuario?.empresaId ?? null,
         token,
         email,
         setEmail,
@@ -297,7 +321,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 }
 
 export function useAuth() {
-  const context = useContext(AuthContext)
+
+    const context = useContext(AuthContext)
 
   if (!context) {
     throw new Error("useAuth deve ser usado dentro de um AuthProvider")

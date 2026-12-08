@@ -33,8 +33,12 @@ export function usePerfilCandidato() {
       setInformacaoCandidato(dados);
 
       try {
-        await api.get(`/Curriculo/buscarPorCandidatoId/${usuario.usuarioId}`);
-        setPossuiCurriculo(true);
+        const { data } = await api.get<
+          Array<{ usuario?: { candidatoId?: number } }>
+        >("/Curriculo/Listagem");
+        setPossuiCurriculo(
+          data.some((curriculo) => curriculo.usuario?.candidatoId === usuario.usuarioId)
+        );
       } catch {
         setPossuiCurriculo(false);
       }

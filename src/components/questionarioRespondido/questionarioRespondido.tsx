@@ -36,7 +36,7 @@ export default function QuestionarioRespondido() {
 
     const irParaInicio = () => {
         setAberto(false);
-        router.push("/home");
+        router.push("/candidato");
     };
     
 

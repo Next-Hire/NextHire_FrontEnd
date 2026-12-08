@@ -1,0 +1,38 @@
+@reference "../../app/globals.css";
+
+.mainCriarVaga {
+    @apply min-h-screen;
+}
+
+.sectionCriarVaga {
+    @apply flex flex-col items-center justify-center py-10;
+}
+
+.secaoFormVaga {
+    @apply flex flex-col gap-6 bg-white rounded-lg w-4/5 p-8 pb-12 shadow-md;
+}
+
+
+.textareaCriarVaga {
+    @apply border-2 border-blue-950 rounded-md min-h-28 w-full bg-white p-4 text-blue-950 font-(family-name:--font-jost) outline-none resize-y;
+}
+
+.textareaCriarVaga::placeholder {
+    @apply text-blue-950/50 font-(family-name:--font-jost);
+}
+
+.selectCriarVaga {
+    @apply border-2 border-blue-950 rounded-md h-10 w-full bg-white px-4 text-blue-950 font-(family-name:--font-jost) outline-none cursor-pointer;
+}
+
+.btnSeletorData {
+    @apply flex items-center justify-between border-2 border-blue-950 rounded-md h-10 w-full bg-white px-4 text-left font-(family-name:--font-jost) text-blue-950 cursor-pointer hover:bg-blue-50/50 transition-colors;
+}
+
+.tagCompetencia {
+    @apply bg-blue-950 text-white px-3 rounded-md font-(family-name:--font-jost) text-base flex flex-row items-center gap-5 py-2 px-5;
+}
+
+.subtituloCriarVaga {
+    @apply font-(family-name:--font-instrument-sans) text-2xl font-bold text-blue-950 my-5 mt-15 text-shadow-sm;
+}

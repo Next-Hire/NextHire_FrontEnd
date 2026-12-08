@@ -8,7 +8,19 @@ import { useRouter } from "next/navigation";
 
 const emptySubscribe = () => () => { };
 
-export default function RedirecionamentoQuestionario() {
+interface RedirecionamentoQuestionarioProps {
+    vagaId?: number;
+    salva?: boolean;
+    salvando?: boolean;
+    onSalvar?: () => void | boolean | Promise<void | boolean>;
+}
+
+export default function RedirecionamentoQuestionario({
+    vagaId,
+    salva = false,
+    salvando = false,
+    onSalvar,
+}: RedirecionamentoQuestionarioProps) {
     const [aberto, setAberto] = useState(false);
     const isClient = useSyncExternalStore(
         emptySubscribe,
@@ -20,7 +32,7 @@ export default function RedirecionamentoQuestionario() {
 
     const irParaQuestionario = () => {
         setAberto(false);
-        router.push("/questionario");
+        router.push(vagaId ? `/questionario/${vagaId}` : "/candidato");
     };
 
     useEffect(() => {
@@ -74,17 +86,17 @@ export default function RedirecionamentoQuestionario() {
                 {/* Conteúdo */}
                 <div className='flex flex-col gap-4'>
                     <p className='text-blue-950/90 font-(family-name:--font-jost) font-medium text-sm sm:text-base leading-relaxed'>
-                        Para se candidatar, você precisará responder a um questionário comportamental que possui 20 perguntas e levará cerca de 12 minutos.
+                        Para se candidatar, você precisará responder ao questionário desta vaga. Responda com atenção para concluir sua candidatura.
                     </p>
 
                     <div className='flex flex-wrap gap-2'>
                         <span className='badgeInfoModal'>
                             <HelpCircle className='w-4 h-4 text-[#0A39B8]' />
-                            20 perguntas
+                            Perguntas da vaga
                         </span>
                         <span className='badgeInfoModal'>
                             <Clock className='w-4 h-4 text-[#0A39B8]' />
-                            Cerca de 12 minutos
+                            Responda com atenção
                         </span>
                     </div>
                 </div>
@@ -100,10 +112,19 @@ export default function RedirecionamentoQuestionario() {
                     </button>
                     <button
                         type='button'
-                        onClick={() => setAberto(false)}
-                        className='botaoClaro w-full! h-11! text-sm sm:text-base cursor-pointer'
+                        disabled={salva || salvando}
+                        onClick={async () => {
+                            if (salva || salvando) return;
+                            await onSalvar?.();
+                            setAberto(false);
+                        }}
+                        className='botaoClaro w-full! h-11! text-sm sm:text-base cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed'
                     >
-                        Salvar vaga e responder depois
+                        {salva
+                            ? 'Vaga já salva'
+                            : salvando
+                                ? 'Salvando...'
+                                : 'Salvar vaga e responder depois'}
                     </button>
                 </div>
             </div>

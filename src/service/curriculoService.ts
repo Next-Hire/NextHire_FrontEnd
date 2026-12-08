@@ -60,7 +60,7 @@ export interface InformacaoCandidatoDTO {
     contato: string[],
     endereco: string,
     habilidade: string[],
-    // situacaoProfissional: estadoProfissional
+    situacaoProfissional: estadoProfissional
 }
 
 
@@ -109,17 +109,6 @@ export const curriculoService = {
 
     return data;
   },
-
-      async atualizarInformacaoCandidato2(
-  informID: number,
-  dados: InformacaoCandidatoPUT
-): Promise<InformacaoCandidatoDTO> {
-  const { data } = await api.put<InformacaoCandidatoDTO>(
-    `InformacaoCandidato/atualizar/${informID}`,
-    dados
-  );
-  return data;
-}
 
 
 }

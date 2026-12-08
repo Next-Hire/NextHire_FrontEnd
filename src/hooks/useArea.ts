@@ -1,7 +1,7 @@
 import { AreaCadastrada, AreaRecebida } from "@/@types/areaOcupacao";
-import ListaVaga from "@/components/listaVaga/listaVaga";
 import { areaOcupacaoService } from "@/service/areaService";
 import { useEffect, useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 
 export function useArea() {
     const [areas, setAreas] = useState<AreaRecebida[]>([]);
@@ -9,6 +9,10 @@ export function useArea() {
     const [carregandoArea, setCarregandoArea] = useState(false);
     const [erroArea, setErroArea] = useState<string | null>("");
 
+    const {
+        usuario
+    } = useAuth();
+    
     async function carregarArea() {
         try {
             setCarregandoArea(true);
@@ -126,8 +130,11 @@ export function useArea() {
     }
 
     useEffect(() => {
-        buscarAreaPorEmpresaId(1);
-    }, [])
+        if(usuario?.empresaId) {
+            console.log(usuario?.empresaId);
+            buscarAreaPorEmpresaId(Number(usuario?.empresaId));
+        }
+    }, [usuario?.empresaId]);
 
     return {
         areas,

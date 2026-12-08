@@ -52,12 +52,34 @@ export function useVagas() {
     } = useAuth();
 
 
-    async function carregarVagas() {
+    async function carregarVagasEmpresaId() {
         try {
             setCarregando(true);
             setErro(null);
 
             const data = await vagaService.listarVagasPorEmpresa(usuario?.empresaId ?? 0);
+
+            if (!Array.isArray(data))
+                setVagas([]);
+
+            setNumeroVagas(data.length);
+            setVagas(data);
+        } catch (error: any) {
+            setErro(error.response?.data);
+            console.error("Erro ao carregar vagas", error);
+        } finally {
+            setCarregando(false);
+        }
+    };
+
+
+
+    async function listarVagas() {
+        try {
+            setCarregando(true);
+            setErro(null);
+
+            const data = await vagaService.listarVagas();
 
             if (!Array.isArray(data))
                 setVagas([]);
@@ -148,11 +170,18 @@ export function useVagas() {
     };
 
     useEffect(() => {
-        if(usuario?.empresaId) {
-            carregarVagas();
+        if (usuario?.empresaId) {
+            carregarVagasEmpresaId();
             filtrarVagas();
         }
     }, [usuario?.empresaId]);
+    
+    useEffect(() => {
+        if(!usuario?.empresaId) {
+            listarVagas();
+            filtrarVagas();
+        }
+    }, []);
 
     return {
         //? Variaveis

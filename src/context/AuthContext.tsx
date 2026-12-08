@@ -35,6 +35,7 @@ export interface UsuarioPayload {
 
 export interface AuthContextData {
   usuario: UsuarioGET | null
+  empresaId: number | null
   token: string | null
   email: string
   setEmail: (email: string) => void
@@ -298,6 +299,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider
       value={{
         usuario,
+        empresaId: usuario?.empresaId ?? null,
         token,
         email,
         setEmail,
@@ -317,7 +319,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 }
 
 export function useAuth() {
-  const context = useContext(AuthContext)
+
+    const context = useContext(AuthContext)
 
   if (!context) {
     throw new Error("useAuth deve ser usado dentro de um AuthProvider")

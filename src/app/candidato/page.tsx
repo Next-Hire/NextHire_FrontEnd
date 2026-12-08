@@ -1,17 +1,71 @@
 'use client';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import LightRays from '@/components/reactbits/LightRays';
 import HeaderCandidato from '@/components/header/headerCandidato';
 import { Rocket, SlidersHorizontal, UserRoundCheck } from 'lucide-react';
 import Reveal from '@/components/Reveal';
 import ListaVagaCandidato from '@/components/listaVaga/listaVagaCandidato';
+import { useCandidatoVagas } from '@/hooks/useCandidatoVagas';
 
+function normalizarTexto(valor?: string) {
+    return (valor ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+}
 
 export default function CandidatoPage() {
     const [filtrosAbertos, setFiltrosAbertos] = useState(false);
     const [modalidade, setModalidade] = useState('');
     const [contrato, setContrato] = useState('');
-    const [setor, setSetor] = useState('');
+    const [setorId, setSetorId] = useState<number | ''>('');
+    const [termoBusca, setTermoBusca] = useState('');
+
+    const {
+        vagas,
+        minhasVagas,
+        idsCandidatados,
+        idsSalvos,
+        carregandoVagas,
+        processando,
+        salvarVaga,
+        removerVagaSalva,
+    } = useCandidatoVagas();
+
+    const setoresDisponiveis = useMemo(() => {
+        const mapa = new Map<number, string>();
+
+        vagas.forEach((vaga) => {
+            if (vaga.setorId != null) mapa.set(vaga.setorId, vaga.nomeSetor);
+        });
+
+        return Array.from(mapa.entries())
+            .map(([id, nome]) => ({ id, nome }))
+            .sort((a, b) => a.nome.localeCompare(b.nome));
+    }, [vagas]);
+
+    const vagasFiltradas = useMemo(() => {
+        const termo = normalizarTexto(termoBusca.trim());
+
+        return vagas.filter((vaga) => {
+            const bateTermo =
+                !termo ||
+                [vaga.titulo, vaga.descricao, vaga.nomeEmpresa, vaga.nomeSetor].some((campo) =>
+                    normalizarTexto(campo).includes(termo)
+                );
+            const bateModalidade =
+                !modalidade ||
+                normalizarTexto(vaga.modeloTrabalho).includes(normalizarTexto(modalidade));
+            const bateContrato =
+                !contrato ||
+                normalizarTexto(vaga.regimeContratual || vaga.tipoVaga).includes(
+                    normalizarTexto(contrato)
+                );
+            const bateSetor = !setorId || vaga.setorId === setorId;
+
+            return bateTermo && bateModalidade && bateContrato && bateSetor;
+        });
+    }, [vagas, termoBusca, modalidade, contrato, setorId]);
 
     return (
         <main className='flex flex-col justify-center overflow-x-hidden min-h-dvh bg-linear-to-t from-blue-700/25 to-blue-500/0'>
@@ -102,16 +156,22 @@ export default function CandidatoPage() {
                                 <img src='/imgs/imgHome.png' alt='NextHire Candidato' className='w-24 h-24 sm:w-32 sm:h-32 rounded-full shadow-md' />
                                 <div className='grid grid-cols-3 gap-2 sm:gap-4 w-full pt-2 sm:pt-6'>
                                     <div className='flex flex-col items-center justify-start text-center gap-0.5 sm:gap-1 px-1 sm:px-4'>
-                                        <span className='text-2xl sm:text-5xl font-bold font-(family-name:--font-instrument-sans) bg-linear-to-b from-[#0A39B8] to-indigo-500 bg-clip-text text-transparent'>00</span>
+                                        <span className='text-2xl sm:text-5xl font-bold font-(family-name:--font-instrument-sans) bg-linear-to-b from-[#0A39B8] to-indigo-500 bg-clip-text text-transparent'>
+                                            {String(vagas.length).padStart(2, '0')}
+                                        </span>
                                         <p className='text-blue-950 font-(family-name:--font-jost) font-semibold text-[11px] sm:text-lg leading-tight'>Vagas abertas</p>
                                     </div>
                                     <div className='flex flex-col items-center justify-start text-center gap-0.5 sm:gap-1 px-1 sm:px-4'>
-                                        <span className='text-2xl sm:text-5xl font-bold font-(family-name:--font-instrument-sans) bg-linear-to-b from-[#0A39B8] to-indigo-500 bg-clip-text text-transparent'>00</span>
+                                        <span className='text-2xl sm:text-5xl font-bold font-(family-name:--font-instrument-sans) bg-linear-to-b from-[#0A39B8] to-indigo-500 bg-clip-text text-transparent'>
+                                            {String(setoresDisponiveis.length).padStart(2, '0')}
+                                        </span>
                                         <p className='text-blue-950 font-(family-name:--font-jost) font-semibold text-[11px] sm:text-lg leading-tight'>Setores para contratação</p>
                                     </div>
                                     <div className='flex flex-col items-center justify-start text-center gap-0.5 sm:gap-1 px-1 sm:px-4'>
-                                        <span className='text-2xl sm:text-5xl font-bold font-(family-name:--font-instrument-sans) bg-linear-to-b from-[#0A39B8] to-indigo-500 bg-clip-text text-transparent'>00</span>
-                                        <p className='text-blue-950 font-(family-name:--font-jost) font-semibold text-[11px] sm:text-lg leading-tight'>Candidatos cadastrados</p>
+                                        <span className='text-2xl sm:text-5xl font-bold font-(family-name:--font-instrument-sans) bg-linear-to-b from-[#0A39B8] to-indigo-500 bg-clip-text text-transparent'>
+                                            {String(minhasVagas.length).padStart(2, '0')}
+                                        </span>
+                                        <p className='text-blue-950 font-(family-name:--font-jost) font-semibold text-[11px] sm:text-lg leading-tight'>Candidaturas enviadas</p>
                                     </div>
                                 </div>
                             </div>
@@ -127,7 +187,12 @@ export default function CandidatoPage() {
                 <Reveal delay={100} className='w-full'>
                     <div className='flex flex-row flex-wrap justify-between items-center gap-4 w-full mt-4 sm:mt-6'>
                         <div className='flex flex-row justify-between items-center gap-3 sm:gap-4 w-full'>
-                            <input className='input min-w-0 flex-1' placeholder='Buscar vagas...' />
+                            <input
+                                className='input min-w-0 flex-1'
+                                placeholder='Buscar vagas...'
+                                value={termoBusca}
+                                onChange={(e) => setTermoBusca(e.target.value)}
+                            />
                             <button
                                 type='button'
                                 className={`${filtrosAbertos ? 'botaoEscuro' : 'botaoClaro'} cursor-pointer shrink-0`}
@@ -168,22 +233,30 @@ export default function CandidatoPage() {
 
                                 <select
                                     className='input cursor-pointer'
-                                    value={setor}
-                                    onChange={(e) => setSetor(e.target.value)}
+                                    value={setorId}
+                                    onChange={(e) => setSetorId(e.target.value ? Number(e.target.value) : '')}
                                     aria-label='Filtrar por setor'
                                 >
                                     <option value=''>Setor (Todos)</option>
-                                    <option value='tecnologia'>Tecnologia</option>
-                                    <option value='produto'>Produto</option>
-                                    <option value='design'>Design</option>
-                                    <option value='rh'>Recursos Humanos</option>
-                                    <option value='comercial'>Comercial</option>
+                                    {setoresDisponiveis.map((setor) => (
+                                        <option key={setor.id} value={setor.id}>
+                                            {setor.nome}
+                                        </option>
+                                    ))}
                                 </select>
                             </div>
                         )}
                     </div>
                 </Reveal>
-                <ListaVagaCandidato />
+                <ListaVagaCandidato
+                    vagas={vagasFiltradas}
+                    candidatados={idsCandidatados}
+                    salvas={idsSalvos}
+                    salvando={processando}
+                    onSalvar={salvarVaga}
+                    onRemoverSalva={removerVagaSalva}
+                    carregando={carregandoVagas}
+                />
             </section>
         </main>
     );

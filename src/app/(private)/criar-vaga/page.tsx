@@ -1,20 +1,17 @@
-'use client'; // Necessário pois o seletor de calendário usa estado (useState) e interações de clique
+'use client';
 
 import { useState } from 'react';
 import Link from 'next/link';
 import Header from '@/components/header/header';
-import ModalQuestionario, {
-    type PerguntaQuestionario,
-} from '@/components/modalQuestionario/modalQuestionario';
+import ModalQuestionario from '@/components/modalQuestionario/modalQuestionario';
+import type { Questao } from '@/service/questaoService';
 import './criarVaga.css';
 
-// --- Bibliotecas de calendário e data ---
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { type DateRange } from 'react-day-picker';
 import { ArrowLeft, CalendarIcon } from 'lucide-react';
 
-// --- Componentes do calendário e popover do projeto ---
 import { Calendar } from '@/components/calendario/calendar';
 import {
     Popover,
@@ -22,7 +19,6 @@ import {
     PopoverTrigger,
 } from '@/components/calendario/popover';
 
-// --- Select customizado com estilo alinhado ao restante do layout ---
 import {
     SelectRoot,
     SelectTrigger,
@@ -34,16 +30,15 @@ import {
 } from '@/components/select/select';
 
 export default function CriarVagaPage() {
-    // --- Estado do período da vaga para o calendário ---
     const [periodo, setPeriodo] = useState<DateRange | undefined>({
         from: undefined,
         to: undefined,
     });
     const [modalQuestionarioAberto, setModalQuestionarioAberto] = useState(false);
+    const [questoes, setQuestoes] = useState<Questao[]>([]);
 
-    const handleAprovarQuestionario = (perguntas: PerguntaQuestionario[]) => {
-        // Aqui você pode enviar a vaga + perguntas para sua API ou salvar no estado
-        console.log('Questionário aprovado:', perguntas);
+    const handleAprovarQuestionario = () => {
+        console.log('Questionário aprovado:', questoes);
     };
 
     return (
@@ -64,9 +59,7 @@ export default function CriarVagaPage() {
                     <h1 className='titulo'>Adicionar nova vaga</h1>
                 </div>
                 <div className='secaoFormVaga'>
-
                     <form className='flex flex-col justify-between h-full gap-8'>
-
                         <div className='flex flex-col'>
                             <label className='label'>Título da vaga</label>
                             <input
@@ -102,9 +95,7 @@ export default function CriarVagaPage() {
                         </div>
                     </form>
 
-                    {/* Linha com Período, Setor e Prioridade */}
                     <div className='grid grid-cols-1 md:grid-cols-3 gap-8'>
-                        {/* Seletor de data do calendário */}
                         <div className='flex flex-col'>
                             <label className='label'>Período da vaga</label>
                             <Popover>
@@ -112,10 +103,8 @@ export default function CriarVagaPage() {
                                     <span className={periodo?.from ? 'text-blue-950 font-medium' : 'text-blue-950/50'}>
                                         {periodo?.from ? (
                                             periodo.to ? (
-                                                // Exibe "DD/MM/AAAA - DD/MM/AAAA" quando início e fim foram escolhidos
                                                 `${format(periodo.from, 'dd/MM/yyyy', { locale: ptBR })} - ${format(periodo.to, 'dd/MM/yyyy', { locale: ptBR })}`
                                             ) : (
-                                                // Exibe apenas a data inicial enquanto o usuário escolhe a data final
                                                 format(periodo.from, 'dd/MM/yyyy', { locale: ptBR })
                                             )
                                         ) : (
@@ -125,28 +114,25 @@ export default function CriarVagaPage() {
                                     <CalendarIcon className='w-5 h-5 text-blue-950 shrink-0' />
                                 </PopoverTrigger>
 
-                                {/* Janela flutuante que exibe o calendário estilizado com as cores do projeto */}
                                 <PopoverContent align='start' className='w-auto p-3 bg-white border-2 border-blue-950 rounded-lg shadow-lg'>
                                     <Calendar
-                                        mode='range' // Permite selecionar intervalo (data de abertura e fechamento)
+                                        mode='range'
                                         selected={periodo}
                                         onSelect={setPeriodo}
-                                        numberOfMonths={2} // Mostra 2 meses lado a lado para facilitar a escolha do período
-                                        locale={ptBR} // Deixa os meses e dias da semana em português
+                                        numberOfMonths={2}
+                                        locale={ptBR}
                                         className='font-(family-name:--font-jost) text-blue-950'
                                     />
                                 </PopoverContent>
                             </Popover>
                         </div>
 
-                        {/* Campo: Setor usando Select customizado do Base UI */}
                         <div className='flex flex-col'>
                             <label className='label'>Idioma</label>
                             <SelectRoot defaultValue=''>
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Idioma...' />
                                 </SelectTrigger>
-
                                 <SelectPortal>
                                     <SelectPositioner>
                                         <SelectPopup>
@@ -167,7 +153,6 @@ export default function CriarVagaPage() {
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione o nível de experiência...' />
                                 </SelectTrigger>
-
                                 <SelectPortal>
                                     <SelectPositioner>
                                         <SelectPopup>
@@ -182,13 +167,13 @@ export default function CriarVagaPage() {
                                 </SelectPortal>
                             </SelectRoot>
                         </div>
+
                         <div className='flex flex-col'>
                             <label className='label'>Modelo de trabalho</label>
                             <SelectRoot defaultValue=''>
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione o modelo de trabalho...' />
                                 </SelectTrigger>
-
                                 <SelectPortal>
                                     <SelectPositioner>
                                         <SelectPopup>
@@ -200,13 +185,13 @@ export default function CriarVagaPage() {
                                 </SelectPortal>
                             </SelectRoot>
                         </div>
+
                         <div className='flex flex-col'>
                             <label className='label'>Prioridade</label>
                             <SelectRoot defaultValue=''>
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione a prioridade...' />
                                 </SelectTrigger>
-
                                 <SelectPortal>
                                     <SelectPositioner>
                                         <SelectPopup>
@@ -225,7 +210,6 @@ export default function CriarVagaPage() {
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione o local...' />
                                 </SelectTrigger>
-
                                 <SelectPortal>
                                     <SelectPositioner>
                                         <SelectPopup>
@@ -244,7 +228,6 @@ export default function CriarVagaPage() {
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione a escala de trabalho...' />
                                 </SelectTrigger>
-
                                 <SelectPortal>
                                     <SelectPositioner>
                                         <SelectPopup>
@@ -256,13 +239,13 @@ export default function CriarVagaPage() {
                                 </SelectPortal>
                             </SelectRoot>
                         </div>
+
                         <div className='flex flex-col'>
                             <label className='label'>Tipo da vaga</label>
                             <SelectRoot defaultValue=''>
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione o tipo de vaga...' />
                                 </SelectTrigger>
-
                                 <SelectPortal>
                                     <SelectPositioner>
                                         <SelectPopup>
@@ -274,13 +257,13 @@ export default function CriarVagaPage() {
                                 </SelectPortal>
                             </SelectRoot>
                         </div>
+
                         <div className='flex flex-col'>
                             <label className='label'>Setor</label>
                             <SelectRoot defaultValue=''>
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione o setor...' />
                                 </SelectTrigger>
-
                                 <SelectPortal>
                                     <SelectPositioner>
                                         <SelectPopup>
@@ -292,13 +275,13 @@ export default function CriarVagaPage() {
                                 </SelectPortal>
                             </SelectRoot>
                         </div>
+
                         <div className='flex flex-col'>
                             <label className='label'>Responsável por setor</label>
                             <SelectRoot defaultValue=''>
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione o responsável setor...' />
                                 </SelectTrigger>
-
                                 <SelectPortal>
                                     <SelectPositioner>
                                         <SelectPopup>
@@ -310,13 +293,13 @@ export default function CriarVagaPage() {
                                 </SelectPortal>
                             </SelectRoot>
                         </div>
+
                         <div className='flex flex-col'>
                             <label className='label'>Regime contratual</label>
                             <SelectRoot defaultValue=''>
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione o regime contratual...' />
                                 </SelectTrigger>
-
                                 <SelectPortal>
                                     <SelectPositioner>
                                         <SelectPopup>
@@ -331,11 +314,10 @@ export default function CriarVagaPage() {
                                     </SelectPositioner>
                                 </SelectPortal>
                             </SelectRoot>
-
                         </div>
                     </div>
-                    <div className='flex flex-col justify-around'>
 
+                    <div className='flex flex-col justify-around'>
                         <h2 className='subtituloCriarVaga'>Adicionar competência</h2>
                         <div className='grid grid-cols-1 md:grid-cols-3 gap-8'>
                             <input
@@ -347,7 +329,6 @@ export default function CriarVagaPage() {
                                 <SelectTrigger className='h-10 w-full'>
                                     <SelectValue placeholder='Selecione o nível da competência...' />
                                 </SelectTrigger>
-
                                 <SelectPortal>
                                     <SelectPositioner>
                                         <SelectPopup>
@@ -437,7 +418,6 @@ export default function CriarVagaPage() {
                             </span>
                         </div>
                     </div>
-
                 </div>
             </section>
             <div className='flex justify-end my-6 mb-15 mr-38'>
@@ -458,6 +438,7 @@ export default function CriarVagaPage() {
             <ModalQuestionario
                 aberto={modalQuestionarioAberto}
                 onClose={() => setModalQuestionarioAberto(false)}
+                questoes={questoes}
                 onAprovar={handleAprovarQuestionario}
             />
         </main>

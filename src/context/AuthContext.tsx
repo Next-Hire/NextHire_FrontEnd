@@ -19,8 +19,8 @@ export interface UsuarioPayload {
   "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"?: string
   "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"?: string
   "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress"?: string
-  "http://schemas.microsoft.com/ws/2008/06/identity/claims/role"?: string | "candidato"
-  empresaId?: number
+  "http://schemas.microsoft.com/ws/2008/06/identity/claims/role"?: string
+  empresaId?: number | string
   nameidentifier?: string
   usuarioID?: string
   usuarioId?: string
@@ -49,6 +49,20 @@ export interface AuthContextData {
 }
 
 const AuthContext = createContext<AuthContextData>({} as AuthContextData)
+
+export function obterRotaPorCargo(tipoUsuario?: string): string {
+  const cargo = (tipoUsuario ?? "").toLowerCase()
+
+  if (cargo === "gestor" || cargo === "analistarh" || cargo === "adm") {
+    return "/homeFuncionario"
+  }
+
+  if (cargo === "candidato") {
+    return "/homeCandidato"
+  }
+
+  return "/login"
+}
 
 export function decodificarToken(token: string) {
   try {
@@ -100,8 +114,6 @@ async function buscarDadosComplementares(emailUsuario: string) {
   }
 }
 
-
-
 function montarUsuario(
   decodificado: ReturnType<typeof decodificarToken>,
   dadosAPI?: Partial<UsuarioGET> | null,
@@ -113,7 +125,8 @@ function montarUsuario(
     email: dadosAPI?.email || decodificado?.email || emailFallback,
     primeiroAcesso: dadosAPI?.primeiroAcesso ?? false,
     statusUsuario: dadosAPI?.statusUsuario ?? true,
-    tipoUsuario: (dadosAPI?.tipoUsuario || decodificado?.tipoUsuario || "").toLowerCase(),
+    // Prioriza a role do JWT ("analistarh", "gestor", "adm", "candidato")
+    tipoUsuario: (decodificado?.tipoUsuario || dadosAPI?.tipoUsuario || "").toLowerCase(),
     empresaId: decodificado?.empresaId ?? null,
   }
 }
@@ -204,14 +217,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setEmail("")
       setSenha("")
-      console.log(`èh?: ${usuarioEncontrado.empresaId}`)
-      toast.success("Bem vindo ao sistema " + usuarioEncontrado.nome)
-      setTimeout(() => {
-        if(usuarioEncontrado.tipoUsuario == 'gestor' || 'analista'.toLowerCase())
-          router.replace("/home")
 
-        if(usuarioEncontrado.tipoUsuario == 'candidato'.toLowerCase())
-          router.replace("/homeCandidato")
+      toast.success("Bem vindo ao sistema " + usuarioEncontrado.nome)
+
+      const rotaDestino = obterRotaPorCargo(usuarioEncontrado.tipoUsuario)
+      setTimeout(() => {
+        router.replace(rotaDestino)
       }, 2000)
     } catch (error: any) {
       const status = error?.response?.status
@@ -237,7 +248,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         throw new Error("Token inválido")
       }
 
-      // Salva o token na mesma chave usada pelo interceptor do axios.
       await secureLocalStorage.setItem(token_key, tokenRecode)
       setToken(tokenRecode)
 
@@ -247,10 +257,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUsuario(usuarioEncontrado)
       authService.salvarUsuario(usuarioEncontrado)
 
-      console.log(usuarioEncontrado.empresaId)
-
       toast.success("Bem vindo ao sistema " + usuarioEncontrado.nome)
-      router.replace("/home")
+      router.replace(obterRotaPorCargo(usuarioEncontrado.tipoUsuario))
     } catch (error) {
       console.error("Erro ao autenticar com token:", error)
       toast.error("Falha ao processar login.")
@@ -259,8 +267,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false)
     }
   }
-
- 
 
   function logout() {
     authService.logout()

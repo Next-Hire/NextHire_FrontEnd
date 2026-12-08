@@ -6,7 +6,7 @@ import { curriculoService } from "@/service/curriculoService";
 import {
   
   ContatoDTO,
-  FormacaoAcademicaItemDTO,
+  FormacaoAcademicaDTO,
   IdiomaItemDTO,
   InformacaoCandidatoDTO,
   InformacaoCandidatoPUT,
@@ -23,9 +23,9 @@ export function useCurriculoB2() {
   const [dataNascimento, setDataNascimento] = useState<Date | undefined>();
   const [resumo, setResumo] = useState<string>("");
   const [telefone, setTelefone] = useState<string>("");
-  const [contato, setContato] = useState<ContatoDTO | null>(null);
+  const [contato, setContato] = useState<ContatoDTO[]>();
   const [endereco, setEndereco] = useState<string>("");
-  const [formacaoAcademica, setFormacaoAcademica] = useState<FormacaoAcademicaItemDTO[]>([]);
+  const [formacaoAcademica, setFormacaoAcademica] = useState<FormacaoAcademicaDTO[]>([]);
   const [idioma, setIdioma] = useState<IdiomaItemDTO[]>([]);
   const [situacaoProfissional, setSituacaoProfissional] = useState<estadoProfissional>("desempregado");
   const [habilidades, setHabilidades] = useState<string[]>([]);
@@ -47,9 +47,16 @@ export function useCurriculoB2() {
       if (response.dataNascimento) {
         setDataNascimento(new Date(`${response.dataNascimento}T00:00:00`));
       }
+
+      const contatosNormalizados = Array.isArray(response.contato)
+  ? response.contato
+  : response.contato
+  ? [response.contato]
+  : [];
+
+      setContato(contatosNormalizados);
       setResumo(response.resumo ?? "");
       setTelefone(response.telefone ?? "");
-      setContato(response.contato ?? null);
       setEndereco(response.endereco ?? "");
       setFormacaoAcademica(response.formacaoAcademica ?? []);
       setIdioma(response.idioma ?? []);

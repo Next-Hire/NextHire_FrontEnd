@@ -1,4 +1,4 @@
-@reference "../globals.css";
+@reference "../../globals.css";
 
 .containerEditarPerfilMain {
     @apply flex py-8 justify-center min-h-[88vh];

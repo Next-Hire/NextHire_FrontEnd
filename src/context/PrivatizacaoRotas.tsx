@@ -8,7 +8,6 @@ import { toast } from 'sonner';
 import { processoSeletivoService } from '@/service/processoSeletivoService';
 import { vagaService } from '@/service/vagaService';
 
-export type TipoCargo = 'gestor' | 'analista' | 'candidato';
 
 interface RotaPrivadaProps {
   children: ReactNode;
@@ -16,12 +15,20 @@ interface RotaPrivadaProps {
   validarEmpresa?: boolean;
 }
 
+export type TipoCargo = 'gestor' | 'analistarh' | 'adm' | 'candidato';
+
 function obterRotaInicialPorCargo(cargo: string): string {
-  if (cargo === 'gestor' || cargo === 'analista') {
+  const cargoNormalizado = cargo.toLowerCase();
+
+  if (
+    cargoNormalizado === 'gestor' ||
+    cargoNormalizado === 'analistarh' ||
+    cargoNormalizado === 'adm'
+  ) {
     return '/homeFuncionario';
   }
-  if (cargo === 'candidato') {
-    return '/home';
+  if (cargoNormalizado === 'candidato') {
+    return '/homeCandidato';
   }
   return '/login';
 }
@@ -38,7 +45,7 @@ export function RotaPrivada({
 
   const [urlValidada, setUrlValidada] = useState<string | null>(null);
 
-  const cargoUsuario = (usuario?.tipoUsuario?.toLowerCase() ?? '') as TipoCargo;
+  const cargoUsuario = usuario?.tipoUsuario?.toLowerCase() ?? '';
   const temPermissaoCargo = cargosPermitidos
     .map((c) => c.toLowerCase())
     .includes(cargoUsuario);
@@ -97,7 +104,6 @@ export function RotaPrivada({
         }
 
         if (vagaId) {
-          // Ajuste para o nome exato do método GET por ID no seu vagaService.ts
           const vaga = await vagaService.buscarPorId(vagaId);
           pertenceAEmpresa =
             Number(vaga?.empresaId) === Number(usuario.empresaId);

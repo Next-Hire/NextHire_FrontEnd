@@ -8,7 +8,7 @@ export default function PrivateEmpresaLayout({
   children: ReactNode;
 }) {
   return (
-    <RotaPrivada cargosPermitidos={['gestor', 'analista']} validarEmpresa={true}>
+    <RotaPrivada cargosPermitidos={['gestor', 'analista', 'adm']} validarEmpresa={true}>
       {children}
     </RotaPrivada>
   );

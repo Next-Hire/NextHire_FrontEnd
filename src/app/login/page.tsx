@@ -1,16 +1,19 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import GhostFibers from '@/components/reactbits/GhostFibers';
 import './login.css';
 import Image from 'next/image';
 import Reveal from '@/components/Reveal';
 import { useAuth } from '@/context/AuthContext';
 import Link from 'next/link';
-import { Eye, EyeOff } from 'lucide-react';
+import { Building2, Eye, EyeOff, X } from 'lucide-react';
 
 export default function LoginPage() {
+    const router = useRouter();
     const [mostrarSenha, setMostrarSenha] = useState(false);
+    const [modalAdmAberto, setModalAdmAberto] = useState(false);
 
     const {
         email,
@@ -23,9 +26,25 @@ export default function LoginPage() {
         usuario,
     } = useAuth();
 
+    useEffect(() => {
+        if (usuario?.tipoUsuario?.toLowerCase() === 'adm') {
+            setModalAdmAberto(true);
+        }
+    }, [usuario]);
+
     function realizarLogin(e: React.FormEvent) {
         e.preventDefault();
         handleLogin();
+    }
+
+    function handleConfirmarCadastroEmpresa() {
+        setModalAdmAberto(false);
+        router.push('/empresa');
+    }
+
+    function handleRecusarCadastroEmpresa() {
+        setModalAdmAberto(false);
+        router.push('/home');
     }
 
     return (
@@ -161,6 +180,57 @@ export default function LoginPage() {
                     </div>
                 </Reveal>
             </aside>
+
+            {/* Modal de configuração inicial para Administrador */}
+            {modalAdmAberto && (
+                <div
+                    className='fixed inset-0 z-50 flex items-center justify-center bg-blue-950/40 backdrop-blur-[3px] p-4'
+                    onClick={handleRecusarCadastroEmpresa}
+                >
+                    <div
+                        className='card w-full max-w-md p-6 sm:p-8 flex flex-col gap-5 bg-white rounded-2xl border border-blue-950/15 shadow-xl'
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className='relative flex items-center justify-center'>
+                            <div className='flex h-12 w-12 items-center justify-center rounded-full bg-blue-950/10 text-blue-950'>
+                                <Building2 size={24} />
+                            </div>
+                            <button
+                                type='button'
+                                onClick={handleRecusarCadastroEmpresa}
+                                aria-label='Fechar modal'
+                                className='absolute right-0 top-0 text-blue-950/70 hover:text-blue-950 cursor-pointer'
+                            >
+                                <X className='w-5 h-5' />
+                            </button>
+                        </div>
+
+                        <div className='flex flex-col gap-2 text-center'>
+                            <h3 className='titulo text-2xl'>Configuração da Empresa</h3>
+                            <p className='font-(family-name:--font-jost) text-base text-blue-950/80 leading-relaxed'>
+                                Você gostaria de cadastrar as empresas, setores e áreas agora?
+                            </p>
+                        </div>
+
+                        <div className='flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-2'>
+                            <button
+                                type='button'
+                                onClick={handleRecusarCadastroEmpresa}
+                                className='botaoClaro w-full sm:w-auto cursor-pointer'
+                            >
+                                Agora não
+                            </button>
+                            <button
+                                type='button'
+                                onClick={handleConfirmarCadastroEmpresa}
+                                className='botaoEscuro w-full sm:w-auto cursor-pointer'
+                            >
+                                Sim, cadastrar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </main>
     );
 }

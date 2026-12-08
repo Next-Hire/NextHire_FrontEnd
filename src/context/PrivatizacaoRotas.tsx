@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import { processoSeletivoService } from '@/service/processoSeletivoService';
 import { vagaService } from '@/service/vagaService';
 
-export type TipoCargo = 'gestor' | 'analista' | 'candidato';
+export type TipoCargo = 'gestor' | 'analista' | 'candidato' | 'adm';
 
 interface RotaPrivadaProps {
   children: ReactNode;
@@ -17,7 +17,7 @@ interface RotaPrivadaProps {
 }
 
 function obterRotaInicialPorCargo(cargo: string): string {
-  if (cargo === 'gestor' || cargo === 'analista') {
+  if (cargo === 'gestor' || cargo === 'analista' || cargo === 'adm') {
     return '/homeFuncionario';
   }
   if (cargo === 'candidato') {

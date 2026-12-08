@@ -4,7 +4,7 @@ import HeaderCandidato from "@/components/headerCandidato/headerCandidato";
 import './perfil.css';
 import { ArrowDownToLine, FileText, UserRound } from 'lucide-react';
 import { useRouter } from "next/navigation";
-import { usePerfilCandidato } from "@/hooks/usePerfilCandidato";
+import { usePerfilAWS } from "@/hooks/useCurriculoAWSService";
 
 function formatarData(data?: string) {
     if (!data) return 'Não informado';
@@ -15,7 +15,16 @@ function formatarData(data?: string) {
 
 export default function PerfilPage() {
     const router = useRouter();
-    const { usuario, informacaoCandidato, possuiCurriculo, carregando, erro } = usePerfilCandidato();
+    const {
+        usuario,
+        informacaoCandidato,
+        possuiCurriculo,
+        nomeArquivoCurriculo,
+        baixandoCurriculo,
+        baixarCurriculo,
+        carregando,
+        erro,
+    } = usePerfilAWS();
 
     const nome = usuario?.nome ?? 'Candidato';
     const email = usuario?.email ?? '';
@@ -143,15 +152,24 @@ export default function PerfilPage() {
                                 <div className="flex flex-col gap-2">
                                     <p className="info">Currículo</p>
                                     {possuiCurriculo ? (
-                                        <div className="uploadCurriculo">
+                                        <button
+                                            type="button"
+                                            onClick={baixarCurriculo}
+                                            disabled={baixandoCurriculo}
+                                            className="uploadCurriculo cursor-pointer disabled:opacity-60"
+                                        >
                                             <div className="flex items-center gap-3 min-w-0">
                                                 <div className="bordaIcon">
                                                     <FileText color="#ffffff" size={22} />
                                                 </div>
-                                                <p className="truncate">Currículo cadastrado</p>
+                                                <p className="truncate">
+                                                    {baixandoCurriculo
+                                                        ? 'Gerando link da AWS...'
+                                                        : nomeArquivoCurriculo || 'Currículo cadastrado'}
+                                                </p>
                                             </div>
                                             <ArrowDownToLine color="#162456" size={20} className="shrink-0" />
-                                        </div>
+                                        </button>
                                     ) : (
                                         <p className="font-(family-name:--font-jost) text-lg text-gray-500">Nenhum currículo enviado</p>
                                     )}

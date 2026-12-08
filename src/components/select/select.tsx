@@ -5,18 +5,18 @@ import { Check, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 // --- Container principal do select personalizado ---
-export function SelectRoot<
-	Value = string,
-	Multiple extends boolean | undefined = false,
->(props: Select.Root.Props<Value, Multiple>) {
-	return <Select.Root data-slot='select-root' {...props} />;
+// Genérico para aceitar tanto seleção única (padrão) quanto `multiple` com a tipagem correta.
+export function SelectRoot<Value = string, Multiple extends boolean | undefined = false>(
+    props: Select.Root.Props<Value, Multiple>,
+) {
+    return <Select.Root data-slot='select-root' {...props} />;
 }
 // --- Trigger (campo visível que abre o dropdown) ---
 export function SelectTrigger({
-    className,
-    children,
-    ...props
-}: Select.Trigger.Props) {
+                                  className,
+                                  children,
+                                  ...props
+                              }: Select.Trigger.Props) {
     return (
         <Select.Trigger
             data-slot='select-trigger'

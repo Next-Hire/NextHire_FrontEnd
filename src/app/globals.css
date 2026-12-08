@@ -11,10 +11,14 @@
 
 @layer base {
   * {
-    @apply m-0 p-0 box-border;
+    @apply m-0 p-0 box-border border-border outline-ring/50;
   }
 
   body {
+    @apply font-sans bg-background text-foreground;
+  }
+
+  html {
     @apply font-sans;
   }
 }
@@ -63,8 +67,6 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
@@ -95,6 +97,8 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
 }
 
 .dark {
@@ -150,7 +154,7 @@
 }
 
 .titulo {
-  @apply text-4xl font-bold text-blue-950 font-(family-name:--font-instrument-sans) text-shadow-sm place-self-start;
+  @apply text-4xl font-bold text-blue-950 font-(family-name:--font-instrument-sans) text-shadow-sm;
 }
 
 .inputFiltro {
@@ -158,7 +162,7 @@
 }
 
 .input {
-  @apply border-2 border-blue-950 rounded-md h-10 w-full bg-white px-4 text-blue-950 font-(family-name:--font-jost) outline-none;
+  @apply border-2 border-blue-950 rounded-md h-10 bg-white px-4 text-blue-950 font-(family-name:--font-jost) outline-none;
 }
 
 .input::placeholder {
@@ -166,16 +170,17 @@
 }
 
 .botaoEscuro {
-  @apply flex flex-row justify-center items-center bg-blue-950 rounded-md text-white px-6 py-1 w-auto gap-2 h-10 font-(family-name:--font-instrument-sans) font-semibold shadow-md cursor-pointer hover:animate-pulse;
+  @apply flex flex-row justify-center items-center bg-blue-950 rounded-md text-white px-6 py-1 gap-2 h-10 font-(family-name:--font-instrument-sans) font-semibold shadow-md cursor-pointer hover:animate-pulse;
 }
 
 .botaoClaro {
-  @apply flex flex-row justify-center items-center w-auto h-auto h-10 gap-2 font-(family-name:--font-instrument-sans) text-blue-950 font-semibold border-2 rounded-lg px-6 py-1 border-blue-950 text-shadow-sm hover:animate-pulse;
+  @apply flex flex-row justify-center items-center h-10 gap-2 cursor-pointer shadow-sm font-(family-name:--font-instrument-sans) text-blue-950 font-semibold border-2 rounded-lg px-6 py-1 border-blue-950 text-shadow-sm hover:animate-pulse;
 }
 
 .label {
   @apply font-(family-name:--font-instrument-sans) text-base font-semibold text-blue-950 mb-1;
 }
-.layoutGuide {
+
+.layoutGuide{
   @apply flex flex-col w-4/5 gap-6;
 }

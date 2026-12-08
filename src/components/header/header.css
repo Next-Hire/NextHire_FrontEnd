@@ -1,4 +1,4 @@
-@reference "../../app/globals.css";
+/* @reference "../../app/globals.css";
 
 .headerContainer {
     @apply flex justify-center bg-blue-950 min-h-16 h-[10vh];
@@ -19,4 +19,4 @@
 
 .sobreposicaoPerfilRH {
     @apply fixed inset-0 z-50 flex items-center justify-end bg-blue-950/40 backdrop-blur-[3px] overflow-hidden transition-all duration-400 ease-out;
-}
+} */

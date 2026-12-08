@@ -85,7 +85,7 @@ const ehCandidato = isCandidato ?? usuario?.empresaId == null;
                             <p className="font-(family-name:--font-jost) text-xl font-medium">{usuario?.telefone || "(00) 00000-0000"}</p>
                         </div> */}
                     </div>
-                    <Link className="text-blue-950 font-bold font-(family-name:--font-jost) flex flex-row items-center gap-4 underline text-xl cursor-pointer transition-colors duration-200 hover:text-blue-700" href="/alterar-senha">Alterar senha<ArrowRight /></Link>
+                    <Link className="text-blue-950 font-bold font-(family-name:--font-jost) flex flex-row items-center gap-4 underline text-xl cursor-pointer transition-colors duration-200 hover:text-blue-700" href="/enviar-email">Alterar senha<ArrowRight /></Link>
                     <button className="text-blue-950 font-bold font-(family-name:--font-jost) flex flex-row items-center gap-4 underline text-xl cursor-pointer transition-colors duration-200 hover:text-blue-700"  onClick={logout}>Sair<ArrowRight /></button>
                 </aside>
 

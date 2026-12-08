@@ -1,17 +1,19 @@
 'use client';
 
+import { useState } from 'react';
 import GhostFibers from '@/components/reactbits/GhostFibers';
 import './enviarEmail.css';
 import Reveal from '@/components/Reveal';
-import { useRouter } from 'next/navigation';
+import { useRecuperacaoSenha } from '@/hooks/useRecuperacaoSenha';
 
 export default function EnviarEmailPage() {
-    const router = useRouter();
+    const [email, setEmail] = useState('');
+    const { solicitarCodigo, loading } = useRecuperacaoSenha();
 
-    const irParaAlterarSenha = () => {
-        router.push('/alterar-senha');
-    }
-
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        await solicitarCodigo(email);
+    };
 
     return (
         <main className='alterarSenhaPage'>
@@ -61,7 +63,7 @@ export default function EnviarEmailPage() {
                         </p>
                     </div>
 
-                    <form className='formularioEnviarEmail'>
+                    <form className='formularioEnviarEmail' onSubmit={handleSubmit}>
                         <div className='campoEmail'>
                             <label className='label text-base sm:text-lg' htmlFor='email'>Email:</label>
                             <div className='relative flex items-center w-full'>
@@ -70,13 +72,18 @@ export default function EnviarEmailPage() {
                                     type='email'
                                     id='email'
                                     name='email'
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
                                     placeholder='Digite o email utilizado'
+                                    disabled={loading}
                                     required
                                 />
                             </div>
                         </div>
                         <div className='acoesFormulario'>
-                            <button className='botaoEscuro' type='submit' onClick={irParaAlterarSenha}>Enviar código</button>
+                            <button className='botaoEscuro' type='submit' disabled={loading}>
+                                {loading ? 'Enviando...' : 'Enviar código'}
+                            </button>
                         </div>
                     </form>
                 </Reveal>

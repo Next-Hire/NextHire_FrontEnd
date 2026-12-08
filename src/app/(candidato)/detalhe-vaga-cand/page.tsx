@@ -1,4 +1,4 @@
-import Header from "@/components/headerCandidato/headerCandidato"
+import Header from "@/components/headerCandidato/headerCandidato";
 import { DoorOpen, DoorClosed } from 'lucide-react';
 import './detalheVaga.css';
 

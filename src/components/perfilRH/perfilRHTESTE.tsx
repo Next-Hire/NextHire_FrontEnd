@@ -90,7 +90,7 @@ export default function PerfilRhTeste({ isCandidato }: propsPerfil) {
           <div className="flex flex-col gap-4 pt-4 border-t border-blue-950/15">
             <Link
               className="text-blue-950 font-bold font-(family-name:--font-jost) flex flex-row items-center gap-3 underline text-xl cursor-pointer transition-colors duration-200 hover:text-blue-700 w-fit"
-              href="/alterar-senha"
+              href="/enviar-email"
             >
               Alterar senha
               <ArrowRight className="w-5 h-5" />

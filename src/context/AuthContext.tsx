@@ -207,8 +207,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       console.log(`èh?: ${usuarioEncontrado.empresaId}`)
       toast.success("Bem vindo ao sistema " + usuarioEncontrado.nome)
       setTimeout(() => {
-        router.replace("/home")
-      }, 3000)
+        if(usuarioEncontrado.tipoUsuario == 'gestor' || 'analista'.toLowerCase())
+          router.replace("/home")
+
+        if(usuarioEncontrado.tipoUsuario == 'candidato'.toLowerCase())
+          router.replace("/homeCandidato")
+      }, 2000)
     } catch (error: any) {
       const status = error?.response?.status
       if (status === 400 || status === 401 || status === 404) {

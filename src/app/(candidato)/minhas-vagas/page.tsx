@@ -1,6 +1,6 @@
 
 import Header from '@/components/header/header';
-import ListaVaga from '@/components/listaVaga/listaVaga';
+import ListaVaga from '@/components/listaVagaCandidato/listaVaga';
 import Reveal from '@/components/Reveal';
 import { Undo2 } from 'lucide-react';
 import './minhasVagas.css';

@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import LightRays from '@/components/reactbits/LightRays';
 import './home.css';
-import Header from '@/components/header/header';
+import Header from "@/components/headerCandidato/headerCandidato";
+
 import { Rocket, SlidersHorizontal, UserRoundCheck } from 'lucide-react';
 import CardVaga from '@/components/cardVaga/cardVaga';
 import Reveal from '@/components/Reveal';

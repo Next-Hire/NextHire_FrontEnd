@@ -3,21 +3,27 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { useAuth } from "@/context/AuthContext"; // Ajuste o caminho conforme seu projeto
+import { useAuth } from "@/context/AuthContext";
+import { informacaoCandidatoService } from "@/service/infoCandidatoService";
 import {
- 
-  informacaoCandidatoService,
-} from "@/service/infoCandidatoService";
-
-import { FormacaoAcademicaDTO, IdiomaDTO, ContatoDTO, SituacaoProfissional, AtualizarInformacaoCandidatoDTO, AdicionarInformacaoCandidatoDTO,InformacaoCandidatoResponseDTO  } from "@/@types/infoCandidatoTypes";
-
-
+  FormacaoAcademicaDTO,
+  IdiomaDTO,
+  ContatoDTO,
+  AtualizarInformacaoCandidatoDTO,
+  InformacaoCandidatoResponseDTO,
+} from "@/@types/infoCandidatoTypes";
 import { curriculoService } from "@/service/curriculoService";
 import { CandidatoPATCH, usuarioService } from "@/service/usuarioService";
-import { MESES_MAP, PerfilFormState, FORMACAO_VAZIA, ESTADO_INICIAL, FormacaoItem } from "@/@types/curriculoTypes";
+import {
+  MESES_MAP,
+  PerfilFormState,
+  FORMACAO_VAZIA,
+  ESTADO_INICIAL,
+  FormacaoItem,
+} from "@/@types/curriculoTypes";
 
- 
- 
+const DATA_VAZIA_SENTINELA = "1900-01-01";
+
 function paraInputDate(valor?: string): string {
   if (!valor) return "";
   const limpo = valor.trim();
@@ -67,7 +73,8 @@ function dtoParaFormState(
     nomeCompleto: nomeUsuario,
     email: emailUsuario,
     telefone: dto.telefone || "",
-    dataNascimento: dto.dataNascimento === "1900-01-01" ? "" : dto.dataNascimento || "",
+    dataNascimento:
+      dto.dataNascimento === DATA_VAZIA_SENTINELA ? "" : dto.dataNascimento || "",
     localidade: dto.endereco || "",
     situacaoProfissional: dto.situacaoProfissional || "desempregado",
     idioma: idiomasTexto,
@@ -107,10 +114,16 @@ function formStateParaDto(form: PerfilFormState): AtualizarInformacaoCandidatoDT
       return { tipo: "Link", valor: linha };
     });
 
-  // Garante que o e-mail salvo em contato acompanhe o e-mail atual do formulário
   if (form.email.trim()) {
-    const contatosSemEmail = contatos.filter((c) => c.tipo.toLowerCase() !== "email");
-    contatos.splice(0, contatos.length, { tipo: "Email", valor: form.email.trim() }, ...contatosSemEmail);
+    const contatosSemEmail = contatos.filter(
+      (c) => c.tipo.toLowerCase() !== "email"
+    );
+    contatos.splice(
+      0,
+      contatos.length,
+      { tipo: "Email", valor: form.email.trim() },
+      ...contatosSemEmail
+    );
   }
 
   const formacaoAcademica: FormacaoAcademicaDTO[] = form.formacoes.map((f) => ({
@@ -123,7 +136,7 @@ function formStateParaDto(form: PerfilFormState): AtualizarInformacaoCandidatoDT
   }));
 
   return {
-    dataNascimento: form.dataNascimento,
+    dataNascimento: form.dataNascimento || DATA_VAZIA_SENTINELA,
     telefone: form.telefone.trim(),
     resumo: form.resumoProfissional.trim(),
     endereco: form.localidade.trim() || null,
@@ -133,6 +146,19 @@ function formStateParaDto(form: PerfilFormState): AtualizarInformacaoCandidatoDT
     contato: contatos.length > 0 ? contatos : null,
     habilidade: form.habilidades,
   };
+}
+
+function temAlgumCampoPreenchido(form: PerfilFormState): boolean {
+  return Boolean(
+    form.telefone.trim() ||
+      form.dataNascimento ||
+      form.localidade.trim() ||
+      form.idioma.trim() ||
+      form.resumoProfissional.trim() ||
+      form.contato.trim() ||
+      form.formacoes.length > 0 ||
+      form.habilidades.length > 0
+  );
 }
 
 export function useEditarPerfil() {
@@ -259,42 +285,18 @@ export function useEditarPerfil() {
       return;
     }
 
-    if (!formData.nomeCompleto.trim()) {
-      toast.error("Informe o nome.");
-      return;
-    }
-
-    if (!formData.email.trim()) {
-      toast.error("Informe o e-mail.");
-      return;
-    }
-
-    if (!formData.dataNascimento) {
-      toast.error("Informe a data de nascimento.");
-      return;
-    }
-
-    if (!formData.telefone.trim()) {
-      toast.error("Informe o telefone.");
-      return;
-    }
-
-    if (!formData.resumoProfissional.trim()) {
-      toast.error("Informe o resumo profissional.");
-      return;
-    }
-
     try {
       setSalvando(true);
 
-      // 1. Verifica se nome ou email foram alterados em relação ao AuthContext
+      // 1. Atualiza nome/email na tabela Usuario apenas se foram preenchidos e alterados
       const nomeAtual = formData.nomeCompleto.trim();
       const emailAtual = formData.email.trim();
       const nomeOriginal = (usuario.nome || "").trim();
       const emailOriginal = (usuario.email || "").trim();
 
-      const nomeAlterado = nomeAtual !== nomeOriginal;
-      const emailAlterado = emailAtual.toLowerCase() !== emailOriginal.toLowerCase();
+      const nomeAlterado = Boolean(nomeAtual) && nomeAtual !== nomeOriginal;
+      const emailAlterado =
+        Boolean(emailAtual) && emailAtual.toLowerCase() !== emailOriginal.toLowerCase();
 
       if (nomeAlterado || emailAlterado) {
         const dadosPatch: CandidatoPATCH = {};
@@ -305,19 +307,61 @@ export function useEditarPerfil() {
         atualizarEstadoUsuario(dadosPatch);
       }
 
-      // 2. Se anexou um PDF novo, envia antes para extração e sincronização
+      const manualDto = formStateParaDto(formData);
+
+      // 2. Se anexou um currículo em PDF, envia e sincroniza primeiro
       if (arquivoPdf) {
         await curriculoService.enviarCurriculoArquivo(usuario.usuarioId, arquivoPdf);
-      }
 
-      // 3. Atualiza (ou cria) os dados de informacao_candidato
-      const payload = formStateParaDto(formData);
+        // Busca os dados recém-extraídos do currículo para não sobrescrevê-los com campos vazios
+        const dadosCurriculo = await informacaoCandidatoService.buscarPorCandidato(
+          usuario.usuarioId
+        );
+        setInfoCandidatoId(dadosCurriculo.infoCandidatoId);
 
-      if (infoCandidatoId) {
-        await informacaoCandidatoService.atualizar(infoCandidatoId, payload);
-      } else {
+        // Se o usuário também preencheu algum campo manualmente, mescla por cima do currículo
+        if (temAlgumCampoPreenchido(formData)) {
+          const payloadMesclado: AtualizarInformacaoCandidatoDTO = {
+            dataNascimento:
+              formData.dataNascimento ||
+              dadosCurriculo.dataNascimento ||
+              DATA_VAZIA_SENTINELA,
+            telefone: formData.telefone.trim() || dadosCurriculo.telefone || "",
+            resumo:
+              formData.resumoProfissional.trim() || dadosCurriculo.resumo || "",
+            endereco:
+              formData.localidade.trim() || dadosCurriculo.endereco || null,
+            situacaoProfissional:
+              formData.situacaoProfissional || dadosCurriculo.situacaoProfissional,
+            formacaoAcademica:
+              manualDto.formacaoAcademica.length > 0
+                ? manualDto.formacaoAcademica
+                : dadosCurriculo.formacaoAcademica,
+            idioma:
+              manualDto.idioma.length > 0
+                ? manualDto.idioma
+                : dadosCurriculo.idioma,
+            contato: formData.contato.trim()
+              ? manualDto.contato
+              : dadosCurriculo.contato,
+            habilidade:
+              formData.habilidades.length > 0
+                ? formData.habilidades
+                : dadosCurriculo.habilidade,
+          };
+
+          await informacaoCandidatoService.atualizar(
+            dadosCurriculo.infoCandidatoId,
+            payloadMesclado
+          );
+        }
+      } else if (infoCandidatoId) {
+        // 3a. Atualiza o registro existente mantendo os valores preenchidos (ou vazios)
+        await informacaoCandidatoService.atualizar(infoCandidatoId, manualDto);
+      } else if (temAlgumCampoPreenchido(formData)) {
+        // 3b. Cria um novo registro mesmo que apenas 1 campo tenha sido preenchido
         const criado = await informacaoCandidatoService.adicionar({
-          ...payload,
+          ...manualDto,
           candidatoId: usuario.usuarioId,
         });
         setInfoCandidatoId(criado.infoCandidatoId);

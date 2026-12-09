@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { format } from "date-fns";
-import { Plus, X } from "lucide-react";
+import { ptBR } from "date-fns/locale";
+import { CalendarIcon, Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import {
   CriarEntrevistaDTO,
@@ -11,6 +12,12 @@ import {
 } from "@/@types/entrevistaTypes";
 import { candidatoGET } from "@/service/usuarioService";
 import { lerProcessoSeletivoDTO } from "@/@types/processoTypes";
+import { Calendar } from "@/components/calendario/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/calendario/popover";
 import {
   SelectRoot,
   SelectTrigger,
@@ -20,6 +27,7 @@ import {
   SelectPopup,
   SelectItem,
 } from "@/components/select/select";
+import "./criarEntrevista.css";
 
 type CriarEntrevistaProps = {
   tiposEntrevista: TipoEntrevistaApiDTO[];
@@ -146,225 +154,260 @@ export default function CriarEntrevista({
     tiposEntrevista.find((t) => String(t.tipoEntrevistaId) === tipoEntrevistaId)
       ?.nome ?? "Selecione a etapa";
 
+  const classeCampoAzul =
+    "input border-blue-950! text-blue-950! focus:border-blue-950! focus-visible:border-blue-950! outline-blue-950!";
+
   return (
-    <>
+    <div>
       <button
         type="button"
+        className="botaoEscuro flex items-center justify-center gap-2"
         onClick={() => setAberto(true)}
-        className="flex items-center gap-2 bg-blue-950 text-white px-4 py-2 rounded-lg font-semibold hover:bg-blue-900 transition-colors cursor-pointer"
       >
-        <Plus className="w-4 h-4" />
-        Agendar Entrevista
+        <Plus className="w-5 h-5" />
+        Agendar nova entrevista
       </button>
 
-      {aberto && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-5">
-              <h2 className="text-2xl font-bold text-blue-950 font-(family-name:--font-instrument-sans)">
-                Agendar Entrevista
-              </h2>
+      <div
+        className={`sobreposicaoCriarEntrevista ${
+          aberto
+            ? "opacity-100 visible pointer-events-auto"
+            : "opacity-0 invisible pointer-events-none"
+        }`}
+        onClick={fecharModal}
+        aria-hidden={!aberto}
+      >
+        <div
+          className={`card w-170 max-w-[95vw] max-h-[90vh] overflow-y-auto p-8 flex flex-col gap-6 justify-center transition-all duration-300 ease-out ${
+            aberto
+              ? "opacity-100 scale-100 translate-y-0"
+              : "opacity-0 scale-95 translate-y-4"
+          }`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Cabeçalho do Modal */}
+          <div className="flex items-center justify-between pb-4">
+            <h3 className="tituloCriarEntrevista">Agendar nova entrevista</h3>
+            <button
+              type="button"
+              onClick={fecharModal}
+              disabled={salvando}
+              className="botaoClaro disabled:opacity-50"
+              aria-label="Fechar modal"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Formulário do Pop-up */}
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+            <div className="flex flex-col">
+              <label className="label">Título da entrevista</label>
+              <input
+                type="text"
+                value={tituloEntrevista}
+                onChange={(e) => setTituloEntrevista(e.target.value)}
+                placeholder="Ex.: Entrevista Técnica - Front-end"
+                className={classeCampoAzul}
+              />
+            </div>
+
+            <div className="flex flex-col">
+              <label className="label">Processo seletivo</label>
+              <SelectRoot
+                value={processoSeletivoId}
+                onValueChange={(val) => setProcessoSeletivoId(val ?? "")}
+              >
+                <SelectTrigger
+                  className={`${classeCampoAzul} flex items-center justify-between h-10 w-full`}
+                >
+                  <SelectValue
+                    placeholder="Selecione o processo seletivo"
+                    className="text-blue-950!"
+                  >
+                    {labelProcesso}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectPortal>
+                  <SelectPositioner>
+                    <SelectPopup>
+                      {processos.map((processo) => (
+                        <SelectItem
+                          key={processo.processoSeletivoId}
+                          value={String(processo.processoSeletivoId)}
+                        >
+                          {processo.tituloProcesso}
+                        </SelectItem>
+                      ))}
+                    </SelectPopup>
+                  </SelectPositioner>
+                </SelectPortal>
+              </SelectRoot>
+            </div>
+
+            <div className="flex flex-col">
+              <label className="label">Candidato</label>
+              <SelectRoot
+                value={candidatoId}
+                onValueChange={(val) => setCandidatoId(val ?? "")}
+              >
+                <SelectTrigger
+                  className={`${classeCampoAzul} flex items-center justify-between h-10 w-full`}
+                >
+                  <SelectValue
+                    placeholder="Selecione o candidato"
+                    className="text-blue-950!"
+                  >
+                    {labelCandidato}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectPortal>
+                  <SelectPositioner>
+                    <SelectPopup>
+                      {candidatos.map((candidato) => (
+                        <SelectItem
+                          key={candidato.candidatoId}
+                          value={String(candidato.candidatoId)}
+                        >
+                          {candidato.nome} ({candidato.email})
+                        </SelectItem>
+                      ))}
+                    </SelectPopup>
+                  </SelectPositioner>
+                </SelectPortal>
+              </SelectRoot>
+            </div>
+
+            <div className="flex flex-col">
+              <label className="label">Etapa da entrevista</label>
+              <SelectRoot
+                value={tipoEntrevistaId}
+                onValueChange={(val) => setTipoEntrevistaId(val ?? "")}
+              >
+                <SelectTrigger
+                  className={`${classeCampoAzul} flex items-center justify-between h-10 w-full`}
+                >
+                  <SelectValue
+                    placeholder="Selecione a etapa"
+                    className="text-blue-950!"
+                  >
+                    {labelTipo}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectPortal>
+                  <SelectPositioner>
+                    <SelectPopup>
+                      {tiposEntrevista.map((tipo) => (
+                        <SelectItem
+                          key={tipo.tipoEntrevistaId}
+                          value={String(tipo.tipoEntrevistaId)}
+                        >
+                          {tipo.nome}
+                        </SelectItem>
+                      ))}
+                    </SelectPopup>
+                  </SelectPositioner>
+                </SelectPortal>
+              </SelectRoot>
+            </div>
+
+            <div className="flex flex-col">
+              <label className="label">
+                Link da reunião{" "}
+                <span className="font-normal opacity-60">(opcional)</span>
+              </label>
+              <input
+                type="text"
+                value={linkEntrevista}
+                onChange={(e) => setLinkEntrevista(e.target.value)}
+                placeholder="https://meet.google.com/..."
+                className={classeCampoAzul}
+              />
+              <span className="text-xs text-blue-950/60 mt-1">
+                Deixe em branco para gerar o link automaticamente pelo Google Meet.
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {/* Data da entrevista */}
+              <div className="flex flex-col">
+                <label className="label">Data</label>
+                <Popover>
+                  <PopoverTrigger
+                    className={`${classeCampoAzul} flex items-center justify-between cursor-pointer`}
+                  >
+                    <span
+                      className={
+                        dataEntrevista
+                          ? "text-blue-950 font-medium"
+                          : "text-blue-950/50"
+                      }
+                    >
+                      {dataEntrevista
+                        ? format(dataEntrevista, "dd/MM/yyyy", { locale: ptBR })
+                        : "Selecione a data"}
+                    </span>
+                    <CalendarIcon className="w-4 h-4 text-blue-950 shrink-0" />
+                  </PopoverTrigger>
+                  <PopoverContent
+                    align="start"
+                    className="z-50 w-auto p-3 bg-white border-2 border-blue-950 rounded-lg shadow-lg"
+                  >
+                    <Calendar
+                      mode="single"
+                      selected={dataEntrevista}
+                      onSelect={setDataEntrevista}
+                      locale={ptBR}
+                      className="font-(family-name:--font-jost) text-blue-950"
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
+
+              {/* Horário de Início */}
+              <div className="flex flex-col">
+                <label className="label">Horário de início</label>
+                <input
+                  type="time"
+                  value={horarioInicio}
+                  onChange={(e) => setHorarioInicio(e.target.value)}
+                  className={classeCampoAzul}
+                />
+              </div>
+
+              {/* Horário de Término */}
+              <div className="flex flex-col">
+                <label className="label">Horário de término</label>
+                <input
+                  type="time"
+                  value={horarioTermino}
+                  onChange={(e) => setHorarioTermino(e.target.value)}
+                  className={classeCampoAzul}
+                />
+              </div>
+            </div>
+
+            {/* Rodapé com botões de ação */}
+            <div className="flex items-center justify-end gap-4 pt-4 border-t border-blue-950/15">
               <button
                 type="button"
                 onClick={fecharModal}
                 disabled={salvando}
-                aria-label="Fechar modal"
-                className="text-slate-500 hover:text-blue-950 disabled:opacity-50"
+                className="botaoClaro mx-0 w-auto disabled:opacity-50"
               >
-                <X className="w-5 h-5" />
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={salvando}
+                className="botaoEscuro flex items-center justify-center disabled:opacity-50"
+              >
+                {salvando ? "Salvando..." : "Salvar entrevista"}
               </button>
             </div>
-
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-              <div className="flex flex-col gap-1">
-                <label className="text-sm font-semibold text-blue-950">
-                  Título da entrevista
-                </label>
-                <input
-                  type="text"
-                  value={tituloEntrevista}
-                  onChange={(e) => setTituloEntrevista(e.target.value)}
-                  placeholder="Ex.: Entrevista Técnica - Front-end"
-                  className="border border-slate-300 rounded-md px-3 py-2 text-sm text-blue-950 focus:outline-none focus:border-blue-950"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <label className="text-sm font-semibold text-blue-950">
-                  Processo seletivo
-                </label>
-                <SelectRoot
-                  value={processoSeletivoId}
-                  onValueChange={(val) => setProcessoSeletivoId(val ?? "")}
-                >
-                  <SelectTrigger className="h-10 w-full">
-                    <SelectValue placeholder="Selecione o processo seletivo">
-                      {labelProcesso}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectPortal>
-                    <SelectPositioner>
-                      <SelectPopup>
-                        {processos.map((processo) => (
-                          <SelectItem
-                            key={processo.processoSeletivoId}
-                            value={String(processo.processoSeletivoId)}
-                          >
-                            {processo.tituloProcesso}
-                          </SelectItem>
-                        ))}
-                      </SelectPopup>
-                    </SelectPositioner>
-                  </SelectPortal>
-                </SelectRoot>
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <label className="text-sm font-semibold text-blue-950">
-                  Candidato
-                </label>
-                <SelectRoot
-                  value={candidatoId}
-                  onValueChange={(val) => setCandidatoId(val ?? "")}
-                >
-                  <SelectTrigger className="h-10 w-full">
-                    <SelectValue placeholder="Selecione o candidato">
-                      {labelCandidato}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectPortal>
-                    <SelectPositioner>
-                      <SelectPopup>
-                        {candidatos.map((candidato) => (
-                          <SelectItem
-                            key={candidato.candidatoId}
-                            value={String(candidato.candidatoId)}
-                          >
-                            {candidato.nome} ({candidato.email})
-                          </SelectItem>
-                        ))}
-                      </SelectPopup>
-                    </SelectPositioner>
-                  </SelectPortal>
-                </SelectRoot>
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <label className="text-sm font-semibold text-blue-950">
-                  Etapa / Tipo da entrevista
-                </label>
-                <SelectRoot
-                  value={tipoEntrevistaId}
-                  onValueChange={(val) => setTipoEntrevistaId(val ?? "")}
-                >
-                  <SelectTrigger className="h-10 w-full">
-                    <SelectValue placeholder="Selecione a etapa">
-                      {labelTipo}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectPortal>
-                    <SelectPositioner>
-                      <SelectPopup>
-                        {tiposEntrevista.map((tipo) => (
-                          <SelectItem
-                            key={tipo.tipoEntrevistaId}
-                            value={String(tipo.tipoEntrevistaId)}
-                          >
-                            {tipo.nome}
-                          </SelectItem>
-                        ))}
-                      </SelectPopup>
-                    </SelectPositioner>
-                  </SelectPortal>
-                </SelectRoot>
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <label className="text-sm font-semibold text-blue-950">
-                  Link da reunião{" "}
-                  <span className="font-normal text-slate-500">(opcional)</span>
-                </label>
-                <input
-                  type="url"
-                  value={linkEntrevista}
-                  onChange={(e) => setLinkEntrevista(e.target.value)}
-                  placeholder="https://meet.google.com/..."
-                  className="border border-slate-300 rounded-md px-3 py-2 text-sm text-blue-950 focus:outline-none focus:border-blue-950"
-                />
-                <span className="text-xs text-slate-500">
-                  Deixe em branco para gerar o link automaticamente pelo Google Meet.
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="flex flex-col gap-1">
-                  <label className="text-sm font-semibold text-blue-950">
-                    Data
-                  </label>
-                  <input
-                    type="date"
-                    value={
-                      dataEntrevista ? format(dataEntrevista, "yyyy-MM-dd") : ""
-                    }
-                    onChange={(e) => {
-                      const valor = e.target.value;
-                      if (!valor) {
-                        setDataEntrevista(undefined);
-                        return;
-                      }
-                      const [ano, mes, dia] = valor.split("-").map(Number);
-                      setDataEntrevista(new Date(ano, mes - 1, dia));
-                    }}
-                    className="border border-slate-300 rounded-md px-3 py-2 text-sm text-blue-950 focus:outline-none focus:border-blue-950"
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1">
-                  <label className="text-sm font-semibold text-blue-950">
-                    Início
-                  </label>
-                  <input
-                    type="time"
-                    value={horarioInicio}
-                    onChange={(e) => setHorarioInicio(e.target.value)}
-                    className="border border-slate-300 rounded-md px-3 py-2 text-sm text-blue-950 focus:outline-none focus:border-blue-950"
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1">
-                  <label className="text-sm font-semibold text-blue-950">
-                    Término
-                  </label>
-                  <input
-                    type="time"
-                    value={horarioTermino}
-                    onChange={(e) => setHorarioTermino(e.target.value)}
-                    className="border border-slate-300 rounded-md px-3 py-2 text-sm text-blue-950 focus:outline-none focus:border-blue-950"
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={fecharModal}
-                  disabled={salvando}
-                  className="botaoClaro disabled:opacity-50"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={salvando}
-                  className="bg-blue-950 text-white px-5 py-2 rounded-lg font-semibold hover:bg-blue-900 disabled:opacity-50 cursor-pointer"
-                >
-                  {salvando ? "Agendando..." : "Confirmar"}
-                </button>
-              </div>
-            </form>
-          </div>
+          </form>
         </div>
-      )}
-    </>
+      </div>
+    </div>
   );
 }

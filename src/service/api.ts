@@ -1,7 +1,7 @@
 import axios from "axios";
 import secureLocalStorage from "react-secure-storage"
 
-const apiLocal = "https://localhost:7232/api/v1"
+const apiLocal = process.env.NEXT_PUBLIC_HOST_API
 export const token_key = "Token"
 export const api = axios.create({
     baseURL: apiLocal,

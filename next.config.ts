@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   // Permite que o dev server responda quando acessado por um host de tunnel
-  allowedDevOrigins: ["*.ngrok-free.app", "*.ngrok-free.dev", "*.ngrok.app", "*.ngrok.io"],
+  allowedDevOrigins: ["*.ngrok-free.app", "*.ngrok-free.dev", "*.ngrok.app", "*.ngrok.io", "*.trycloudflare.com"],
   // Encaminha /api/v1 para a API local do mesmo jeito que o browser faria,
   // mas pelo servidor do Next (evita CORS quando o front é acessado via tunnel)
   async rewrites() {

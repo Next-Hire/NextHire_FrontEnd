@@ -44,7 +44,7 @@ export default function LoginPage() {
 
     function handleRecusarCadastroEmpresa() {
         setModalAdmAberto(false);
-        router.push('/home');
+        router.push('/homeFuncionario');
     }
 
     return (

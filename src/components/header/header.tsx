@@ -14,11 +14,11 @@ export default function Header() {
     return (
         <header className='headerContainer'>
             <div className='rowHeader'>
-                <Link href="/home">
-                    <img className='Logo w-20' src="/imgs/logo.svg" alt="Logo NextHire" onClick={() => window.location.href = '/home'} />
+                <Link href="/homeFuncionario">
+                    <img className='Logo w-20' src="/imgs/logo.svg" alt="Logo NextHire" onClick={() => window.location.href = '/homeFuncionario'} />
                 </Link>
                 <nav className='nav'>
-                    <Link href="/home">Dashboard</Link> 
+                    <Link href="/homeFuncionario">Dashboard</Link> 
                     <Link href="/vagas">Vagas</Link>
                     <Link href="/processo-seletivo">Processos Seletivos</Link>
                     <Link href="/entrevista">Entrevistas</Link>

@@ -85,7 +85,7 @@ export default function CadastroPage() {
           </div>
           <div className='flex flex-col gap-3 mt-5'>
             <button className='botaoEscuro' type='submit'>Cadastrar</button>
-            <a href='/home' className='linkAdministrador'>Entrar no sistema como administrador</a>
+            <a href='/homeFuncionario' className='linkAdministrador'>Entrar no sistema como administrador</a>
           </div>
         </form>
       </section>

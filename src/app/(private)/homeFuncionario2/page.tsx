@@ -9,7 +9,6 @@ import MiniCalendarioHome from "@/components/calendario/miniCalendarioHome";
 import GraficoCandidatos from "@/components/graficos/graficoCandidatos";
 import GraficoVagas from "@/components/graficos/graficoVagas";
 import { useHome, ID_GERAL, OPCOES_PERIODO } from "@/hooks/useHome";
-
 import {
 	SelectRoot,
 	SelectTrigger,
@@ -20,7 +19,7 @@ import {
 	SelectItem,
 } from '@/components/select/select';
 
-export default function Home() {
+export default function HomeFuncionarioPage() {
 	const {
 		entrevistasHoje,
 		entrevistasCalendario,
@@ -82,14 +81,12 @@ export default function Home() {
 			<Header />
 			<main className='containerMain'>
 				<div className='layoutGuide'>
-
 					<div className='saudacao card'>
 						<div className='flex items-end gap-[1%]'>
 							<h1>Olá!</h1>
 							<p>Aqui está sua visão operacional completa para hoje.</p>
 						</div>
 						<div className='flex flex-col'>
-							{/* Filtro de periodo */}
 							<SelectRoot
 								value={periodo}
 								onValueChange={(valor) => {
@@ -119,7 +116,6 @@ export default function Home() {
 						</div>
 					</div>
 
-					{/* Grafico candidatos e agenda entrevistas */}
 					<section className='graficoCandidatosAgenda'>
 						<article className='card'>
 							<h3>Visão geral de candidaturas</h3>
@@ -156,7 +152,6 @@ export default function Home() {
 						</article>
 					</section>
 
-					{/* Grafico vagas e kpi */}
 					<section className='vagasKpi flex gap-[4%]'>
 						<article className='card flex-1 flex flex-col gap-4'>
 							<div className='relative flex items-center justify-center w-full px-4 min-h-10'>
@@ -202,7 +197,6 @@ export default function Home() {
 							<GraficoVagas dados={dadosFiltrados} />
 						</article>
 
-						{/* Kpis */}
 						<div className='estatisticas flex flex-col gap-[6%]'>
 							<article className='card flex items-center justify-center'>
 								<div>
@@ -254,14 +248,12 @@ export default function Home() {
 						</div>
 					</section>
 
-					{/* Calendário */}
 					<section className='calendario'>
 						<article className='card flex flex-col'>
 							<h3>Calendário de entrevistas</h3>
 							<MiniCalendarioHome entrevistas={entrevistasCalendario} loading={loading} />
 						</article>
 					</section>
-
 				</div>
 			</main>
 		</>

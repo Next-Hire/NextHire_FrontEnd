@@ -73,7 +73,7 @@ function normalizarTipoUsuario(valor?: string): string {
 function rotaInicialPorTipo(tipoUsuario?: string | null): string {
   return normalizarTipoUsuario(tipoUsuario ?? "") === "candidato"
     ? "/candidato"
-    : "/home"
+    : "/homeFuncionario"
 }
 
 export function decodificarToken(token: string) {

@@ -17,12 +17,22 @@ import { useEffect, useState } from "react";
 import { lerProcessoSeletivoDTO } from "@/@types/processoTypes";
 import { useProcessoSeletivo } from "@/hooks/useProcessoSeletivoService";
 import ListaProcesso from "@/components/listaProcessoSeletivo/listaProcesso";
+import { useAuth } from "@/context/AuthContext";
+import { toast } from "sonner";
 
 export default function ProcessoSeletivoPage() {
+  const { empresaId } = useAuth()
   const [lerProcesso, setLerProcesso] = useState<lerProcessoSeletivoDTO[]>([])
-  const { listagemProcesso, processoSeletivoGET } = useProcessoSeletivo();
+  const { listagemProcesso, processoSeletivoGET, listarProcessoSeletivoPorEmpresa } = useProcessoSeletivo();
   useEffect(() => {
-    listagemProcesso();
+    if(empresaId == null)
+      {
+        toast.error("Sem nenhum processo Seletivo no momento!")
+        return
+      }
+
+    listarProcessoSeletivoPorEmpresa(empresaId);
+    
   }, []);
   const [setoresSelecionados, setSetoresSelecionados] = useState<string[]>([
     "Todos os setores",

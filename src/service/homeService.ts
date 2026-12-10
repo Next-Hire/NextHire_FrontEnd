@@ -39,7 +39,16 @@ export const homeService = {
         return listarOuVazio<Setor_Ocupacao>(`SetorOcupacao`);
     },
 
+ 
+    listarSetoresPorEmpresa(id: number) : Promise<Setor_Ocupacao[]> {
+        return listarOuVazio<Setor_Ocupacao>(`SetorOcupacao/BuscarPorEmpresa/${id}`)
+    },
+
     listarTodasVagas(): Promise<VagaRecebida[]> {
         return listarOuVazio<VagaRecebida>(`Vaga/vagas`);
     },
+
+    listarVagasPorEmpresa(empresaId: number): Promise<VagaRecebida[]> {
+        return listarOuVazio<VagaRecebida>(`Vaga/empresa/${empresaId}`)
+    }
 };

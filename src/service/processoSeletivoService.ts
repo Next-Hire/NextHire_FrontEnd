@@ -15,5 +15,10 @@ export const processoSeletivoService = {
     async BuscarPorId(id: number) : Promise<PainelProcessoSeletivoDTO> {
         const {data} = await api.get<PainelProcessoSeletivoDTO>(`CandidatoProcessoSeletivo/processoV2/${id}/painel`)
         return data
+    },
+
+    async buscarPorEmpresaId(empresaId: number): Promise<PainelProcessoSeletivoDTO> {
+        const{data} = await api.get<PainelProcessoSeletivoDTO>(`ProcessoSeletivo/Empresa/${empresaId}`)
+        return data
     }
 }

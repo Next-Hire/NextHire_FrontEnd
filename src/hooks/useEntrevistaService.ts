@@ -13,6 +13,7 @@ import {
   TipoEntrevistaApiDTO,
 } from "@/@types/entrevistaTypes";
 import { lerProcessoSeletivoDTO } from "@/@types/processoTypes";
+import { useAuth } from "@/context/AuthContext";
 
 function garantirArray<T>(data: unknown): T[] {
   if (!data) return [];
@@ -37,7 +38,9 @@ function extrairMensagemErro(error: any, fallback: string): string {
   );
 }
 
-export function useEntrevistas(empresaId?: number) {
+
+export function useEntrevistas(empresaId2?: number) {
+  const {empresaId} = useAuth()
   const [entrevistas, setEntrevistas] = useState<EntrevistaEvento[]>([]);
   const [tiposEntrevista, setTiposEntrevista] = useState<TipoEntrevistaApiDTO[]>([]);
   const [candidatos, setCandidatos] = useState<candidatoGET[]>([]);

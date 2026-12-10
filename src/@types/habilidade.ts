@@ -12,5 +12,6 @@ export interface HabilidadeRecebidaBanco {
     habilidadeId: number,
     nome: string,
     codigo: string,
-    nivelHabilidade: number
+    nivelHabilidade: number,
+    descricao?: string | null
 }

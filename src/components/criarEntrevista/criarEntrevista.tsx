@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { CalendarIcon, Plus, X } from "lucide-react";
@@ -12,6 +12,7 @@ import {
 } from "@/@types/entrevistaTypes";
 import { candidatoGET } from "@/service/usuarioService";
 import { lerProcessoSeletivoDTO } from "@/@types/processoTypes";
+import { useProcessoSeletivo } from "@/hooks/useProcessoSeletivoService"; // ajuste o caminho se o arquivo tiver outro nome
 import { Calendar } from "@/components/calendario/calendar";
 import {
   Popover,
@@ -34,7 +35,7 @@ type CriarEntrevistaProps = {
   salvando: boolean;
   onCadastrar: (dados: CriarEntrevistaDTO) => Promise<EntrevistaApiDTO | null>;
   processos: lerProcessoSeletivoDTO[];
-  candidatos: candidatoGET[];
+  candidatos?: candidatoGET[];
 };
 
 function montarDataIsoLocal(data: Date, hora: string): string {
@@ -48,6 +49,48 @@ function validarUrlOpcional(valor: string): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * Extrai os candidatos retornados pelo PainelProcessoSeletivoDTO e complementa
+ * dados ausentes (como e-mail) a partir da lista geral de candidatos, se disponível.
+ */
+function extrairCandidatosDoProcesso(
+  painel: unknown,
+  catalogoCandidatos: candidatoGET[]
+): candidatoGET[] {
+  if (!painel || typeof painel !== "object") return [];
+
+  const dados = painel as Record<string, any>;
+  const listaBruta: any[] = Array.isArray(dados.candidatos)
+    ? dados.candidatos
+    : Array.isArray(dados.candidatosProcesso)
+      ? dados.candidatosProcesso
+      : Array.isArray(dados.inscritos)
+        ? dados.inscritos
+        : [];
+
+  const mapaPorId = new Map(catalogoCandidatos.map((c) => [c.candidatoId, c]));
+  const resultado: candidatoGET[] = [];
+  const idsVistos = new Set<number>();
+
+  for (const item of listaBruta) {
+    const id = Number(item?.candidatoId ?? item?.usuarioId ?? item?.id);
+    if (!id || Number.isNaN(id) || idsVistos.has(id)) continue;
+
+    idsVistos.add(id);
+    const doCatalogo = mapaPorId.get(id);
+
+    resultado.push({
+      candidatoId: id,
+      nome: item?.nome ?? item?.nomeCandidato ?? doCatalogo?.nome ?? `Candidato #${id}`,
+      email: item?.email ?? item?.emailCandidato ?? doCatalogo?.email ?? "",
+      tipoUsuario: item?.tipoUsuario ?? doCatalogo?.tipoUsuario ?? "candidato",
+      statusUsuario: item?.statusUsuario ?? doCatalogo?.statusUsuario ?? true,
+    });
+  }
+
+  return resultado;
 }
 
 export default function CriarEntrevista({
@@ -69,10 +112,45 @@ export default function CriarEntrevista({
   const [horarioInicio, setHorarioInicio] = useState("09:00");
   const [horarioTermino, setHorarioTermino] = useState("10:00");
 
+  const [candidatosDoProcesso, setCandidatosDoProcesso] = useState<candidatoGET[]>([]);
+  const [carregandoCandidatos, setCarregandoCandidatos] = useState(false);
+
+  const { buscarPorId } = useProcessoSeletivo();
+
+  // Sempre que o processo seletivo mudar, busca os candidatos vinculados a ele
+  useEffect(() => {
+    setCandidatoId("");
+
+    const idNumerico = Number(processoSeletivoId);
+    if (!idNumerico) {
+      setCandidatosDoProcesso([]);
+      return;
+    }
+
+    let cancelado = false;
+
+    async function carregarCandidatosDoProcesso() {
+      setCarregandoCandidatos(true);
+      const painel = await buscarPorId(idNumerico);
+
+      if (!cancelado) {
+        setCandidatosDoProcesso(extrairCandidatosDoProcesso(painel, candidatos));
+        setCarregandoCandidatos(false);
+      }
+    }
+
+    carregarCandidatosDoProcesso();
+
+    return () => {
+      cancelado = true;
+    };
+  }, [processoSeletivoId, buscarPorId, candidatos]);
+
   function resetarFormulario() {
     setTituloEntrevista("");
     setProcessoSeletivoId("");
     setCandidatoId("");
+    setCandidatosDoProcesso([]);
     setTipoEntrevistaId("");
     setLinkEntrevista("");
     setDataEntrevista(new Date());
@@ -114,12 +192,12 @@ export default function CriarEntrevista({
       return;
     }
 
-    const candidatoSelecionado = candidatos.find(
+    const candidatoSelecionado = candidatosDoProcesso.find(
       (c) => String(c.candidatoId) === candidatoId
     );
 
     if (!candidatoSelecionado) {
-      toast.error("Candidato inválido.");
+      toast.error("Candidato inválido para o processo seletivo selecionado.");
       return;
     }
 
@@ -146,9 +224,14 @@ export default function CriarEntrevista({
     processos.find((p) => String(p.processoSeletivoId) === processoSeletivoId)
       ?.tituloProcesso ?? "Selecione o processo seletivo";
 
-  const labelCandidato =
-    candidatos.find((c) => String(c.candidatoId) === candidatoId)?.nome ??
-    "Selecione o candidato";
+  const labelCandidato = !processoSeletivoId
+    ? "Selecione um processo seletivo primeiro"
+    : carregandoCandidatos
+      ? "Carregando candidatos..."
+      : candidatosDoProcesso.length === 0
+        ? "Nenhum candidato neste processo"
+        : (candidatosDoProcesso.find((c) => String(c.candidatoId) === candidatoId)
+            ?.nome ?? "Selecione o candidato");
 
   const labelTipo =
     tiposEntrevista.find((t) => String(t.tipoEntrevistaId) === tipoEntrevistaId)
@@ -219,18 +302,18 @@ export default function CriarEntrevista({
                 onValueChange={(val) => setProcessoSeletivoId(val ?? "")}
               >
                 <SelectTrigger
-                  className={`${classeCampoAzul} flex items-center justify-between h-10 w-full`}
+                  className={`${classeCampoAzul} flex items-center justify-between h-10 w-full cursor-pointer`}
                 >
                   <SelectValue
                     placeholder="Selecione o processo seletivo"
-                    className="text-blue-950!"
+                    className="text-blue-950! truncate"
                   >
                     {labelProcesso}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectPortal>
                   <SelectPositioner>
-                    <SelectPopup>
+                    <SelectPopup className="max-h-60 overflow-y-auto">
                       {processos.map((processo) => (
                         <SelectItem
                           key={processo.processoSeletivoId}
@@ -250,28 +333,41 @@ export default function CriarEntrevista({
               <SelectRoot
                 value={candidatoId}
                 onValueChange={(val) => setCandidatoId(val ?? "")}
+                disabled={
+                  !processoSeletivoId ||
+                  carregandoCandidatos ||
+                  candidatosDoProcesso.length === 0
+                }
               >
                 <SelectTrigger
-                  className={`${classeCampoAzul} flex items-center justify-between h-10 w-full`}
+                  className={`${classeCampoAzul} flex items-center justify-between h-10 w-full cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed`}
                 >
                   <SelectValue
                     placeholder="Selecione o candidato"
-                    className="text-blue-950!"
+                    className="text-blue-950! truncate"
                   >
                     {labelCandidato}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectPortal>
                   <SelectPositioner>
-                    <SelectPopup>
-                      {candidatos.map((candidato) => (
-                        <SelectItem
-                          key={candidato.candidatoId}
-                          value={String(candidato.candidatoId)}
-                        >
-                          {candidato.nome} ({candidato.email})
-                        </SelectItem>
-                      ))}
+                    <SelectPopup className="max-h-60 overflow-y-auto">
+                      {candidatosDoProcesso.length === 0 ? (
+                        <p className="px-3 py-2 text-sm text-blue-950/60 font-(family-name:--font-jost)">
+                          Nenhum candidato vinculado a este processo seletivo.
+                        </p>
+                      ) : (
+                        candidatosDoProcesso.map((candidato) => (
+                          <SelectItem
+                            key={candidato.candidatoId}
+                            value={String(candidato.candidatoId)}
+                          >
+                            {candidato.email
+                              ? `${candidato.nome} (${candidato.email})`
+                              : candidato.nome}
+                          </SelectItem>
+                        ))
+                      )}
                     </SelectPopup>
                   </SelectPositioner>
                 </SelectPortal>
@@ -285,18 +381,18 @@ export default function CriarEntrevista({
                 onValueChange={(val) => setTipoEntrevistaId(val ?? "")}
               >
                 <SelectTrigger
-                  className={`${classeCampoAzul} flex items-center justify-between h-10 w-full`}
+                  className={`${classeCampoAzul} flex items-center justify-between h-10 w-full cursor-pointer`}
                 >
                   <SelectValue
                     placeholder="Selecione a etapa"
-                    className="text-blue-950!"
+                    className="text-blue-950! truncate"
                   >
                     {labelTipo}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectPortal>
                   <SelectPositioner>
-                    <SelectPopup>
+                    <SelectPopup className="max-h-60 overflow-y-auto">
                       {tiposEntrevista.map((tipo) => (
                         <SelectItem
                           key={tipo.tipoEntrevistaId}

@@ -5,6 +5,10 @@ import { toast } from 'sonner'
 import { UsuarioGET, usuarioService } from '@/service/usuarioService'
 import { useRouter } from 'next/navigation'
 
+export function ehGestorOuAnalista(tipoUsuario?: string): boolean {
+  const normalizado = (tipoUsuario ?? '').trim().toLowerCase().replace(/[\s_-]/g, '');
+  return normalizado === 'gestor' || normalizado === 'analistarh';
+}
 
 export function useUsuario() {
   const [nome, setNome] = useState<string>('')
@@ -20,6 +24,8 @@ export function useUsuario() {
   const [loading, setLoading] = useState<boolean>(false)
 
   const router = useRouter()
+
+  
 
   const cadastrarCandidato = async (e: React.FormEvent) => {
     e.preventDefault()

@@ -5,6 +5,7 @@ import { VagaRecebida } from "@/@types/vaga";
 import { ProcessoSeletivo } from "@/@types/processoSeletivo";
 import { homeService } from "@/service/homeService";
 import type { SetorVagasData } from "@/components/graficos/graficoVagas";
+import { useAuth } from "@/context/AuthContext";
 
 export type PeriodoHome = "todo" | "mes" | "3meses" | "6meses" | "ano";
 
@@ -15,7 +16,6 @@ export const OPCOES_PERIODO: { value: PeriodoHome; label: string }[] = [
     { value: "6meses", label: "Últimos 6 meses" },
     { value: "ano", label: "Último ano" },
 ];
-
 export const PERIODO_PADRAO: PeriodoHome = "todo";
 
 export const ID_GERAL = "geral";
@@ -47,14 +47,20 @@ function dentroDoPeriodo(data: Date | null, inicio: Date | null): boolean {
 
 
 export function useHome() {
+    const{empresaId} = useAuth()
+ 
     const [entrevistasAtivas, setEntrevistasAtivas] = useState<Entrevista[]>([]);
     const [entrevistasHoje, setEntrevistasHoje] = useState<Entrevista[]>([]);
+
     const [vinculosCandidatos, setVinculosCandidatos] = useState<CandidatoProcessoSeletivo[]>([]);
+
     const [erroCandidatos, setErroCandidatos] = useState(false);
+
     const [vagasAbertas, setVagasAbertas] = useState<VagaRecebida[]>([]);
     const [todasVagas, setTodasVagas] = useState<VagaRecebida[]>([]);
     const [processosAtivos, setProcessosAtivos] = useState<ProcessoSeletivo[]>([]);
     const [setor, setSetor] = useState<Setor_Ocupacao[]>([]);
+    
     const [periodo, setPeriodo] = useState<PeriodoHome>(PERIODO_PADRAO);
     const [loading, setLoading] = useState(true);
 
@@ -74,9 +80,9 @@ export function useHome() {
                 homeService.listarEntrevistaPorStatus(true),
                 homeService.listarEntrevistasHoje(),
                 homeService.listarVagasPorStatus(true),
-                homeService.listarTodasVagas(),
+                homeService.listarVagasPorEmpresa(Number(empresaId)),
                 homeService.listarProcessoPorStatus(true),
-                homeService.listarSetor(),
+                homeService.listarSetoresPorEmpresa(Number(empresaId)),
                 homeService.listarCandidatosPorProcesso(),
             ]);
 
@@ -115,7 +121,7 @@ export function useHome() {
         return () => {
             ativo = false;
         };
-    }, []);
+    }, [empresaId]);
 
     const inicio = useMemo(() => inicioDoPeriodo(periodo), [periodo]);
 

@@ -12,7 +12,7 @@ import { useEntrevistas } from "@/hooks/useEntrevistaService";
 export default function EntrevistaPage() {
   const hoje = useMemo(() => new Date(), []);
   const [filtroTipo, setFiltroTipo] = useState<string>("todas");
-
+  
   const {
     entrevistas,
     dataBase,

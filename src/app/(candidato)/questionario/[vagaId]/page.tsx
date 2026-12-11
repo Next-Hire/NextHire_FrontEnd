@@ -8,7 +8,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useCandidatoQuestao, normalizarTipoQuestao } from '@/hooks/useCandidatoQuestao';
 import { useCandidatoVagas } from '@/hooks/useCandidatoVagas';
 import { candidatoVagaService } from '@/service/candidatoVagaService';
-import '../questionario.css';
+import '@/app/(candidato)/questionario/questionario.css';
 
 export default function QuestionarioVagaPage() {
     const router = useRouter();

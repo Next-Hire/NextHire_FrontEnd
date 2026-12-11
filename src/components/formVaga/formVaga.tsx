@@ -147,7 +147,7 @@ export default function FormVaga({ vagaId = null }: { vagaId?: number | null }) 
 
     const {
         gestores,
-        listarFuncionarios
+        listarGestores
     } = useUsuario();
 
     const { usuario } = useAuth();
@@ -155,13 +155,29 @@ export default function FormVaga({ vagaId = null }: { vagaId?: number | null }) 
     useEffect(() => {
         if (usuario?.empresaId) {
             carregarSetores(Number(usuario.empresaId));
-            listarFuncionarios(Number(usuario.empresaId));
+            listarGestores(Number(usuario.empresaId));
         }
-    }, [usuario?.empresaId, carregarSetores, listarFuncionarios]);
+    }, [usuario?.empresaId, carregarSetores, listarGestores]);
 
-    const setorSelecionado = setores.find(
+const setorSelecionado = setores.find(
         (setor) => String(setor.setorOcupacaoId) === setorOcupacaoId
     );
+
+    const gestoresDoSetor = setorSelecionado?.gestores ?? [];
+    const idsDoSetor = new Set(gestoresDoSetor.map((g) => Number(g.usuarioId)));
+
+    // Mostra apenas os gestores vinculados ao setor selecionado
+    // (e mantém algum gestor já salvo na vaga em modo de edição, caso exista)
+    const gestoresDisponiveis = setorSelecionado
+        ? [
+              ...gestoresDoSetor,
+              ...(gestorIds ?? [])
+                  .map(Number)
+                  .filter((id) => !idsDoSetor.has(id))
+                  .map((id) => gestores.find((g) => Number(g.usuarioId) === id))
+                  .filter((g): g is NonNullable<typeof g> => Boolean(g)),
+          ]
+        : [];
 
     const nivelSelecionado = niveisCompetencia.find(
         (nivel) => String(nivel.nivel) === nivelCompetencia
@@ -210,14 +226,21 @@ export default function FormVaga({ vagaId = null }: { vagaId?: number | null }) 
         setNivelCompetencia('');
     }, [setorOcupacaoId]);
 
+   
+    
     useEffect(() => {
         if (!modoEdicao || !vagaId)
             return;
+
+        let cancelado = false;
 
         async function carregarVaga() {
             try {
                 setCarregando(true);
                 const vaga: VagaRecebida = await vagaService.buscarPorId(vagaId!);
+
+                if (cancelado)
+                    return;
 
                 setTituloVaga(vaga.titulo ?? '');
                 setDescricao(vaga.descricao ?? '');
@@ -245,24 +268,6 @@ export default function FormVaga({ vagaId = null }: { vagaId?: number | null }) 
 
                 setCompetencias(competenciasDaVaga);
 
-                for (const competencia of competenciasDaVaga) {
-                    try {
-                        const niveis = await habilidadeService.listarNiveisPorCodigo(competencia.codigo);
-
-                        if (niveis.length > 0) {
-                            setCompetencias((prev) =>
-                                prev.map((item) =>
-                                    item.codigo === competencia.codigo
-                                        ? { ...item, niveis }
-                                        : item
-                                )
-                            );
-                        }
-                    } catch (error) {
-                        console.error(`Erro ao carregar níveis da competência ${competencia.codigo}`, error);
-                    }
-                }
-
                 const fechamento = vaga.dataFechamento ? new Date(vaga.dataFechamento) : null;
                 const abertura = vaga.dataAbertura ? new Date(vaga.dataAbertura) : null;
 
@@ -271,16 +276,46 @@ export default function FormVaga({ vagaId = null }: { vagaId?: number | null }) 
                     from: abertura ?? undefined,
                     to: fechamento ?? undefined,
                 });
+
+                for (const competencia of competenciasDaVaga) {
+                    if (cancelado)
+                        break;
+
+                    try {
+                        const niveis = await habilidadeService.listarNiveisPorCodigo(competencia.codigo);
+
+                        if (!cancelado && niveis.length > 0) {
+                            setCompetencias((prev) =>
+                                prev.map((item) =>
+                                    item.codigo === competencia.codigo
+                                        ? { ...item, niveis }
+                                        : item
+                                )
+                            );
+                        }
+                    } catch {
+                        // Competências sem mapeamento RBOSF (ex.: 'JAVASCRIPT')
+                        // utilizam automaticamente os níveis padrão de 1 a 7.
+                    }
+                }
             } catch (error) {
-                console.error('Erro ao carregar vaga', error);
-                toast.error('Não foi possível carregar a vaga para edição.');
+                if (!cancelado) {
+                    console.error('Erro ao carregar vaga', error);
+                    toast.error('Não foi possível carregar a vaga para edição.');
+                }
             } finally {
-                setCarregando(false);
+                if (!cancelado)
+                    setCarregando(false);
             }
         }
 
         carregarVaga();
+
+        return () => {
+            cancelado = true;
+        };
     }, [modoEdicao, vagaId]);
+
 
     useEffect(() => {
         if (!vagaIdAtual) {
@@ -318,7 +353,7 @@ export default function FormVaga({ vagaId = null }: { vagaId?: number | null }) 
         };
     }, [vagaIdAtual]);
 
-    async function selecionarCompetencia(competencia: CompetenciaRbosf) {
+ async function selecionarCompetencia(competencia: CompetenciaRbosf) {
         setCompetenciaSelecionada(competencia);
         setNiveisCompetencia([]);
         setNivelCompetencia('');
@@ -329,20 +364,24 @@ export default function FormVaga({ vagaId = null }: { vagaId?: number | null }) 
         try {
             setCarregandoNiveis(true);
             const niveis = await habilidadeService.listarNiveisPorCodigo(competencia.codigo);
+            const listaFinal = niveis.length > 0
+                ? niveis
+                : [1, 2, 3, 4, 5, 6, 7].map((nivel) => ({ nivel }));
 
-            setNiveisCompetencia(niveis);
+            setNiveisCompetencia(listaFinal);
 
             const sugestao = competencia.nivelHabilidade;
             const nivelPadrao =
-                sugestao && niveis.some((nivel) => nivel.nivel === sugestao)
+                sugestao && listaFinal.some((nivel) => nivel.nivel === sugestao)
                     ? sugestao
-                    : niveis[0]?.nivel;
+                    : listaFinal[0]?.nivel;
 
             if (nivelPadrao)
                 setNivelCompetencia(String(nivelPadrao));
-        } catch (error) {
-            console.error('Erro ao carregar níveis da competência', error);
-            toast.error('Não foi possível carregar os níveis desta competência.');
+        } catch {
+            const fallback = [1, 2, 3, 4, 5, 6, 7].map((nivel) => ({ nivel }));
+            setNiveisCompetencia(fallback);
+            setNivelCompetencia(String(competencia.nivelHabilidade || 1));
         } finally {
             setCarregandoNiveis(false);
         }
@@ -419,20 +458,13 @@ export default function FormVaga({ vagaId = null }: { vagaId?: number | null }) 
         setCompetencias(prev => prev.filter(competencia => competencia.codigo !== codigo));
     }
 
-    function selecionarSetor(valor: string) {
+function selecionarSetor(valor: string) {
         setSetorOcupacaoId(valor);
 
         const setor = setores.find((item) => String(item.setorOcupacaoId) === valor);
-        const gestoresDoSetor = setor?.gestores ?? [];
+        const responsaveis = setor?.gestores ?? [];
 
-        if (gestoresDoSetor.length === 0)
-            return;
-
-        setGestorIds((prev) => {
-            const atuais = new Set(prev ?? []);
-            gestoresDoSetor.forEach((gestor) => atuais.add(Number(gestor.usuarioId)));
-            return Array.from(atuais);
-        });
+        setGestorIds(responsaveis.map((gestor) => Number(gestor.usuarioId)));
     }
 
     function montarFormulario(): VagaFormulario | null {
@@ -925,26 +957,36 @@ export default function FormVaga({ vagaId = null }: { vagaId?: number | null }) 
                             <label className='label'>Responsável por setor</label>
                             <SelectRoot
                                 multiple
-                                items={gestores.map((g) => ({ value: g.usuarioId, label: g.nome }))}
+                                disabled={!setorOcupacaoId || gestoresDisponiveis.length === 0}
+                                items={gestoresDisponiveis.map((g) => ({ value: Number(g.usuarioId), label: g.nome }))}
                                 value={gestorIds?.map(Number) || []}
                                 onValueChange={(value) => setGestorIds(value || [])}
                             >
                                 <SelectTrigger className="h-10 w-full">
-                                    <SelectValue placeholder="Selecione o responsável setor..." />
+                                    <SelectValue
+                                        placeholder={
+                                            !setorOcupacaoId
+                                                ? "Selecione um setor primeiro..."
+                                                : gestoresDisponiveis.length === 0
+                                                    ? "Nenhum gestor vinculado a este setor"
+                                                    : "Selecione o responsável setor..."
+                                        }
+                                    />
                                 </SelectTrigger>
 
                                 <SelectPortal>
                                     <SelectPositioner>
                                         <SelectPopup>
-                                            {gestores.map((gestor) => (
-                                                <SelectItem key={gestor.usuarioId} value={gestor.usuarioId}>
+                                            {gestoresDisponiveis.map((gestor) => (
+                                                <SelectItem key={gestor.usuarioId} value={Number(gestor.usuarioId)}>
                                                     {gestor.nome}
                                                 </SelectItem>
                                             ))}
                                         </SelectPopup>
                                     </SelectPositioner>
                                 </SelectPortal>
-                            </SelectRoot>                            </div>
+                            </SelectRoot>
+                        </div>          
 
                         <div className='flex flex-col'>
                             <label className='label'>Regime contratual</label>

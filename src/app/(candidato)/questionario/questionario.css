@@ -1,4 +1,4 @@
-@reference "../globals.css";
+@reference "../../globals.css";
 
 .containerQuestionarioMain{
     @apply flex py-8 justify-center items-center min-h-[88vh];   

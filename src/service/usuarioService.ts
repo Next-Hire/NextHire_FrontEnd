@@ -99,6 +99,25 @@ export const usuarioService = {
         }
     },
 
+    async listarGestores(empresaId: number): Promise<UsuarioGET[]> {
+        try {
+            const response = await api.get<FuncionarioGET[]>(`Usuario/funcionarios/gestores/empresa/${empresaId}`);
+            return response.data.map((funcionario) => ({
+                usuarioId: funcionario.funcionarioId,
+                nome: funcionario.nome,
+                email: funcionario.email,
+                primeiroAcesso: funcionario.primeiroAcesso,
+                statusUsuario: funcionario.statusUsuario,
+                tipoUsuario: funcionario.tipoUsuario,
+                empresaId: funcionario.empresaId,
+            }));
+        } catch (error: any) {
+            if (error?.response?.status === 404) return [];
+            console.error("Erro ao listar funcionários:", error);
+            throw new Error("Não foi possível listar os funcionários");
+        }
+    },
+
     async listarFuncionarios(empresaId: number): Promise<UsuarioGET[]> {
         try {
             const response = await api.get<FuncionarioGET[]>(`Usuario/funcionarios/empresa/${empresaId}`);

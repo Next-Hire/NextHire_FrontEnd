@@ -29,12 +29,17 @@ export const candidatoVagaService = {
         return Array.isArray(data) ? data : [];
     },
 
-    async listarVagasSalvas(candidatoId: number): Promise<VagaRecebida[]> {
-        const { data } = await api.get<VagaRecebida[]>(
-            `CurriculoVaga/VagasSalvasPorCandidatoId/${candidatoId}`
-        );
-        return Array.isArray(data) ? data : [];
-    },
+async listarVagasSalvas(candidatoId: number): Promise<VagaRecebida[]> {
+    try {
+        const { data } = await api.get<VagaRecebida[]>(`VagaSalva/candidato/${candidatoId}`);
+        return data ?? [];
+    } catch (error: any) {
+        if (error?.response?.status === 404) {
+            return [];
+        }
+        throw new Error(error);
+    }
+},
 
     async salvarVaga(curriculoId: number, vagaId: number) {
         const { data } = await api.post(

@@ -126,14 +126,33 @@ export default function InformacoesVaga({ vaga }: vagaProps) {
 
             <div className='flex flex-col justify-around'>
                 <h2 className='subtituloCriarVaga'>Competências</h2>
-                <div className='flex flex-wrap gap-4'>
+                 <div className='flex flex-wrap gap-4'>
                     {vaga?.habilidades?.map((hab) => (
-                        <span key={hab.habilidadeId} className='tagCompetencia'>
-                            {hab.nome}
-                            <span className='flex items-center justify-center h-7 px-3 border border-blue-950 bg-blue-100 text-blue-950 font-bold rounded-md'>
-                                {hab.nivelHabilidade}
+                        <div
+                            key={hab.habilidadeId}
+                            tabIndex={0}
+                            className='relative group cursor-help focus:outline-none'
+                        >
+                            <span className='tagCompetencia'>
+                                {hab.nome}
+                                <span className='flex items-center justify-center h-7 px-3 border border-blue-950 bg-blue-100 text-blue-950 font-bold rounded-md'>
+                                    {hab.nivelHabilidade}
+                                </span>
                             </span>
-                        </span>
+
+                            <div
+                                role='tooltip'
+                                className='pointer-events-none absolute bottom-full left-0 sm:left-1/2 sm:-translate-x-1/2 z-50 mb-2.5 w-72 rounded-lg bg-blue-950 p-3 text-xs leading-relaxed text-white shadow-lg opacity-0 invisible translate-y-1 transition-all duration-200 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 group-focus:opacity-100 group-focus:visible group-focus:translate-y-0 whitespace-normal'
+                            >
+                                <p className='font-bold text-blue-200 mb-1'>
+                                    {hab.nome} • Nível {hab.nivelHabilidade}
+                                </p>
+                                <p className='text-white/95'>
+                                    {hab.descricao || 'Descrição não cadastrada para esta competência.'}
+                                </p>
+                                <span className='absolute top-full left-6 sm:left-1/2 sm:-translate-x-1/2 border-4 border-transparent border-t-blue-950' />
+                            </div>
+                        </div>
                     ))}
                     {!vaga?.habilidades?.length && (
                         <p className='paragrafoInfoVaga'>Nenhuma competência informada.</p>

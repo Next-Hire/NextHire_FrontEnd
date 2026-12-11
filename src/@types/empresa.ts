@@ -3,3 +3,8 @@ export interface empresaRecebida {
     nome: string,
     statusEmpresa: boolean
 }
+ 
+
+export interface empresaPOST {
+    nome: string
+}

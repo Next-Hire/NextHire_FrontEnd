@@ -60,6 +60,29 @@ export function useUsuario() {
     }
   }
 
+  const listarGestores = useCallback(async (empresaId: number) => {
+    try {
+      setLoading(true)
+      const funcionarios = await usuarioService.listarFuncionarios(empresaId)
+      setFuncionarios(funcionarios)
+      setGestores(funcionarios.filter(usuario => usuario.tipoUsuario === 'gestor'))
+      console.log("Os gestores aquiiiiiiiii: ")
+      console.log(gestores)
+
+      return funcionarios
+    } catch (error: any) {
+      if (error?.response?.status === 404) {
+        setFuncionarios([])
+        setGestores([])
+        return []
+      }
+      const msg = error.message || 'Erro ao listar funcionários.'
+      setErro(msg)
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
   const listarFuncionarios = useCallback(async (empresaId: number) => {
     try {
       setLoading(true)
@@ -141,6 +164,7 @@ export function useUsuario() {
     loading,
     cadastrarCandidato,
     gestores,
+    listarGestores,
     listarFuncionarios, 
   }
 }

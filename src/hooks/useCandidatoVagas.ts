@@ -55,7 +55,7 @@ export function useCandidatoVagas() {
         }
     }, [candidatoId]);
 
-    const carregarVagasSalvas = useCallback(async () => {
+  const carregarVagasSalvas = useCallback(async () => {
         if (!candidatoId) {
             setVagasSalvas([]);
             return;
@@ -65,13 +65,17 @@ export function useCandidatoVagas() {
             setCarregandoSalvas(true);
             const data = await candidatoVagaService.listarVagasSalvas(candidatoId);
             setVagasSalvas(data);
-        } catch (error) {
+        } catch (error: any) {
+            if (error?.response?.status === 404) {
+                setVagasSalvas([]);
+                return;
+            }
             console.error('Erro ao carregar vagas salvas do candidato', error);
             setErro('Não foi possível carregar suas vagas salvas.');
         } finally {
             setCarregandoSalvas(false);
         }
-    }, [candidatoId]);
+    }, [candidatoId]);  
 
     const carregarCurriculo = useCallback(async () => {
         if (!candidatoId) return null;
